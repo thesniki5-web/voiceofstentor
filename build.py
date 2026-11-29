@@ -21,7 +21,7 @@ from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -739,31 +739,64 @@ def make_webp(src_bytes: bytes, dest: Path, size: int, quality: int = 80) -> tup
     canvas.save(dest, "WEBP", quality=quality, method=6)
     return canvas.size
 
-SHARE_SIZE = 1200
+SHARE_WIDTH = 1200
+SHARE_HEIGHT = 630
+SHARE_SIZE = SHARE_WIDTH  # used as the default width fallback
 SHARE_QUALITY = 85
 SHARE_MAX_BYTES = 300 * 1024
-SHOW_SHARE_PATH = "covers/show-share.jpg"
+SHOW_SHARE_PATH = "covers/show-share-wide.jpg"
 SHOW_SHARE_ALT = "Voice of Stentor show cover"
+POSTER_FALLBACK = "#1B2430"
 
 
-def make_share_jpg(
-    src_bytes: bytes,
-    dest: Path,
-    size: int = SHARE_SIZE,
-    quality: int = SHARE_QUALITY,
-) -> tuple[int, int]:
-    """Square JPEG share card, about quality 85 and under 300 KB."""
-    im = Image.open(BytesIO(src_bytes))
+def _to_rgb(im: Image.Image) -> Image.Image:
+    if im.mode == "RGB":
+        return im
     if im.mode not in {"RGB", "RGBA"}:
         im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
-    im.thumbnail((size, size), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", (size, size), "#F4E8CC")
-    x = (size - im.width) // 2
-    y = (size - im.height) // 2
     if im.mode == "RGBA":
-        canvas.paste(im, (x, y), im)
-    else:
-        canvas.paste(im, (x, y))
+        canvas = Image.new("RGB", im.size, "#F4E8CC")
+        canvas.paste(im, (0, 0), im)
+        return canvas
+    return im.convert("RGB")
+
+
+def _fit_square(im: Image.Image, size: int) -> Image.Image:
+    """Fit the whole image inside a square, no cropping of the art."""
+    fitted = im.copy()
+    fitted.thumbnail((size, size), Image.Resampling.LANCZOS)
+    square = Image.new("RGB", (size, size), "#F4E8CC")
+    square.paste(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
+    return square
+
+
+def _blurred_backdrop(im: Image.Image, width: int, height: int) -> Image.Image:
+    """Heavily blurred, darkened enlargement that fills the wide frame."""
+    scale = max(width / im.width, height / im.height)
+    new_w = max(width, int(im.width * scale + 0.5))
+    new_h = max(height, int(im.height * scale + 0.5))
+    bg = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    left = max(0, (new_w - width) // 2)
+    top = max(0, (new_h - height) // 2)
+    bg = bg.crop((left, top, left + width, top + height))
+    if bg.size != (width, height):
+        bg = bg.resize((width, height), Image.Resampling.LANCZOS)
+    bg = bg.filter(ImageFilter.GaussianBlur(radius=48))
+    bg = ImageEnhance.Brightness(bg).enhance(0.42)
+    bg = ImageEnhance.Color(bg).enhance(0.85)
+    shade = Image.new("RGB", bg.size, "#000000")
+    return Image.blend(bg, shade, 0.22)
+
+
+def _fallback_color(im: Image.Image) -> tuple[int, int, int]:
+    try:
+        r, g, b = im.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+        return (max(0, int(r * 0.22)), max(0, int(g * 0.22)), max(0, int(b * 0.22)))
+    except Exception:
+        return (27, 36, 48)
+
+
+def _save_jpeg(canvas: Image.Image, dest: Path, quality: int = SHARE_QUALITY) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     q = quality
     data = b""
@@ -775,6 +808,40 @@ def make_share_jpg(
             break
         q -= 5
     dest.write_bytes(data)
+
+
+def make_share_jpg(
+    src_bytes: bytes,
+    dest: Path,
+    size: int = SHARE_WIDTH,
+    quality: int = SHARE_QUALITY,
+) -> tuple[int, int]:
+    """Square JPEG kept for local use; social tags use the wide card."""
+    square = _fit_square(_to_rgb(Image.open(BytesIO(src_bytes))), size)
+    _save_jpeg(square, dest, quality)
+    return square.size
+
+
+def make_share_wide_jpg(
+    src_bytes: bytes,
+    dest: Path,
+    width: int = SHARE_WIDTH,
+    height: int = SHARE_HEIGHT,
+    quality: int = SHARE_QUALITY,
+) -> tuple[int, int]:
+    """1200x630 share card: full square cover, 630px tall, centered.
+
+    Side space is a heavily blurred, darkened enlargement of the same
+    cover. A solid darkened poster color is the fallback.
+    """
+    src = _to_rgb(Image.open(BytesIO(src_bytes)))
+    cover = _fit_square(src, height)
+    try:
+        canvas = _blurred_backdrop(src, width, height)
+    except Exception:
+        canvas = Image.new("RGB", (width, height), _fallback_color(src) or POSTER_FALLBACK)
+    canvas.paste(cover, ((width - height) // 2, 0))
+    _save_jpeg(canvas, dest, quality)
     return canvas.size
 
 
@@ -790,7 +857,7 @@ def process_covers(show: dict) -> None:
     local_bytes = local_show.read_bytes()
     make_webp(local_bytes, covers_dir / "show.webp", 1200, quality=80)
     make_webp(local_bytes, covers_dir / "show-600.webp", 600, quality=78)
-    sw, sh = make_share_jpg(local_bytes, covers_dir / "show-share.jpg")
+    sw, sh = make_share_wide_jpg(local_bytes, covers_dir / "show-share-wide.jpg")
     show["share_image"] = SHOW_SHARE_PATH
     show["share_image_w"] = sw
     show["share_image_h"] = sh
@@ -815,14 +882,14 @@ def process_covers(show: dict) -> None:
             raw = local_bytes
         w, h = make_webp(raw, covers_dir / f"{ep['slug']}-600.webp", 600, quality=78)
         w2, h2 = make_webp(raw, covers_dir / f"{ep['slug']}.webp", 1000, quality=74)
-        share_w, share_h = make_share_jpg(raw, covers_dir / f"{ep['slug']}-share.jpg")
+        share_w, share_h = make_share_wide_jpg(raw, covers_dir / f"{ep['slug']}-share-wide.jpg")
         ep["cover_grid"] = f"covers/{ep['slug']}-600.webp"
         ep["cover_hero"] = f"covers/{ep['slug']}.webp"
         ep["cover_grid_w"] = w
         ep["cover_grid_h"] = h
         ep["cover_hero_w"] = w2
         ep["cover_hero_h"] = h2
-        ep["share_image"] = f"covers/{ep['slug']}-share.jpg"
+        ep["share_image"] = f"covers/{ep['slug']}-share-wide.jpg"
         ep["share_image_w"] = share_w
         ep["share_image_h"] = share_h
         ep["cover_alt"] = (
@@ -1024,8 +1091,8 @@ def tag_links(tags: list[str]) -> str:
 def share_defaults(show: dict | None = None) -> dict:
     return {
         "og_image": abs_asset((show or {}).get("share_image") or SHOW_SHARE_PATH),
-        "og_image_width": (show or {}).get("share_image_w") or SHARE_SIZE,
-        "og_image_height": (show or {}).get("share_image_h") or SHARE_SIZE,
+        "og_image_width": (show or {}).get("share_image_w") or SHARE_WIDTH,
+        "og_image_height": (show or {}).get("share_image_h") or SHARE_HEIGHT,
         "og_image_alt": (show or {}).get("share_alt") or SHOW_SHARE_ALT,
     }
 
@@ -1291,8 +1358,8 @@ def write_episode(show: dict, ep: dict) -> None:
             canonical_url=canonical(ep["path"]),
             og_image=og,
             og_type="article",
-            og_image_width=ep.get("share_image_w") or SHARE_SIZE,
-            og_image_height=ep.get("share_image_h") or SHARE_SIZE,
+            og_image_width=ep.get("share_image_w") or SHARE_WIDTH,
+            og_image_height=ep.get("share_image_h") or SHARE_HEIGHT,
             og_image_alt=ep.get("cover_alt") or ep["short_title"],
             preload_image=asset(ep["cover_hero"]),
             extra=extra,

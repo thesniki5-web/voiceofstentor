@@ -205,6 +205,10 @@ def main() -> int:
             errors.append(f"{rel}: twitter:site should be @VoiceOfStentor")
         if tags.get("property:og:image:type") not in (None, "image/jpeg"):
             errors.append(f"{rel}: og:image:type should be image/jpeg")
+        if tags.get("property:og:image:width") not in (None, "1200"):
+            errors.append(f"{rel}: og:image:width should be 1200, got {tags.get('property:og:image:width')!r}")
+        if tags.get("property:og:image:height") not in (None, "630"):
+            errors.append(f"{rel}: og:image:height should be 630, got {tags.get('property:og:image:height')!r}")
         og_image = tags.get("property:og:image") or ""
         tw_image = tags.get("name:twitter:image") or ""
         for label, url in (("og:image", og_image), ("twitter:image", tw_image), ("og:image:secure_url", tags.get("property:og:image:secure_url") or "")):
@@ -212,19 +216,19 @@ def main() -> int:
                 continue
             if ".webp" in url.lower():
                 errors.append(f"{rel}: {label} still uses webp ({url})")
-            if not url.startswith("https://voiceofstentor.com/covers/") or not url.endswith("-share.jpg"):
-                errors.append(f"{rel}: {label} should be a live-domain -share.jpg, got {url!r}")
+            if not url.startswith("https://voiceofstentor.com/covers/") or not url.endswith("-share-wide.jpg"):
+                errors.append(f"{rel}: {label} should be a live-domain -share-wide.jpg, got {url!r}")
             rel_path = urlparse(url).path.lstrip("/")
             share_file = DIST / rel_path
             if url.startswith("https://voiceofstentor.com/") and not share_file.is_file():
                 errors.append(f"{rel}: {label} file missing at {rel_path}")
         rel_s = rel.as_posix()
         if rel_s in {"index.html", "about/index.html", "subscribe/index.html"}:
-            if og_image and not og_image.endswith("/covers/show-share.jpg"):
+            if og_image and not og_image.endswith("/covers/show-share-wide.jpg"):
                 errors.append(f"{rel}: home/About/Subscribe should use the show share image, got {og_image!r}")
         if rel_s.startswith("episodes/") and rel_s.endswith("/index.html"):
             slug = Path(rel_s).parent.name
-            expected = f"https://voiceofstentor.com/covers/{slug}-share.jpg"
+            expected = f"https://voiceofstentor.com/covers/{slug}-share-wide.jpg"
             if og_image and og_image != expected:
                 errors.append(f"{rel}: episode share image should be {expected}, got {og_image!r}")
         nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', text, re.S)
