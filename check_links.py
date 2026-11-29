@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Check internal links, required preview bits, and leftover sample copy."""
+
+from __future__ import annotations
+
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlparse, unquote
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / "dist"
+
+SAMPLE_RE = re.compile(r"\bSAMPLE\b", re.I)
+FORBIDDEN_RE = re.compile(r"creators\.spotify\.com", re.I)
+ATTRS = {"href", "src", "poster"}
+
+
+class LinkParser(HTMLParser):
+    def __init__(self, page: Path) -> None:
+        super().__init__()
+        self.page = page
+        self.refs: list[tuple[str, str]] = []
+        self.text_chunks: list[str] = []
+        self.has_noindex = False
+        self.has_preview = False
+        self.canonical = None
+        self.title = ""
+        self._in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        if tag == "meta" and ad.get("name", "").lower() == "robots":
+            if "noindex" in ad.get("content", "").lower():
+                self.has_noindex = True
+        if tag == "link" and ad.get("rel", "").lower() == "canonical":
+            self.canonical = ad.get("href")
+        for key in ATTRS:
+            if key in ad and ad[key]:
+                self.refs.append((key, ad[key]))
+        if tag == "title":
+            self._in_title = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        self.text_chunks.append(data)
+        if "Preview only" in data:
+            self.has_preview = True
+
+
+def resolve(page: Path, url: str) -> Path | None:
+    if url.startswith(("http://", "https://", "mailto:", "data:", "javascript:")):
+        return None
+    if url.startswith("#"):
+        return page
+    path = url.split("#", 1)[0].split("?", 1)[0]
+    path = unquote(path)
+    if not path:
+        return page
+    # Site is served under /voiceofstentor/ or /
+    for prefix in ("/voiceofstentor/",):
+        if path.startswith(prefix):
+            path = path[len(prefix) - 1:]  # keep leading slash as site-relative in dist
+            path = path.lstrip("/")
+            candidate = DIST / path
+            return candidate
+    if path.startswith("/"):
+        candidate = DIST / path.lstrip("/")
+        return candidate
+    return (page.parent / path).resolve()
+
+
+def exists(target: Path) -> bool:
+    if target.is_file():
+        return True
+    if target.is_dir() and (target / "index.html").is_file():
+        return True
+    # trailing-slash pages
+    if not target.suffix and (Path(str(target) + ".html")).is_file():
+        return True
+    if not target.suffix and (Path(str(target)) / "index.html").is_file():
+        return True
+    return False
+
+
+def main() -> int:
+    if not DIST.exists():
+        print("dist/ is missing; run build.py first", file=sys.stderr)
+        return 1
+    pages = list(DIST.rglob("*.html"))
+    errors: list[str] = []
+    if not pages:
+        errors.append("no HTML pages in dist/")
+
+    required = [
+        DIST / "index.html",
+        DIST / "404.html",
+        DIST / "sitemap.xml",
+        DIST / "robots.txt",
+        DIST / "favicon.ico",
+        DIST / "assets/css/site.css",
+        DIST / "assets/js/player.js",
+        DIST / "assets/fonts/Oswald-Variable.woff",
+        DIST / "assets/fonts/source-serif-4-latin.woff2",
+        DIST / "assets/fonts/source-serif-4-latin-italic.woff2",
+    ]
+    for p in required:
+        if not p.is_file():
+            errors.append(f"missing required file: {p.relative_to(DIST)}")
+
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8") if (DIST / "robots.txt").exists() else ""
+    if "Disallow: /" not in robots:
+        errors.append("robots.txt should disallow all crawlers while the site is in preview")
+
+    sample_hits = 0
+    for page in pages:
+        rel = page.relative_to(DIST)
+        text = page.read_text(encoding="utf-8")
+        parser = LinkParser(page)
+        parser.feed(text)
+
+        if SAMPLE_RE.search(text):
+            # allow the word only if it appears inside a URL or font name? flag all
+            sample_hits += 1
+            errors.append(f"{rel}: contains SAMPLE text")
+        if FORBIDDEN_RE.search(text):
+            errors.append(f"{rel}: contains creators.spotify.com (not allowed)")
+        if not parser.has_noindex:
+            errors.append(f"{rel}: missing <meta name='robots' content='noindex'>")
+        if not parser.has_preview:
+            errors.append(f"{rel}: missing 'Preview only' banner")
+        if "application/ld+json" not in text and rel.as_posix() in {"index.html"}:
+            errors.append(f"{rel}: missing podcast JSON-LD")
+        if 'preload="none"' not in text and rel.as_posix() == "index.html":
+            if "<audio" in text and 'preload="none"' not in text:
+                errors.append(f"{rel}: audio is missing preload='none'")
+
+        for kind, url in parser.refs:
+            if url.startswith(("http://", "https://", "mailto:", "data:")):
+                if url.startswith("https://creators.spotify.com"):
+                    errors.append(f"{rel}: forbidden listen link {url}")
+                continue
+            if url.startswith("#"):
+                continue
+            target = resolve(page, url)
+            if target is None:
+                continue
+            try:
+                target.relative_to(DIST)
+            except ValueError:
+                # may resolve outside; still check
+                pass
+            if not exists(target):
+                errors.append(f"{rel}: broken {kind} -> {url}")
+
+        if "<audio" in text and 'controls' not in text:
+            errors.append(f"{rel}: audio element is missing controls")
+
+    # Episode pages should exist when the feed has items
+    episode_dirs = [p for p in (DIST / "episodes").glob("*") if p.is_dir()] if (DIST / "episodes").exists() else []
+    for d in episode_dirs:
+        if not (d / "index.html").is_file():
+            errors.append(f"episode folder {d.name} has no index.html")
+        page = (d / "index.html").read_text(encoding="utf-8") if (d / "index.html").exists() else ""
+        if "data-seek" not in page and "Chapters" in page:
+            errors.append(f"episodes/{d.name}/: chapters are not seek buttons")
+        if "Episodes are made with AI voices." not in page:
+            errors.append(f"episodes/{d.name}/: missing AI voices line")
+        if 'property="og:image"' not in page:
+            errors.append(f"episodes/{d.name}/: missing og:image")
+
+    if errors:
+        print(f"LINK CHECK FAILED ({len(errors)} issues):")
+        for e in errors:
+            print(" -", e)
+        return 1
+    print(f"LINK CHECK PASSED ({len(pages)} pages, no broken internal links)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

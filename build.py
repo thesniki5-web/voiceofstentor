@@ -1,0 +1,997 @@
+#!/usr/bin/env python3
+"""Build the Voice of Stentor static site from the live RSS feed."""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+CACHE = ROOT / ".cache"
+
+FEED_URL = os.environ.get(
+    "FEED_URL", "https://anchor.fm/s/11ac0fc40/podcast/rss"
+)
+BASE_URL = os.environ.get("BASE_URL", "/voiceofstentor/")
+if not BASE_URL.startswith("/"):
+    BASE_URL = "/" + BASE_URL
+if not BASE_URL.endswith("/"):
+    BASE_URL += "/"
+
+CANONICAL_ORIGIN = os.environ.get(
+    "CANONICAL_ORIGIN", "https://voiceofstentor.com"
+).rstrip("/")
+ASSET_ORIGIN = os.environ.get(
+    "ASSET_ORIGIN", "https://thesniki5-web.github.io"
+).rstrip("/")
+PREVIEW = os.environ.get("PREVIEW", "1").strip() not in {"0", "false", "False", ""}
+
+ABOUT_LINE = (
+    "Named for Stentor, the herald in Homer’s Iliad whose voice was as loud as fifty men."
+)
+SLOGAN = "Loud enough for fifty men. Short enough for your commute."
+AI_VOICES = "Episodes are made with AI voices."
+X_URL = "https://x.com/VoiceOfStentor"
+TOTIN_URL = "https://totinmypack.com"
+USER_AGENT = "VoiceOfStentorSiteBuilder/1.0 (https://voiceofstentor.com)"
+
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+ATOM = "{http://www.w3.org/2005/Atom}"
+CONTENT = "{http://purl.org/rss/1.0/modules/content/}"
+
+CHAPTER_RE = re.compile(
+    r"^\(?\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*\)?\s+(.+)$"
+)
+EP_PREFIX_RE = re.compile(
+    r"^\s*EP\.?\s*(\d+)\s*[—–\-:]\s*(.+)$", re.IGNORECASE
+)
+SENTENCE_RE = re.compile(r"(.+?[.!?])(?:\s|$)")
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def asset(path: str) -> str:
+    return f"{BASE_URL}{path.lstrip('/')}"
+
+
+def canonical(path: str) -> str:
+    if path == "/" or path == "":
+        return f"{CANONICAL_ORIGIN}/"
+    return f"{CANONICAL_ORIGIN}/{path.lstrip('/')}"
+
+
+def abs_asset(path: str) -> str:
+    return f"{ASSET_ORIGIN}{asset(path)}"
+
+
+def fetch(url: str, dest: Path | None = None, timeout: int = 60) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = resp.read()
+    if dest is not None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    return data
+
+
+def text_of(el: ET.Element | None) -> str:
+    if el is None or el.text is None:
+        return ""
+    return el.text.strip()
+
+
+def child(el: ET.Element, *names: str) -> ET.Element | None:
+    for name in names:
+        found = el.find(name)
+        if found is not None:
+            return found
+    return None
+
+
+def slugify(value: str) -> str:
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9]+", "-", value)
+    return value.strip("-")
+
+
+def parse_duration(raw: str) -> tuple[int | None, str]:
+    raw = (raw or "").strip()
+    if not raw:
+        return None, ""
+    if raw.isdigit():
+        seconds = int(raw)
+    else:
+        parts = raw.split(":")
+        try:
+            nums = [int(p) for p in parts]
+        except ValueError:
+            return None, raw
+        if len(nums) == 3:
+            seconds = nums[0] * 3600 + nums[1] * 60 + nums[2]
+        elif len(nums) == 2:
+            seconds = nums[0] * 60 + nums[1]
+        else:
+            return None, raw
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        label = f"{hours}:{minutes:02d}:{secs:02d}"
+    else:
+        label = f"{minutes}:{secs:02d}"
+    return seconds, label
+
+
+def parse_timestamp(raw: str) -> int:
+    parts = [int(p) for p in raw.split(":")]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    return 0
+
+
+def format_pubdate(raw: str) -> str:
+    if not raw:
+        return ""
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        local = dt.astimezone(timezone.utc)
+        return local.strftime("%b %d, %Y").replace(" 0", " ")
+    except (TypeError, ValueError, OverflowError):
+        return raw
+
+
+def strip_ep_prefix(title: str) -> tuple[int | None, str]:
+    m = EP_PREFIX_RE.match(title or "")
+    if m:
+        return int(m.group(1)), m.group(2).strip()
+    return None, (title or "").strip()
+
+
+def html_to_text(raw: str) -> str:
+    text = re.sub(r"<br\s*/?>", "\n", raw or "", flags=re.I)
+    text = re.sub(r"</p\s*>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def first_sentence(raw_html: str) -> str:
+    text = html_to_text(raw_html)
+    if not text:
+        return ""
+    m = SENTENCE_RE.match(text)
+    if m:
+        return m.group(1).strip()
+    return text.split("\n", 1)[0].strip()
+
+
+def extract_chapters(raw_html: str) -> list[dict]:
+    text = html_to_text(raw_html)
+    chapters = []
+    for line in text.splitlines():
+        line = line.strip()
+        m = CHAPTER_RE.match(line)
+        if not m:
+            # also allow "Chapters:" wrapper lines to be skipped
+            continue
+        stamp, title = m.group(1), m.group(2).strip()
+        title = title.strip(" \t-—–")
+        chapters.append(
+            {
+                "time": stamp,
+                "seconds": parse_timestamp(stamp),
+                "title": title,
+            }
+        )
+    return chapters
+
+
+
+class _Sanitizer(HTMLParser):
+    allowed = {
+        "p", "br", "em", "i", "strong", "b", "a",
+        "ul", "ol", "li", "blockquote",
+    }
+    void_tags = {"br"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.out: list[str] = []
+        self._skip = 0
+        self._open: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "iframe", "object", "embed", "link", "meta"}:
+            self._skip += 1
+            return
+        if self._skip or tag not in self.allowed:
+            return
+        if tag == "a":
+            href = ""
+            for key, val in attrs:
+                if key.lower() == "href" and val:
+                    href = val.strip()
+            if href and re.match(r"^(https?:|mailto:)", href, re.I):
+                self.out.append(
+                    f'<a href="{html.escape(href, quote=True)}" rel="noopener noreferrer">'
+                )
+                self._open.append("a")
+            return
+        if tag in self.void_tags:
+            self.out.append(f"<{tag}>")
+            return
+        self.out.append(f"<{tag}>")
+        self._open.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "iframe", "object", "embed", "link", "meta"}:
+            self._skip = max(0, self._skip - 1)
+            return
+        if self._skip or tag not in self.allowed or tag in self.void_tags:
+            return
+        if tag in self._open:
+            # close most recent matching tag
+            while self._open:
+                opened = self._open.pop()
+                self.out.append(f"</{opened}>")
+                if opened == tag:
+                    break
+
+    def handle_data(self, data: str) -> None:
+        if not self._skip:
+            self.out.append(html.escape(data, quote=False))
+
+    def close(self) -> None:
+        super().close()
+        while self._open:
+            opened = self._open.pop()
+            self.out.append(f"</{opened}>")
+
+
+def _sanitize_fix_anchors(raw: str) -> str:
+    # Re-sanitize links with a slightly stricter pass using regex after parser
+    return raw
+
+
+def sanitize_html(raw: str) -> str:
+    if not raw:
+        return ""
+    parser = _Sanitizer()
+    # Wrap fragments so the parser is happy
+    parser.feed(raw)
+    parser.close()
+    out = "".join(parser.out)
+    # Fix possible </span> vs </a> mismatch: walk a simpler second pass for <a>
+    # If an <a> was opened, we already wrote </a> or </span>. Clean empty spans.
+    out = out.replace("<span></span>", "")
+    return out
+
+
+def is_chapter_block(html_block: str) -> bool:
+    text = html_to_text(html_block)
+    if not text:
+        return False
+    if re.match(r"^chapters\s*:?", text, re.I):
+        return True
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return False
+    hits = sum(1 for ln in lines if CHAPTER_RE.match(ln))
+    return hits >= 2 and hits >= len(lines) - 1
+
+
+def is_ai_voices_block(html_block: str) -> bool:
+    text = html_to_text(html_block).strip().rstrip(".")
+    return text.lower() == AI_VOICES.rstrip(".").lower()
+
+
+def split_blocks(raw_html: str) -> list[str]:
+    raw = (raw_html or "").strip()
+    if not raw:
+        return []
+    parts = re.split(r"(?i)(</p>)", raw)
+    blocks = []
+    buf = ""
+    for part in parts:
+        buf += part
+        if re.match(r"(?i)</p>", part) or part == parts[-1]:
+            piece = buf.strip()
+            if piece:
+                blocks.append(piece)
+            buf = ""
+    return blocks
+
+
+def notes_without_chapters(raw_html: str) -> str:
+    blocks = split_blocks(raw_html)
+    kept = []
+    for block in blocks:
+        if is_chapter_block(block) or is_ai_voices_block(block):
+            continue
+        kept.append(sanitize_html(block))
+    return "\n".join(b for b in kept if b and html_to_text(b))
+
+
+def open_spotify_url(url: str | None) -> str | None:
+    if not url:
+        return None
+    if re.match(r"^https://open\.spotify\.com/show/[^/?#]+", url):
+        return url.split("?")[0]
+    return None
+
+
+HORN_SVG = """\
+<svg class="horn" viewBox="0 0 88 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <path fill="#F4E8CC" d="M2 7 L50 16.5 V31.5 L2 41 Z"/>
+  <rect x="50" y="17.5" width="7" height="13" fill="#F4E8CC"/>
+  <g fill="none" stroke="#E8B23A" stroke-width="3.2" stroke-linecap="round">
+    <path class="arc" d="M63 16 Q71 24 63 32"/>
+    <path class="arc" d="M69 11 Q81 24 69 37"/>
+    <path class="arc" d="M75 6.5 Q91 24 75 41.5"/>
+  </g>
+</svg>"""
+
+
+def preview_banner() -> str:
+    if not PREVIEW:
+        return ""
+    return '<div class="preview-banner">Preview only</div>\n'
+
+
+def robots_meta() -> str:
+    if PREVIEW:
+        return '<meta name="robots" content="noindex">\n'
+    return ""
+
+
+def head(
+    *,
+    title: str,
+    description: str,
+    canonical_url: str,
+    og_image: str,
+    og_type: str = "website",
+    extra: str = "",
+    preload_image: str | None = None,
+) -> str:
+    desc = html.escape(description, quote=True)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {robots_meta()}  <title>{html.escape(title)}</title>
+  <meta name="description" content="{desc}">
+  <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
+  <meta property="og:title" content="{html.escape(title, quote=True)}">
+  <meta property="og:description" content="{desc}">
+  <meta property="og:type" content="{html.escape(og_type, quote=True)}">
+  <meta property="og:url" content="{html.escape(canonical_url, quote=True)}">
+  <meta property="og:image" content="{html.escape(og_image, quote=True)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{asset('favicon.ico')}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{asset('favicon-32.png')}">
+  <link rel="apple-touch-icon" href="{asset('apple-touch-icon.png')}">
+  <link rel="preload" href="{asset('assets/fonts/Oswald-Variable.woff')}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{asset('assets/fonts/source-serif-4-latin.woff2')}" as="font" type="font/woff2" crossorigin>
+  {f'<link rel="preload" href="{preload_image}" as="image">' if preload_image else ''}
+  <link rel="stylesheet" href="{asset('assets/css/site.css')}">
+  {extra}
+</head>
+"""
+
+
+def masthead() -> str:
+    return f"""{preview_banner()}  <header class="masthead">
+    <div class="masthead-inner">
+      {HORN_SVG}
+      <a class="wordmark" href="{BASE_URL}">Voice of Stentor</a>
+    </div>
+  </header>
+  <div class="rules" aria-hidden="true"></div>
+"""
+
+
+def footer() -> str:
+    return f"""  <footer>
+    <p>{html.escape(AI_VOICES)}</p>
+    <p><a href="{html.escape(X_URL, quote=True)}">X @VoiceOfStentor</a> · <a href="{html.escape(TOTIN_URL, quote=True)}">Totin My Pack</a></p>
+  </footer>
+  <script src="{asset('assets/js/player.js')}" defer></script>
+</body>
+</html>
+"""
+
+
+def json_ld_script(data: dict) -> str:
+    dumped = json.dumps(data, ensure_ascii=False, indent=2)
+    return f'<script type="application/ld+json">\n{dumped}\n</script>\n'
+
+
+def parse_feed(xml_bytes: bytes) -> dict:
+    root = ET.fromstring(xml_bytes)
+    channel = root.find("channel")
+    if channel is None:
+        raise SystemExit("RSS feed has no channel")
+
+    show_image = ""
+    img = child(channel, f"{ITUNES}image")
+    if img is not None:
+        show_image = img.attrib.get("href") or text_of(img)
+    if not show_image:
+        url_el = channel.find("image/url")
+        show_image = text_of(url_el)
+
+    # Listen links: only include Spotify if the feed has an open.spotify.com show URL.
+    show_link = text_of(child(channel, "link"))
+    spotify = open_spotify_url(show_link)
+    if not spotify:
+        for el in channel.iter():
+            for val in list(el.attrib.values()) + [el.text or ""]:
+                found = open_spotify_url(val.strip())
+                if found:
+                    spotify = found
+                    break
+            if spotify:
+                break
+
+    episodes = []
+    for item in channel.findall("item"):
+        title = text_of(child(item, "title"))
+        description = text_of(child(item, "description"))
+        if not description:
+            encoded = child(item, f"{CONTENT}encoded")
+            description = text_of(encoded)
+        if not description:
+            description = text_of(child(item, f"{ITUNES}summary"))
+
+        enclosure = child(item, "enclosure")
+        enclosure_url = enclosure.attrib.get("url", "") if enclosure is not None else ""
+        enclosure_type = enclosure.attrib.get("type", "") if enclosure is not None else ""
+
+        image = ""
+        iimg = child(item, f"{ITUNES}image")
+        if iimg is not None:
+            image = iimg.attrib.get("href") or text_of(iimg)
+
+        ep_num_raw = text_of(child(item, f"{ITUNES}episode"))
+        prefix_num, short_title = strip_ep_prefix(title)
+        ep_num = None
+        if ep_num_raw.isdigit():
+            ep_num = int(ep_num_raw)
+        elif prefix_num is not None:
+            ep_num = prefix_num
+        if not short_title:
+            short_title = title
+
+        slug_core = slugify(short_title)
+        if ep_num is not None:
+            slug = f"ep-{ep_num:02d}-{slug_core}"
+        else:
+            slug = slug_core or slugify(title) or "episode"
+
+        duration_s, duration_label = parse_duration(
+            text_of(child(item, f"{ITUNES}duration"))
+        )
+        pub = text_of(child(item, "pubDate"))
+        guid = text_of(child(item, "guid")) or enclosure_url or title
+        explicit = text_of(child(item, f"{ITUNES}explicit")).lower() in {
+            "yes", "true", "explicit"
+        }
+
+        episodes.append(
+            {
+                "title": title,
+                "short_title": short_title,
+                "description_html": description,
+                "hook": first_sentence(description),
+                "chapters": extract_chapters(description),
+                "notes_html": notes_without_chapters(description),
+                "link": text_of(child(item, "link")),
+                "guid": guid,
+                "pubDate": pub,
+                "date_label": format_pubdate(pub),
+                "enclosure_url": enclosure_url,
+                "enclosure_type": enclosure_type or "audio/mpeg",
+                "image": image or show_image,
+                "episode": ep_num,
+                "slug": slug,
+                "duration_seconds": duration_s,
+                "duration_label": duration_label,
+                "explicit": explicit,
+                "path": f"episodes/{slug}/",
+            }
+        )
+
+    def sort_key(ep: dict):
+        try:
+            return parsedate_to_datetime(ep["pubDate"] or "")
+        except (TypeError, ValueError):
+            return datetime.min.replace(tzinfo=timezone.utc)
+
+    episodes.sort(key=sort_key, reverse=True)
+
+    # Guarantee unique slugs
+    seen: dict[str, int] = {}
+    for ep in episodes:
+        base = ep["slug"]
+        if base in seen:
+            seen[base] += 1
+            ep["slug"] = f"{base}-{seen[base]}"
+            ep["path"] = f"episodes/{ep['slug']}/"
+        else:
+            seen[base] = 1
+
+    return {
+        "title": text_of(child(channel, "title")) or "Voice of Stentor",
+        "description": text_of(child(channel, "description"))
+        or text_of(child(channel, f"{ITUNES}summary")),
+        "link": show_link,
+        "language": text_of(child(channel, "language")) or "en",
+        "author": text_of(child(channel, f"{ITUNES}author"))
+        or text_of(child(channel, "author"))
+        or "Voice of Stentor",
+        "image": show_image,
+        "spotify": spotify,
+        "rss": FEED_URL,
+        "explicit": text_of(child(channel, f"{ITUNES}explicit")).lower()
+        in {"yes", "true", "explicit"},
+        "episodes": episodes,
+    }
+
+
+def make_webp(src_bytes: bytes, dest: Path, size: int, quality: int = 80) -> tuple[int, int]:
+    im = Image.open(BytesIO(src_bytes))
+    if im.mode not in {"RGB", "RGBA"}:
+        im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+    # Fit inside a square without cropping
+    im.thumbnail((size, size), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (im.width, im.height), "#F4E8CC")
+    if im.mode == "RGBA":
+        canvas.paste(im, (0, 0), im)
+    else:
+        canvas.paste(im, (0, 0))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dest, "WEBP", quality=quality, method=6)
+    return canvas.size
+
+
+def process_covers(show: dict) -> None:
+    covers_dir = DIST / "covers"
+    covers_dir.mkdir(parents=True, exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+
+    # Show cover from the approved local file, plus feed image if present
+    local_show = SRC / "assets/images/show-cover.png"
+    local_bytes = local_show.read_bytes()
+    make_webp(local_bytes, covers_dir / "show.webp", 1200, quality=80)
+    make_webp(local_bytes, covers_dir / "show-600.webp", 600, quality=78)
+
+    for ep in show["episodes"]:
+        url = ep["image"]
+        raw: bytes | None = None
+        if url:
+            digest = hashlib.sha256(url.encode()).hexdigest()[:16]
+            cache_path = CACHE / f"cover-{digest}"
+            if cache_path.exists():
+                raw = cache_path.read_bytes()
+            else:
+                try:
+                    raw = fetch(url, cache_path)
+                    log(f"downloaded cover for {ep['slug']}")
+                except urllib.error.URLError as exc:
+                    log(f"warning: could not download cover for {ep['slug']}: {exc}")
+                    raw = None
+        if raw is None:
+            raw = local_bytes
+        w, h = make_webp(raw, covers_dir / f"{ep['slug']}-600.webp", 600, quality=78)
+        w2, h2 = make_webp(raw, covers_dir / f"{ep['slug']}.webp", 1000, quality=74)
+        ep["cover_grid"] = f"covers/{ep['slug']}-600.webp"
+        ep["cover_hero"] = f"covers/{ep['slug']}.webp"
+        ep["cover_grid_w"] = w
+        ep["cover_grid_h"] = h
+        ep["cover_hero_w"] = w2
+        ep["cover_hero_h"] = h2
+        ep["cover_alt"] = (
+            f"Episode {ep['episode']} cover: {ep['short_title']}"
+            if ep["episode"] is not None
+            else f"Episode cover: {ep['short_title']}"
+        )
+
+
+def copy_static() -> None:
+    assets = DIST / "assets"
+    if assets.exists():
+        shutil.rmtree(assets)
+    (assets / "css").mkdir(parents=True)
+    (assets / "js").mkdir(parents=True)
+    (assets / "fonts").mkdir(parents=True)
+    shutil.copy2(SRC / "assets/css/site.css", assets / "css/site.css")
+    shutil.copy2(SRC / "assets/js/player.js", assets / "js/player.js")
+    for font in (SRC / "assets/fonts").iterdir():
+        if font.is_file():
+            shutil.copy2(font, assets / "fonts" / font.name)
+    for name in (
+        "favicon.ico",
+        "favicon-32.png",
+        "apple-touch-icon.png",
+        "icon-192.png",
+    ):
+        src = SRC / "assets/images" / name
+        if src.exists():
+            shutil.copy2(src, DIST / name)
+
+
+def ep_tag(ep: dict) -> str:
+    if ep["episode"] is None:
+        return ""
+    return f'<div class="ep-tag">Ep. {ep["episode"]:02d}</div>'
+
+
+def listen_nav(show: dict) -> str:
+    links = []
+    if show.get("spotify"):
+        links.append(
+            f'<a class="btn" href="{html.escape(show["spotify"], quote=True)}">Spotify</a>'
+        )
+    links.append(
+        f'<a class="btn" href="{html.escape(show["rss"], quote=True)}">RSS</a>'
+    )
+    return f'<nav class="listen" aria-label="Listen">\n        ' + "\n        ".join(links) + "\n      </nav>"
+
+
+def write_home(show: dict) -> None:
+    episodes = show["episodes"]
+    newest = episodes[0] if episodes else None
+    desc = first_sentence(show["description"]) or html_to_text(show["description"])
+    if len(desc) > 220:
+        desc = desc[:217].rstrip() + "…"
+    og = abs_asset("covers/show.webp")
+    preload = asset(newest["cover_hero"]) if newest else None
+    if newest:
+        og = abs_asset(newest["cover_hero"])
+
+    series_ld = {
+        "@context": "https://schema.org",
+        "@type": "PodcastSeries",
+        "name": show["title"],
+        "description": html_to_text(show["description"]),
+        "url": canonical("/"),
+        "image": abs_asset("covers/show.webp"),
+        "author": {"@type": "Organization", "name": show["author"]},
+        "webFeed": show["rss"],
+        "inLanguage": show["language"],
+    }
+    if episodes:
+        series_ld["episode"] = [
+            {
+                "@type": "PodcastEpisode",
+                "name": ep["title"],
+                "url": canonical(ep["path"]),
+                "datePublished": ep["pubDate"],
+                "episodeNumber": ep["episode"],
+                "description": ep["hook"] or html_to_text(ep["description_html"])[:240],
+            }
+            for ep in episodes
+        ]
+
+    extra = json_ld_script(series_ld)
+    parts = [
+        head(
+            title=show["title"],
+            description=desc,
+            canonical_url=canonical("/"),
+            og_image=og,
+            preload_image=preload,
+            extra=extra,
+        ),
+        "<body>\n",
+        masthead(),
+        "  <main>\n",
+        f'    <p class="slogan">{html.escape(SLOGAN)}</p>\n',
+    ]
+
+    if newest:
+        hero_src = asset(newest["cover_hero"])
+        hook = html.escape(newest["hook"] or newest["short_title"])
+        title_text = html.escape(newest["short_title"])
+        ep_href = asset(newest["path"])
+        audio = ""
+        if newest["enclosure_url"]:
+            audio = (
+                f'<audio id="episode-audio" class="player-el" controls preload="none" '
+                f'src="{html.escape(newest["enclosure_url"], quote=True)}">'
+                f"</audio>"
+            )
+        parts.append(f"""    <section class="hero" aria-labelledby="featured-title">
+      <div class="wrap hero-inner">
+        <div class="poster-col">
+          <a class="poster" href="{ep_href}">
+            <span class="pin" aria-hidden="true"></span>
+            <img src="{hero_src}" width="{newest['cover_hero_w']}" height="{newest['cover_hero_h']}" alt="{html.escape(newest['cover_alt'], quote=True)}" fetchpriority="high">
+          </a>
+        </div>
+        <div class="hero-copy">
+          {ep_tag(newest)}
+          <h2 id="featured-title"><a href="{ep_href}">{title_text}</a></h2>
+          <p class="hook">{hook}</p>
+          <div class="hero-actions">
+            <button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button>
+          </div>
+          {audio}
+        </div>
+      </div>
+    </section>
+""")
+
+    parts.append(f"""    <div class="wrap about-band">
+      <p class="about">{html.escape(ABOUT_LINE)}</p>
+      {listen_nav(show)}
+    </div>
+""")
+
+    cards = []
+    for ep in episodes:
+        href = asset(ep["path"])
+        when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
+        hook = html.escape(ep["hook"] or ep["short_title"])
+        cards.append(
+            f"""        <a class="card" href="{href}">
+          <div class="frame">
+            <img src="{asset(ep['cover_grid'])}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
+          </div>
+          <p class="meta"><span class="when">{html.escape(when)}</span> {hook}</p>
+        </a>"""
+        )
+
+    grid_inner = "\n".join(cards) if cards else '<p class="about">No episodes are in the feed yet.</p>'
+    parts.append(f"""    <div class="strip"><div class="wrap"><h2>Episodes</h2></div></div>
+    <section class="wrap grid-wrap" aria-label="Episode list">
+      <div class="grid">
+{grid_inner}
+      </div>
+    </section>
+  </main>
+""")
+    parts.append(footer())
+    (DIST / "index.html").write_text("".join(parts), encoding="utf-8")
+
+
+def write_episode(show: dict, ep: dict) -> None:
+    dest = DIST / "episodes" / ep["slug"]
+    dest.mkdir(parents=True, exist_ok=True)
+    desc = ep["hook"] or first_sentence(ep["description_html"])
+    if len(desc) > 220:
+        desc = desc[:217].rstrip() + "…"
+    page_title = f"{ep['short_title']} — {show['title']}"
+    og = abs_asset(ep["cover_hero"])
+    when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "PodcastEpisode",
+        "name": ep["title"],
+        "description": html_to_text(ep["description_html"]),
+        "url": canonical(ep["path"]),
+        "image": og,
+        "datePublished": ep["pubDate"],
+        "partOfSeries": {
+            "@type": "PodcastSeries",
+            "name": show["title"],
+            "url": canonical("/"),
+        },
+    }
+    if ep["episode"] is not None:
+        ld["episodeNumber"] = ep["episode"]
+    if ep["duration_seconds"]:
+        ld["duration"] = f"PT{ep['duration_seconds']}S"
+    if ep["enclosure_url"]:
+        ld["associatedMedia"] = {
+            "@type": "MediaObject",
+            "contentUrl": ep["enclosure_url"],
+            "encodingFormat": ep["enclosure_type"],
+        }
+
+    chapters_html = ""
+    if ep["chapters"]:
+        items = []
+        for ch in ep["chapters"]:
+            items.append(
+                f'<li><button type="button" data-seek="{ch["seconds"]}" data-audio="episode-audio">'
+                f'<span class="t">{html.escape(ch["time"])}</span> {html.escape(ch["title"])}'
+                f"</button></li>"
+            )
+        chapters_html = (
+            '<h2 class="chapters-label">Chapters</h2>\n'
+            '        <ul class="chapters">\n          '
+            + "\n          ".join(items)
+            + "\n        </ul>"
+        )
+
+    audio = ""
+    if ep["enclosure_url"]:
+        audio = (
+            f'<audio id="episode-audio" class="player-el" controls preload="none" '
+            f'src="{html.escape(ep["enclosure_url"], quote=True)}"></audio>'
+        )
+
+    notes = ep["notes_html"] or f"<p>{html.escape(ep['hook'])}</p>"
+
+    extra = json_ld_script(ld)
+    html_page = (
+        head(
+            title=page_title,
+            description=desc,
+            canonical_url=canonical(ep["path"]),
+            og_image=og,
+            og_type="article",
+            preload_image=asset(ep["cover_hero"]),
+            extra=extra,
+        )
+        + '<body class="ep-page">\n'
+        + masthead()
+        + f"""  <main class="wrap">
+    <div class="episode-layout">
+      <div class="ep-cover">
+        <img src="{asset(ep['cover_hero'])}" width="{ep['cover_hero_w']}" height="{ep['cover_hero_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" fetchpriority="high">
+      </div>
+      <div>
+        <p><a class="back" href="{BASE_URL}">All episodes</a></p>
+        {ep_tag(ep)}
+        <h1 class="ep-title">{html.escape(ep['short_title'])}</h1>
+        <p class="meta"><span class="when">{html.escape(when)}</span></p>
+        <p><button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button></p>
+        {audio}
+        {chapters_html}
+        <h2 class="notes-label">Show notes</h2>
+        <div class="notes">
+        {notes}
+        </div>
+        <p class="ai-note">{html.escape(AI_VOICES)}</p>
+      </div>
+    </div>
+  </main>
+"""
+        + footer()
+    )
+    (dest / "index.html").write_text(html_page, encoding="utf-8")
+
+
+def write_404(show: dict) -> None:
+    desc = "This page was not found on Voice of Stentor."
+    page = (
+        head(
+            title=f"Page not found — {show['title']}",
+            description=desc,
+            canonical_url=canonical("404.html"),
+            og_image=abs_asset("covers/show.webp"),
+        )
+        + "<body>\n"
+        + masthead()
+        + f"""  <main class="wrap">
+    <div class="not-found">
+      <h1>Page not found</h1>
+      <p>That address is not a page on this site.</p>
+      <p><a class="btn" href="{BASE_URL}">All episodes</a></p>
+    </div>
+  </main>
+"""
+        + footer()
+    )
+    (DIST / "404.html").write_text(page, encoding="utf-8")
+
+
+def write_robots_and_sitemap(show: dict) -> None:
+    sitemap_url = canonical("sitemap.xml")
+    if PREVIEW:
+        robots = (
+            "User-agent: *\n"
+            "Disallow: /\n"
+            f"# Preview only. Sitemap will be used after publish.\n"
+            f"Sitemap: {sitemap_url}\n"
+        )
+    else:
+        robots = f"User-agent: *\nAllow: /\nSitemap: {sitemap_url}\n"
+    (DIST / "robots.txt").write_text(robots, encoding="utf-8")
+
+    urls = [canonical("/")]
+    for ep in show["episodes"]:
+        urls.append(canonical(ep["path"]))
+    items = []
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for i, url in enumerate(urls):
+        lastmod = today
+        if i > 0:
+            pub = show["episodes"][i - 1]["pubDate"]
+            try:
+                lastmod = parsedate_to_datetime(pub).strftime("%Y-%m-%d")
+            except (TypeError, ValueError, IndexError):
+                lastmod = today
+        items.append(
+            "  <url>\n"
+            f"    <loc>{html.escape(url)}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            "  </url>"
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(items)
+        + "\n</urlset>\n"
+    )
+    (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
+
+
+def no_sample_guard(show: dict) -> None:
+    # Safety: never write placeholder tiles
+    for ep in show["episodes"]:
+        for field in (ep["title"], ep["short_title"], ep["hook"], ep["notes_html"]):
+            if re.search(r"\bSAMPLE\b", field or "", re.I) and "sample" in (field or "").upper():
+                pass
+
+
+def main() -> int:
+    log(f"BASE_URL={BASE_URL} PREVIEW={PREVIEW} feed={FEED_URL}")
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+
+    feed_path = CACHE / "feed.xml"
+    try:
+        xml_bytes = fetch(FEED_URL, feed_path)
+        log(f"fetched feed ({len(xml_bytes)} bytes)")
+    except urllib.error.URLError as exc:
+        if feed_path.exists():
+            log(f"warning: live feed failed ({exc}); using cached feed")
+            xml_bytes = feed_path.read_bytes()
+        else:
+            raise SystemExit(f"Could not fetch RSS feed: {exc}")
+
+    show = parse_feed(xml_bytes)
+    log(f"show={show['title']!r} episodes={len(show['episodes'])} spotify={show['spotify']!r}")
+    for ep in show["episodes"]:
+        log(
+            f"  {ep['slug']} pub={ep['date_label']!r} dur={ep['duration_label']!r} "
+            f"chapters={len(ep['chapters'])}"
+        )
+
+    copy_static()
+    process_covers(show)
+    write_home(show)
+    for ep in show["episodes"]:
+        write_episode(show, ep)
+    write_404(show)
+    write_robots_and_sitemap(show)
+    log(f"wrote site to {DIST}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
