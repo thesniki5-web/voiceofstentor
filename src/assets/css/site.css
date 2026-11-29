@@ -726,3 +726,11 @@
       .sh-item { transition: none; }
       .sh-item:hover, .sh-item:focus { transform: none; }
     }
+
+    /* Long featured titles on phones: smaller type so the AI line stays on the first screen */
+    @media (max-width: 519px) {
+      .hero-long .hero-copy h2 { font-size: clamp(1.6rem, 7vw, 1.9rem); line-height: 1; }
+      .hero-long .poster-col { padding-top: 6px; }
+      .hero-long .hook { font-size: 1.02rem; margin-bottom: 16px; }
+      .hero-long .hero-inner { gap: 24px; }
+    }

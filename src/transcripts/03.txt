@@ -1,0 +1,697 @@
+[00:00] You know, usually when we talk about a medical diagnosis, there's this deep expectation of
+[00:06] precision. Right. Yeah. Like it's a hard science. Exactly. It feels. It feels like mechanical
+[00:11] engineering. You break your you go to the hospital, they fire up the x-ray machine,
+[00:16] and it produces this high contrast image.
+[00:18] And you just see this jagged white line right across the radius bone.
+[00:22] It's undeniable.
+[00:23] Yeah.
+[00:24] The doctor points at it, you look at it together, the problem is entirely visible, it's categorized
+[00:29] and you know the path to fixing it is just perfectly clear.
+[00:32] Well, it.
+[00:39] trying to make the invisible visible, the whole trajectory of human tool making has really
+[00:43] been about gaining clarity over the systems.
+[00:45] That affect us, you know, pulling things out of the muddy waters RZ of guesswork and putting
+[00:49] them into the sharp RZ light of empirical observation.
+[00:53] But then I mean, you look at where we are right now with digital automation, personal
+[00:58] data, cybersecurity.
+[01:05] The diagnostic x-ray machine is fundamentally broken here.
+[01:09] It is.
+[01:10] We're actively engineering systems that are designed to be invisible to the naked eye.
+[01:14] We're looking at a landscape where you think you're interacting with a clean system
+[01:18] like a helpful tool or a legitimate email from a business you trust.
+[01:22] But what's operating underneath.
+[01:24] is completely opaque.
+[01:26] Right, because we are building these hyper-complex, non-deterministic architectures that
+[01:30] are making decisions while we sleep.
+[01:33] And simultaneously, we're facing threat models that have been fed so much leaked context
+[01:39] about our lives.
+[01:40] I mean, they know more about our weakened itineraries than our own, extended families
+[01:45] It's terrifying when you actually step back and look at it.
+[01:47] It is.
+[01:48] And the opacity isn't a bug in this new era.
+[01:50] It's actually the defining feature of the architecture.
+[01:53] Which is exactly why we are staring a directly at the intersection Re
+[02:06] We have a lot to get through today.
+[02:07] We have a stack of incredibly revealing sources on the desk and they all point to this
+[02:07] We really do.
+[02:12] this massive underlying shift in how you, the listener, are forced to interact with the digital world.
+[02:18] Yeah. It's a total paradigm shift.
+[02:20] Just to give you a roadmap of what we're unpacking today. We've got insights from
+[02:24] educator Sebastian Raschka, on a
+[02:26] really fascinating, kind of surprising strategic move by Google.
+[02:30] That one is huge.
+[02:31] Huge.
+[02:32] Then we're looking at a candid video from Mistral AI
+[02:35] on the architectural realities of building
+[02:37] AI agents R R
+[02:39] specifically agents that don't just quietly die in the background.
+[02:42] The silent crash.
+[02:43] Oh, we'll get into that.
+[02:44] Well, we
+[02:45] we will.
+[02:46] We also have a critical talk from deep learning dot
+[02:48] AI's recent New York event regarding the physical limits of
+[02:51] AI search capabilities.
+[02:54] Plus we're analyzing a very specific workflow philosophy from Notion about, you know, managing
+[03:00] a non-human workforce.
+[03:01] Which is so relevant for anyone using these tools right now.
+[03:04] Absolutely.
+[03:05] And finally, we have a really stark warning from security researcher Troy Hunt regarding
+[03:10] a highly personalized data-driven hotel scam.
+[03:14] And this one reevaluation of how we authenticate our own reality.
+[03:19] Yeah, the through line connecting all of these completely distinct sources is this concept
+[03:24] of auditability.
+[03:25] Auditability, right?
+[03:27] The tools are getting undeniably smarter, they're more autonomous, but the traps are
+[03:32] are becoming perfectly camouflaged.
+[03:34] So understanding the underlying mechanics
+[03:36] of how these models learn, how they execute tasks,
+[03:39] and, crucially, how they fail,
+[03:40] that's the only way to navigate this space.
+[03:43] The mission for this deep dive is not to pretend these AI helpers are just like infallible
+[03:48] magic, nor is it to adopt this posture of absolute paranoia, where you assume every
+[03:53] single digital message is a scam.
+[03:55] Right.
+[03:56] We don't want to just be terrified of everything.
+[03:59] No, exactly.
+[04:00] The goal is to understand the mechanics.
+[04:05] and our personal safety relies entirely on breaking our default outdated habits of digital trust.
+[04:11] Which is why to understand why managing AI is becoming an unavoidable everyday reality-
+[04:17] we first have to look at the structural changes in the technology itself.
+[04:20] Right. It's moving out of the centralized data center and like under the edge.
+[04:25] It's becoming smaller and surprisingly collaborative.
+[04:28] Yes.
+[04:29] And Sebastian Raschka, who, you know, he consistently publishes these excellent.
+[04:33] AI teaching notes and code repositories.
+[04:35] He posted something that really caught my eye.
+[04:38] Oh, about the 2026 bingo card.
+[04:40] Exactly.
+[04:40] He explicitly stated he did not have.
+[04:43] Google promoting distillation on his bingo card for this year.
+[04:47] Okay, let, let's unpack this for the listener. Because why is that surprising?
+[04:51] And for that matter, what actually is distillation?
+[04:54] Well, it's genuinely surprising when you consider the economic incentives that have
+[04:58] driven Google's AI strategy for the last decade, right?
+[05:01] Right.
+[05:02] They like keeping things locked down.
+[05:03] Exactly.
+[05:04] They have historically relied on massive proprietary models
+[05:08] guarded behind API payw
+[05:11] Their moat has always been their infrastructure.
+[05:13] Like the sheer brute force compute power required to train models with hundreds.
+[05:17] With hundreds of billions of.
+[05:19] so for them to actively promote
+[05:22] training and distillation for
+[05:24] open models, these are models people can just download and run themselves,
+[05:29] it represents a massive strategic pivot.
+[05:31] Let's dig into the mechanics of that pivot because for a long time
+[05:35] the whole narrative was that to get
+[05:37] frontier level reasoning you needed a frontier level supercomputer
+[05:40] and you just don't anymore distillation fundamentally alters that physics
+[05:45] so for anyone who might be fuzzy on the exact mechanism can you define what distillation actually is
+[05:51] Sure.
+[05:52] Distillation isn't just about filtering training data.
+[05:54] It's a process where a massive,-highly complex teacher model
+[05:59] basically transfers its learned reasoning patterns to a much smaller, smaller, more efficient student model.
+[06:04] Okay, but how does that actually work? Like, technically?
+[06:07] The technical elegance of it is in how the transfer happens.
+[06:11] When you train a model from scratch, you're usually training it on hard labels.
+[06:15] Like a picture is a dog or it's a cat.
+[06:17] The winner is zero.
+[06:18] Right.
+[06:19] Or the next word in the sequence is apple, or orange.
+[06:22] But the massive model after processing trillions of tokens
+[06:26] develops a highly nuanced probability distribution.
+[06:30] So it's not just black and white.
+[06:32] Exactly.
+[06:33] It doesn't
+[06:35] It knows that apple has a 90% probability, pair has a 5% probability, and spaceship has like a.0001% probability.
+[06:45] Oh, I see.
+[06:46] So, it understands the relationship between the concepts, not just the raw answer itself.
+[06:51] Precisely.
+[06:53] And in the field, those are called soft targets.
+[06:55] When you distill a model, you aren't just having the small model memorize the big model's final flat answers.
+[07:01] You're training the small model to mimic that entire probability distribution.
+[07:05] Yes.
+[07:06] The small model learns...
+[07:06] the nuance, the shadows of the reasoning, if you will, without having to spend millions
+[07:11] of dollars in compute to the discover those relationships from scratch. It is literally
+[07:15] learning the shape of the knowledge.
+[07:17] Okay. Let me try to ground this in a physical analogy for the listener because the implications
+[07:22] here are massive.
+[07:23] Go for it.
+[07:24] Think of it like a Michelin starred master chef with 30 years of culinary experience that
+[07:29] represents the massive proprietary AI.
+[07:32] Okay, I like this
+[07:34] This chef has an intuitive understanding of flavor profiles heat dynamics ingredient chemistry all of it
+[07:40] Now imagine a junior line cook who
+[07:42] represents the smaller open model, right if you just give the line cook raw ingredients and say make a masterpiece they're going to fail
+[07:50] Because they don't have the intuition exactly
+[07:52] But distillation is the MasterChef writing a highly specific, mathematically precise
+[07:57] recipe card.
+[07:59] The chef encodes all their intuition into the instructions.
+[08:02] They write down exactly what the reduction should smell like, the exact viscosity of
+[08:07] the sauce, the precise temperature.
+[08:08] Ah, so the junior line cook doesn't need 30 years of experience or a profound understanding.
+[08:13] Understanding reaction to execute that specific dish,
+[08:17] Perfectly right
+[08:18] They just follow the distilled knowledge.
+[08:21] Does this mean anyone can basically have a highly
+[08:23] a highly capable junior line cook running directly on
+[08:26] on their laptop?
+[08:27] , that is exactly what it means.
+[08:29] And this means you can have that Michelin star
+[08:31] output running locally on consumer hardware.
+[08:34] You don't need the massive server farm to run
+[08:36] the line cook.
+[08:37] Wild.
+[08:38] But wait.
+[08:39] What's fascinating here is why would Google do this?
+[08:43] Right. It seems backwards.
+[08:46] Yeah. If their entire advantage is the master chef, why are they handing out the recipe cards to the open source community?
+[08:52] It feels totally counterintuitive for a company that has spent billions hoarding AI talent and compute.
+[08:57] It's a calculated infrastructure play.
+[09:01] If the model layer becomes highly commoditized and open,
+[09:05] the competitive battlefield shifts.
+[09:07] Shifts to where?
+[09:08] Back to where Google has an absolute advantage.
+[09:11] The cloud infrastructure, the integration layer,
+[09:14] and the sheer volume of data required
+[09:16] for that initial teacher training.
+[09:18] Wow, so they're playing the long game.
+[09:20] Exactly.
+[09:21] By promoting distillation, they are ensuring that the entire developer
+[09:25] ecosystem builds around tools, frameworks, and methodologies that are highly
+[09:30] compatible with Google Cloud.
+[09:31] So even if you're running a distilled model locally, you still need them.
+[09:36] Yeah, you still need the orchestration layer, the vector databases and the enterprise security
+[09:40] wrappers. They are essentially saying
+[09:43] need to own every single interaction you have with an AI, we just
+[09:50] That makes so much sense. And Roshka didn't just point out the
+[09:57] He did. He linked to a repository where you can literally see this supervised training process happening.
+[10:03] Which is a striking realization for you as a listener. You can pull down a Jupiter notebook.
+[10:09] Run the code and watch the weights of a small localized model
+[10:13] adjust to match the output of a frontier model.
+[10:16] You can witness the junior cook learning the recipe in real time on your own machine.
+[10:21] And even for users to have no intention I have no intention of ever writing a single line of Python,
+[10:26] Just grasping the reality of distillation changes the rt model
+[10:30] and the opportunity landscape.
+[10:33] It means that the capability overhang, the gap between what the most advanced labs can
+[10:38] do and what an individual can do on their laptop is shrinking rapidly.
+[10:42] It's re-democratizing the power.
+[10:44] Completely.
+[10:45] We are moving from a world where AI is a centralized oracle you query over the internet to a
+[10:51] to a world where highly capable specialized models are embedded in your local
+[10:54] file system, your phone, your local network.
+[10:56] Which fundamentally changes the nature of what these models are allowed to do.
+[11:00] exactly.
+[11:00] When the model lives on an external server, it's mostly just a conversational partner.
+[11:05] It gives you text, you read the text, and you take action.
+[11:09] But when these distilled, highly capable models move into our local environments, they graduate.
+[11:14] They do.
+[11:15] They transition from answering questions to executing tasks.
+[11:18] Right.
+[11:19] They become autonomous agents.
+[11:21] And that transition from conversation to autonomy introduces a totally different
+[11:28] It is the leap from a stateless interaction to a stateful, ongoing background process.
+[11:34] And the failure modes of background processes are notoriously difficult to manage.
+[11:38] Which brings us to a really candid post from Mistral AI.
+[11:42] For those who don't know, they're the French AI company that's been doing incredible work with open weight models.
+[11:48] Very impressive stuff coming out of
+[11:49] Mistral.
+[11:50] Yeah.
+[11:51] And they recently launched a public
+[11:52] preview of a product called Managed
+[11:54] Agents.
+[11:55] Which means listeners can actually go
+[11:56] try it, though it's still in preview,
+[11:58] so it's subject to change.
+[11:59] Right.
+[12:00] And the product itself is interesting,
+[12:02] but what really stood out was the
+[12:04] self-word joke they used
+[12:06] promoted promoted on X.
+[12:07] They wrote, nobody asked, but your agent in
+[12:10] prod at 3 a.m.
+[12:12] Crashes silently.
+[12:14] I saw that it is the dark humor of software
+[12:17] engineering. Every developer who is built an
+[12:20] asynchronous background system felt that joke
+[12:22] in bones.
+[12:23] Let's pull apart why that happens though, because
+[12:26] in a standard conversational interface, if I'm
+[12:28] using a web-based chatbot and the model
+[12:31] encounters an error.
+[12:33] The UI usually handles the gracefully right that you get a little red exclamation
+[12:37] point or a message saying, you know, network error, please regenerate.
+[12:41] Exactly.
+[12:42] The failure is loud and
+[12:43] it's immediate. I am the human in the loop waiting for the response.
+[12:48] But when we talk about deploying an agent to prod, meaning the live
+[12:53] production environment where it has API access to my calendar, my email
+[12:57] or my customer database.
+[12:59] You are explicitly removing yourself from the loop.
+[13:02] I am. I'm telling the system to monitor incoming emails, categorize them,
+[13:06] and draft replies while I. I. I'm literally asleep.
+[13:09] And that is where the architecture of the agent becomes infinitely more important
+[13:13] than the reasoning capability of the underlying LLM.
+[13:15] Wait, really, really? The architecture matters more than the reasoning?
+[13:20] In a lot of ways, yes. A model like Mistral Large Four might have
+[13:24] phenomenal reasoning skills.
+[13:25] It might be able to parse the complex, angry customer email
+[13:29] and draft a perfect-empathetic response.
+[13:32] But the model itself is just an engine.
+[13:34] An agent is the car built around the engine.
+[13:37] I love that.
+[13:39] If the, the engine is flawless, but the transmission drops out,
+[13:42] the car doesn't move.
+[13:43] Okay, so let's talk about the transmission dropping out.
+[13:46] If my chatbot crashes, I just refresh the.
+[13:49] But if an agent is actively managing my data,
+[13:52] And it crashes silently at 3 a.m., I might not know until a disaster happens.
+[13:57] Why does it crash silently?
+[13:59] It's because of the non-deterministic nature of how agents
+[14:01] interact with external tools.
+[14:03] Break that down for me.
+[14:05] Okay, so in traditional deterministic software, if a script tries to call a database
+[14:10] and the bases down, the script throws a predefined exception, like a timeout
+[14:15] error or a connection refused error.
+[14:17] Right. The system knows exactly what went wrong.
+[14:19] Yes. The developer wrote a tri-catch block to handle that specific error and the
+[14:23] wisdom knows to send an alert.
+[14:25] But agents are often designed to dynamically decide which tools to use and
+[14:29] how to parse
+[14:30] They kind of write their own intermediate steps as they go exactly so suppose your agent is tasked with
+[14:36] Scraping a weekly report from a vendor's website
+[14:38] It navigates to the site, but the vendor has
+[14:40] slightly updated their HTML structure.
+[14:43] Oh, that happens all the time.
+[14:44] All the time.
+[14:44] So.
+[14:45] So the agent's reasoning engine looks at the DOM,
+[14:48] gets confused, and hallucinates a non-existent CSS selector.
+[14:52] It tries to execute a click on something
+[14:53] that literally isn't there.
+[14:55] So what happens?
+[14:56] Does it crash?
+[14:57] No.
+[14:57] The browser automation tool doesn't throw a catastrophic system error, it just returns
+[15:01] a null value, or- or it hangs, waiting for an element to appear.
+[15:06] The agent, lacking a strict state machine scaff
+[15:08] scaffolding with hard timeouts, just sits- just sits there- it's trapped in an infinite
+[15:11] weight state.
+[15:12] It doesn't trigger your error monitoring because from the operating system's perspective,
+[15:16] the process hasn't rashed, it's just idling.
+[15:18] So, going back to our earlier analogy, the junior junior line cook dropped a pan, didn't
+[15:23] know what to do next and just stood frozen in the middle-of-
+[15:25] the-kitchen for six hours while the order is piled up.
+[15:28] That is a perfect extension of the analogy, it is a silent deadlock.
+[15:33] That's terrifying for any automated workflow.
+[15:36] And there's another common scenario involving context window overflow.
+[15:40] The agent calls an API, the API returns a massive unexpected JSON payload.
+[15:45] The agent tries to load it
+[15:46] into its context window to reason about it,
+[15:49] hits the token limit,
+[15:50] and the underlying inference engine
+[15:52] truncates the data.
+[15:53] Meaning it chops off the end of the data.
+[15:55] Right.
+[15:56] So the agent tries to parse truncated invalid-json,
+[16:00] fails, and just drops the task.
+[16:02] If the developer hasn't built a robust dead-letter queue,
+[16:05] which is a specific holding area for tasks
+[16:08] that fail to execute,
+[16:10] the task simply vanishes into the ether.
+[16:12] In that video posted by a user at Mega Confidence, which Mistral amplified,
+[16:18] they actually break down the construction of an agent using their agent's software rit.
+[16:23] They show a Mistral large 4.0 agent facing a critical security R.
+[16:27] Right, they demonstrated how to handle guardrails.
+[16:29] Yeah, the agent hits a guardrail. Maybe it's asked to execute a piece of code,
+[16:33] code that violates its system prompt or it tries to access a restricted directory.
+[16:38] the model.
+[16:39] rightly refuses.
+[16:40] a
+[16:41] scaffolding around the model isn't built to gracefully handle that
+[16:43] that refusal
+[16:44] translated into an alert and notify the human operator
+[16:47] the agent just
+[16:49] halts.
+[16:50] Which is why building resilient agents requires engineering
+[16:52] defensive perimeters around the A.I.
+[16:54] You have to implement watchdog
+[16:56] timers.
+[16:57] What are those?
+[16:58] They are separate
+[16:59] hyper-simple scripts that just
+[17:01] ping the agent every five minutes and say
+[17:03] are you still making progress on this task?
+[17:05] S. S. S the S
+[17:24] Maybe you're experimenting with Zapier integrations or custom Python scripts that route data overnight.
+[17:31] You need to ask yourself right now, how would I find out if it failed overnight?
+[17:36] It's the most important question.
+[17:38] If your answer is, I would realize my database hasn't updated in three days,
+[17:42] then you have a silent crash waiting to happen.
+[17:46] Watch that Mistral.ai video for a plain look at aging construction.
+[17:50] You have to engineer the alarm bell.
+[17:52] But, you know, a silent crash crash is only silent crash is
+[17:53] crash is only one half of the failure spectrum.
+[17:56] What's the other half?
+[17:57] Well, the agent stopping when it shouldn't is bad, but the agent never
+[18:01] stopping at all is arguably much worse.
+[18:04] Okay.
+[18:04] Wow. a
+[18:05] Which transitions perfectly to the next issue.
+[18:09] What happens when an agent doesn't crash, but just keeps running?
+[18:13] endlessly searching for answers without a clear boundary.
+[18:15] This
+[18:18] And it's incredibly common
+[18:19] common when agents are given access to the open web.
+[18:22] - Deep Learning.ai, the AI education company recently
+[18:25] highlighted this exact vulnerability.
+[18:27] They stated unequivocally, search quality sets the ceiling
+[18:31] for any agent.
+[18:32] It's a foundational law of agentic architecture.
+[18:35] It's a foundational law of agentic architecture.
+[18:38] Here's where it gets really interesting.
+[18:40] They introduced a talk by Evan Reimer from a company called Tavoli who spoke
+[18:45] DevNYC event.
+[18:46] Reimer's entire focus is on the mechanics of training agents
+[18:50] to ask better questions, to read the right pages,
+[18:53] and crucially, to know when to stop searching.
+[18:57] If we connect this to the bigger picture,
+[18:59] we spend so much time discussing the reasoning
+[19:01] capabilities of models like GPT.
+[19:04] four, clod, or mistral large four. b but reasoning is just the processing of context.
+[19:10] If the context is garbage, the reasoning is completely irrelevant. When an agent is deployed
+[19:15] to perform research or execute a data-driven task task. It relies on retrieval augmented generation
+[19:21] or reg.
+[19:22] It has to go out, search a database or the internet, retrieve documents, load them into
+[19:27] with context window and then formulate a plan.
+[19:30] Exactly. And a brilliant model is completely neutral
+[19:33] neutralized if it's fed garbage search results or gets stuck in infinite research loops.
+[19:38] Let's expand on how that search actually happens, because I think people picture the AI just
+[19:43] googling something and reading the first result like a human does.
+[19:46] But it's much more recursive than that, right?
+[19:48] It can be highly recursive, yeah.
+[19:50] A naive agent might take a user
+[19:52] prompt like summarize the recent
+[19:54] changes in European data
+[19:55] privacy laws and formulate a.
+[19:57] Search query.
+[19:58] It hits a search API, gets back
+[20:00] 10 URLs, scrapes the text from all
+[20:02] 10 and dumps them into its context.
+[20:04] Seems straightforward.
+[20:05] But what if those 10 URLs are
+[20:08] SEO optimized spam sites?
+[20:10] What if they're outdated blogs
+[20:11] from 2018?
+[20:13] The agent's context is now polluted
+[20:15] with incorrect information.
+[20:16] The reasoning engine will flawlessly synthesize
+[20:19] that garbage into a highly convincing,
+[20:21] beautifully formatted, completely incorrect summary.
+[20:24] It's the classic garbage in, garbage out paradigm,
+[20:26] but.
+[20:27] Amplified by the model's ability to sound so authoritative.
+[20:30] Precisely.
+[20:31] Reimer's talk focused on training agents
+[20:33] to ask better questions.
+[20:35] Had to train a model to evaluate the quality
+[20:37] of a SERP result dynamically.
+[20:39] You had to build evaluation loops
+[20:40] into the agent's workflow.
+[20:41] Instead of just searching and reading, the agent must be prompted to search, read, and
+[20:46] then internally score the relevance and credibility of the retrieved text against the original
+[20:51] goal.
+[20:52] So it's critically thinking about its own sources.
+[20:55] Right.
+[20:56] It has to look at a scraped page and reason, this domain appears to be a content farm, the
+[21:00] information lacks citations.
+[21:02] I will discard this and formulate a more specific query.
+[21:05] But the danger of teaching an agent to recursively evaluate and refine its search is that it might
+[21:11] never be satisfied, right? That's the infinite loop. It sounds like giving an over your internal
+[21:16] library card, but no deadline. They might go to the library, read a book, find a fascinating
+[21:20] footnote, track down the obscure journal article referenced in the footnote, read that, find
+[21:25] another reference, and just disappear into the stacks.
+[21:28] And they could come back three weeks later with a comprehensive thesis.
+[21:32] Right, but if I needed a one-page brief by Tuesday for a client meeting,
+[21:37] the intern's massive effort is entirely useless to me. You've missed your deadline.
+[21:41] We have to teach AI not just how to start, but how to finish.
+[21:45] And in the computational world, that intern is burning API credits every single second they are
+[21:50] in the library. This is what we mean by a parameterizing curiosity.
+[21:54] you have to
+[21:54] program the concept of done into a non-deterministic system.
+[21:59] How is
+[22:00] How.
+[22:01] How is that actually achieved technically? Like I can't just tell a Python script, hey stop
+[22:04] stop when you feel like you have enough. You use mathematical thresholds. Okay. One common
+[22:09] method involves semantic variance and cosine similarity in vector databases.
+[22:13] Okay, translate that for us.
+[22:15] As the agent retrieves new documents, it converts them into mathematical vectors and-
+[22:19] and compares them to what it has already found.
+[22:21] If a new search result only adds, say, 2% new semantic information compared to the existing context,
+[22:28] the agent is hitting diminishing returns.
+[22:30] Oh. So, it measures how novel the new information is.
+[22:33] Exactly.
+[22:34] You set a threshold. You say, when the semantic variance of new information drops below a
+[22:39] certain delta, or when the confidence score of the drafted answer exceeds 90%, the search
+[22:45] loop forcibly terminates and terminates. You are mathematically defining good enough.
+[22:50] Which a fascinating engineering challenge. You're basically trying to quantify intuition.
+[22:55] You're building a system to monitor the AI's internal sense of satisfaction.
+[22:58] It's essential knowledge for anyone building rag pipelines.
+[23:01] fun detail for anyone listening. The AI Dev NYC event is Tuesday, December 1st on track two
+[23:06] at Chelsea Piers in New York. So if you're in New York, limited tickets might still be
+[23:10] available at the venue to catch this stuff live. Definitely worth checking's out. But
+[23:15] actionable advice for everyone, even if you aren't writing vector similarity thresholds,
+[23:20] next time you ask an AI to look something up.
+[23:23] Actably set the boundary, tell it exactly what a good answer includes,
+[23:27] and explicitly command it to stop after, after a few sources,
+[23:30] instead of searching for searching forever.
+[23:32] Act as the manager, set the parameters for your workforce.
+[23:35] Which begs a massive logistical question.
+[23:38] We've reestablish that agents need boundaries to search effectively,
+[23:42] and they need monitoring so they don't crash silently.
+[23:45] So, from a practical standpoint,
+[23:47] how do we actually manage this invisible digital workforce while we sleep?
+[23:51] The temptation when integrating AI into a human work flow is to just treat the AI like another employee, you know, you add them to the Slack channel, you give them a seat on the Jira board and you let them move tickets around, which sounds cool in theory.
+[24:04] But that consolidation is a profound organizational mistake.
+[24:08] This brings us to a practical workflow tip reposted by Notion, the popular workplace notes, NoTap.
+[24:13] from a user named at Notion Coach.
+[24:16] The strategy is to have your AI agents log their tasks
+[24:20] in a dedicated agent-tasks database,
+[24:23] entirely separate from your human team's regular-tasks list.
+[24:26] It's a brilliant structural adjustment
+[24:28] because it acknowledges the psychological reality
+[24:30] of how humans interact with software interfaces.
+[24:33] I really want to dig into this
+[24:34] because my initial reaction to this advice
+[24:36] was actually, actually, negative.
+[24:38] Oh, really? Why?
+[24:39] Yeah, I look at that and think,
+[24:40] I am creating a silo.
+[24:42] If we're a team, shouldn't the bots' tasks be the right next to mine so we have a single view
+[24:47] of the project?
+[24:48] Like if the AI is formatting the weekly newsletter and Dave is writing the copy, shouldn't the bots' tasks
+[24:54] be right next to each other?
+[24:56] I want to see the velocity of the whole project at a glance.
+[25:00] Why is segregating the digital worker a better approach?
+[25:03] Because of a concept we can call epistemic friction combined with our human cognitive bias epistemic friction
+[25:10] Yeah, when you look at a shared to-do list and you see that Dave checked a box that says
+[25:16] finalize newsletter copy
+[25:18] You aren't just seeing a database update. You are interpreting a social contract
+[25:23] You inherently understand that Dave had to read the text evaluate its quality consider the brand voice
+[25:30] and make a conscious decision to mark it complete.
+[25:33] Dave put his professional reputation on that check a check mark.
+[25:36] The friction of human evaluation gives the check mark meaning.
+[25:40] So I trust the box is checked because I trust Dave's fear of getting fired if the copy
+[25:44] is bad.
+[25:45] Exactly.
+[25:46] Okay.
+[25:47] But a AI agent operates with zero epistemic friction.
+[25:50] When the agent checks the box that says, format,
+[25:54] means that the Python script reached the end of its execution
+[25:56] block and received an HTTP 200 OK status from the email API.
+[26:01] It doesn't mean it looks good.
+[26:02] Right.
+[26:03] b It does not mean the formatting is visually appealing.
+[26:05] It does not mean the links actually work.
+[26:15] So if you m-ingle AI tasks with human tasks on the same board, the AI's unchecked outputs,
+[26:21] which let's be real, could be riddled with hallucinations, formatting errors, or broken
+[26:25] logic.
+[26:26] They camouflage themselves as verified human work.
+[26:29] Your brain scans the list, sees a sea of green checkmarks, and just assumes the project's
+[26:34] healthy.
+[26:35] And that's dangerous.
+[26:35] Separatingating the lists forces a mandatory review process.
+[26:40] When you open the isolated Agent Tasks database, you are entering a zero trust environment.
+[26:45] You can see exactly what the AI finished, what it blocked on, and what requires human
+[26:49] eyes.
+[26:50] It breaks the illusion of completion.
+[26:52] Exactly.
+[26:53] The post from At Notion Coach also noted that context is not only static information, it
+[26:58] is also live updates on what is getting done.
+[27:01] That's a great, that's a great point.
+[27:03] This separation allows you to see the live context of the machine's thought process,
+[27:07] without polluting the static context of the team's the official progress.
+[27:11] It creates a real-time audit trail.
+[27:13] You can watch the agent populate the intermediate steps, like
+[27:27] scraped site A, encountered firewall on site B. Drafted summary.
+[27:27] In its own sandbox, it's vital telemetry, so for you listening, if you use Notion,
+[27:34] create a separate list just for what they did, and check it
+[27:36] it once a day. If you use another.
+[27:39] The same habit applies. Isolate the bot's log from the team's to-do list, do not let
+[27:45] the machine grade its own home work in the same system the humans use.
+[27:49] We have to build workflows that acknowledge the fundamental difference
+[27:52] between human accountability and machine execution.
+[27:56] Up to.
+[27:56] Up to this point, we focused on how we can use data and
+[27:59] logs to monitor our digital helpers, but the darker
+[28:03] application of these are these exact same technologies.
+[28:06] This is where things get genuinely scary.
+[28:08] What happens when the massive centralized databases that run our
+[28:11] lives are breached and our personal context is weaponized by
+[28:15] scammers using automated tools?
+[28:16] This is where blind trust becomes actively dangerous.
+[28:20] This is the moment where the friction of managing productivity tools transforms into an RQ,
+[28:28] because the automation architecture we just described, agents pulling data evaluating
+[28:33] and executing tasks at scale, it's entirely agnostic.
+[28:37] It works just as efficiently for a cyber criminal as it does for a project manager.
+[28:41] Sadly, yes, and Troy hunt a highly respected security researcher. He's the creator of have I been pwned
+[28:48] He recently highlighted an incident that perfectly illustrates this nightmare scenario
+[28:53] He often talks about the concept of what pwned us, you
+[28:56] You know what broke into the system. In this case he pointed to a major breach at a company called Sendin
+[29:02] And, for listeners who are familiar with them, Sendin operates deep in the B2B infrastructure
+[29:08] of the hospitality industry.
+[29:10] They provide the back-end CRM and booking engine software for a thousands of hotels.
+[29:14] They're the plumbing that holds the reservation data.
+[29:17] And when plumbing breaks, it leaks everywhere.
+[29:19] Because of this breach at Sendin...
+[29:21] The luxury hotel brand Rosewood had to issue disclosures indicating that guest reservation
+[29:26] details may have been exposed.
+[29:29] We're not just talking about a dump of hashed passwords here or an email list.
+[29:33] We are talking about the rich context of human movement. Rach fundamentally changes
+[29:38] the threat of a data leak.
+[29:40] So what does this all mean?
+[29:42] Let's dissect the real world fallout because it's already hitting people's phones.
+[29:46] Hotels are actively warning guests about hyper-targeted booking scams.
+[29:50] People are receiving incredibly suspicious payment messages.
+[29:54] This raises an important question about the evolution of scams.
+[29:57] Yeah. Hunt described a specific fake payment message that a victim received.
+[30:01] The text message-message wasn't a generic blast.
+[30:04] It addressed the victim by name.
+[30:06] It cited their exact check in and check out dates at the Rosewood.
+[30:09] It knew their mobile number, obviously.
+[30:11] And it cited their home postcode for billing verification.
+[30:14] We need to look at this through the lens
+[30:15] of the automated architecture we discussed earlier.
+[30:18] When a scammer gets their hands on a send-in database dump,
+[30:22] they don't have a room full of people
+[30:23] manually typing out text messages.
+[30:25] Right, they built an agentic workflow.
+[30:27] Exactly.
+[30:28] They write a Python script
+[30:29] that parses the leaked database, row by row.
+[30:32] For each row, the script extracts the name,
+[30:34] number, the hotel property, and the dates.
+[30:37] It feeds those variables into an LLM via an API prompt.
+[30:41] And the prompt is probably something like,
+[30:44] generate a polite, urgent SMS message
+[30:46] from the perspective of the Rosewood Hotel front desk,
+[30:49] informing the user that their card on file has failed,
+[30:52] and they need to click this link to update it.
+[30:54] Use these specific dates and this postal code, yes.
+[30:58] The LLM generates perfectly formatted, grammatically flawless text.
+[31:02] The script then routes that text through an SMS gateway directly to the victim's phone.
+[31:06] It's a fully-automated, hyper-personalized attack pipeline operating at scale.
+[31:11] This is where my
+[31:12] own threat detection
+[31:13] instincts feel
+[31:14] inadequate. How do you mean?
+[31:16] Well, we are trained to spot scams by looking for specific red flags, right?
+[31:21] We look for generic greetings like, dear customer, we look for spelling errors, strange capitalization
+[31:26] or the classic urgent plea from a foreign prince and
+[31:30] We, we rely on the friction of poor execution to identify the scam.
+[31:34] Exactly.
+[31:34] But if a message hits my phone, addresses me by name, knows my exact dates at the Rosewood next Tuesday and cites my postal.
+[31:42] Code, my brain automatically assumes it's legitimate.
+[31:46] How do we fight an illusion that perfect?
+[31:48] It's incredibly difficult.
+[31:50] It's incredible.
+[31:50] You are describing the psychological manipulation of context and it is the most dangerous evolution in social engineering.
+[31:57] Context used to be the reliable authenticator.
+[31:59] Ten years ago, if someone called you and knew your mother's made a name
+[32:00] or your recent transaction.
+[32:01] History you could reasonably assume it was your bank because that information was siloed
+[32:09] and difficult to obtain the friction of acquiring the data was high.
+[32:13] So we built a heuristic if they know the details.
+[32:18] Exactly. But in a modern-data landscape following endless breaches of data brokers and backend
+[32:24] providers like Sendin, context is no longer scarce. It is a wildly abundant commodity
+[32:30] traded on the dark, well, scammers are weaponizing the script of your life to artificially
+[32:35] manufacture trust. When a data leak makes a scam look deeply personal, it bypasses
+[32:40] are normal critical thinking filters.
+[32:42] The scammer isn't just fishing.
+[32:44] They have your exact context.
+[32:46] They use the deeply personal details as a Trojan horse to deliver the malicious payload,
+[32:50] which is the payment link.
+[32:52] So the personalization is the attack.
+[32:54] The fact that the message is flawless and contextually accurate isn't proof that it's real.
+[32:59] It's just proof that the attacker's automation pipeline is functioning correctly.
+[33:02] Yes.
+[33:03] I see the logic there, but...
+[33:06] How does the average person actually live with this?
+[33:09] I can't navigate my life treating every single piece of personalized communication as a zero-trust
+[33:15] threat that is cognitively exhausting.
+[33:19] If context isn't an authenticator anymore, what is?
+[33:22] Out of band verification.
+[33:24] It is the only reliable defense against a automated context.
+[33:28] Explain out of band verification.
+[33:30] The kill chain of these scams relies entirely on convenience.
+[33:34] They b want you to experience the friction of the failed payment panic and
+[33:39] immediately accept the frictionless solution they provide in the form of a
+[33:42] clickable link. You have to break that chain.
+[33:45] So the absolute non-negotiable rule moving forward.
+[33:48] If a hotel or a booking message asks you to pay, update a card or verify your identity, do not use the link.
+[33:56] Never, skip the link entirely.
+[33:58] You close the message, you open your browser, you manually navigate to the official website yourself,
+[34:04] you find the official customer service number, and you initiate a new separate communication channel.
+[34:10] Call the front desk and say,
+[34:13] I just received a text about a billing issue.
+[34:15] Can you confirm if this is real?
+[34:17] It introduces three minutes of manual friction into your day,
+[34:20] but it completely neutralizes the automated attack.
+[34:23] Treat any message that already knows your room dates
+[34:25] or phone number with extra elevated care.
+[34:28] We have to unlearn the instinct
+[34:30] that personalization equals authenticity.
+[34:32] Personalization is no longer proof of authenticity.
+[34:36] Because a data leak doesn't just expose your information,
+[34:39] it exposes your reality to manipulation.
+[34:42] Which brings us full circle to the core debate of this entire deep dive.
+[34:47] Look at the landscape we've mapped out over the last hour.
+[34:50] We started with the incredible potential of Google promoting distillation.
+[34:55] We're democratizing the master chef's reasoning, allowing powerful, open models to run on local hardware.
+[35:01] The potential for individual productivity is genuinely staggering.
+[35:05] We're building digital interns that can manage our schedules and synthes data at incredible speeds.
+[35:11] But the architecture supporting this new reality b is fragile.
+[35:14] If we don't engineer defensive scaffolding, our agents will silently deadlock at 3am.
+[35:20] And if we don't use mathematical thresholds to parameterize their curiosity, they will burn
+[35:25] through API credits in endless recursive search loops.
+[35:29] And if you don't segregate their outputs in our Notion boards, their unchecked hallucinations
+[35:34] will blend seamlessly into the verified work of our human teams.
+[35:37] We're building an invisible, digital workforce that requires a totally new paradigm of management.
+[35:43] And while we're trying to manage our own automation,
+[35:46] malicious actors are using those exact same workflows,
+[35:49] fueled by our leaked data to build personalized illusions.
+[35:54] The ultimate lesson isn't fear.
+[35:56] It's a shift in behavior.
+[35:58] You get better results when your helper can be checked and you stay safer when you verify a payment ask yourself
+[36:05] We have to become active, skeptical participants in the systems we use.
+[36:09] We really do.
+[36:10] We are rapidly entering an era where our digital agents will flawlessly handle our logistics anticipating our needs before we even articulate them.
+[36:19] But simultaneously, scammers will flawlessly mimic our realities using our own data to build invisible traps.
+[36:27] As our systems become entirely automated, will picking up the phone and hearing a real
+[36:33] human voice become not just a luxury, but the only true security measure we have left?
+[36:39] Something to think about.
+[36:41] Thank you for joining us for this deep dive.
+[36:43] Keep your agents in check and your verification instincts sharp.

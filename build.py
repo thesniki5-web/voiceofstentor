@@ -83,6 +83,7 @@ START_HERE_RE = re.compile(
 START_HERE_HEADING = "New here? Start here"
 START_HERE_INTRO = "Play these first, in order. Then pick any episode below."
 START_HERE_THUMB = 176
+HERO_LONG_TITLE = 32  # characters; longer featured titles use the smaller phone size
 
 
 def log(msg: str) -> None:
@@ -1368,7 +1369,9 @@ def write_home(show: dict) -> None:
                 f'src="{html.escape(newest["enclosure_url"], quote=True)}">'
                 f"</audio>"
             )
-        parts.append(f"""    <section class="hero" aria-labelledby="featured-title">
+        # Long featured titles get a smaller phone size so the AI line stays on the first screen.
+        hero_class = "hero hero-long" if len(newest["short_title"]) > HERO_LONG_TITLE else "hero"
+        parts.append(f"""    <section class="{hero_class}" aria-labelledby="featured-title">
       <div class="wrap hero-inner">
         <div class="poster-col">
           <a class="poster" href="{ep_href}">
