@@ -415,14 +415,26 @@ def head(
 """
 
 
-def masthead() -> str:
+def masthead(*, current: str | None = None) -> str:
+    def nav_item(name: str, label: str, href: str) -> str:
+        cur = ' aria-current="page"' if current == name else ""
+        return f'<a href="{html.escape(href, quote=True)}"{cur}>{label}</a>'
+
+    nav = "\n        ".join(
+        [
+            nav_item("home", "Home", BASE_URL),
+            nav_item("about", "About", asset("about/")),
+            nav_item("subscribe", "Subscribe", asset("subscribe/")),
+        ]
+    )
     return f"""{preview_banner()}  <header class="masthead">
     <div class="masthead-inner">
+      <a class="brand" href="{BASE_URL}">
       {HORN_SVG}
-      <a class="wordmark" href="{BASE_URL}">Voice of Stentor</a>
+      <span class="wordmark">Voice of Stentor</span>
+      </a>
       <nav class="site-nav" aria-label="Site">
-        <a href="{asset('about/')}">About</a>
-        <a href="{asset('subscribe/')}">Subscribe</a>
+        {nav}
       </nav>
     </div>
   </header>
@@ -827,7 +839,7 @@ def tag_links(tags: list[str]) -> str:
     return f'<ul class="tags" aria-label="Topics">{links}</ul>'
 
 
-def simple_page(title: str, path: str, desc: str, body: str) -> None:
+def simple_page(title: str, path: str, desc: str, body: str, current: str | None = None) -> None:
     dest = DIST / path
     dest.mkdir(parents=True, exist_ok=True)
     page = (
@@ -838,7 +850,7 @@ def simple_page(title: str, path: str, desc: str, body: str) -> None:
             og_image=abs_asset("covers/show.webp"),
         )
         + '<body class="page">\n'
-        + masthead()
+        + masthead(current=current)
         + f"""  <main class="wrap page-body">
     <h1 class="page-title">{html.escape(title)}</h1>
 {body}
@@ -854,7 +866,7 @@ def write_about(show: dict) -> None:
     paras = [p.strip() for p in text.split("\n\n") if p.strip() and AI_VOICES not in p]
     body = "\n".join(f"    <p>{html.escape(p)}</p>" for p in paras)
     body += f'\n    <p class="ai-note">{html.escape(AI_VOICES)}</p>'
-    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body)
+    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body, current="about")
 
 
 def write_subscribe(show: dict) -> None:
@@ -867,7 +879,7 @@ def write_subscribe(show: dict) -> None:
     <h2 class="notes-label">RSS feed</h2>
     <p class="rss-url"><a href="{html.escape(show["rss"], quote=True)}">{html.escape(show["rss"])}</a></p>
     <p>Other podcast apps: copy the RSS link above, then use “Add by URL” or “Follow a show by URL” in your app and paste it.</p>"""
-    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body)
+    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body, current="subscribe")
 
 
 def write_tags(show: dict) -> list[str]:
@@ -943,7 +955,7 @@ def write_home(show: dict) -> None:
             extra=extra,
         ),
         "<body>\n",
-        masthead(),
+        masthead(current="home"),
         "  <main>\n",
         f'    <p class="slogan">{html.escape(SLOGAN)}</p>\n',
     ]

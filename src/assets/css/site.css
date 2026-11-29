@@ -57,6 +57,16 @@
       display: block;
       overflow: visible;
     }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand:hover .wordmark, .brand:focus .wordmark { color: #fff8e8; }
+    .brand:focus { outline: 2px solid var(--cream); outline-offset: 2px; }
     .wordmark {
       font-family: Oswald, sans-serif;
       font-weight: 700;
@@ -551,7 +561,8 @@
       letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); text-decoration: none;
     }
     .site-nav a:hover, .site-nav a:focus { text-decoration: underline; outline: 2px solid var(--cream); outline-offset: 2px; }
-    @media (max-width: 519px) { .site-nav { gap: 10px; } .site-nav a { font-size: 0.8rem; letter-spacing: 0.06em; } }
+    .site-nav a[aria-current="page"] { text-decoration: underline; }
+    @media (max-width: 519px) { .brand { gap: 8px; } .site-nav { gap: 8px; flex-shrink: 0; } .site-nav a { font-size: 0.78rem; letter-spacing: 0.06em; } }
     .page-body { padding: 36px 22px 64px; max-width: 760px; }
     .page-title {
       font-family: Oswald, sans-serif; font-weight: 700; text-transform: uppercase;

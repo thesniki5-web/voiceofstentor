@@ -163,6 +163,24 @@ def main() -> int:
             errors.append(f"{rel}: still points at the github.io origin")
         if "totinmypack.com" in text.lower() or "totin my pack" in text.lower():
             errors.append(f"{rel}: still mentions Totin My Pack")
+        nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', text, re.S)
+        if not nav:
+            errors.append(f"{rel}: missing site nav")
+        else:
+            items = re.findall(r'<a\s[^>]*href="([^"]+)"[^>]*>([^<]*)</a>', nav.group(1))
+            if not items or items[0][1].strip() != "Home":
+                errors.append(f"{rel}: Home is not the first site-nav item")
+            elif items[0][0] != "/":
+                errors.append(f"{rel}: Home nav href should be /, got {items[0][0]!r}")
+            home_tag = re.search(r'<a[^>]*>Home</a>', nav.group(1))
+            on_home = rel.as_posix() == "index.html"
+            has_current = bool(home_tag and 'aria-current="page"' in home_tag.group(0))
+            if on_home and not has_current:
+                errors.append(f"{rel}: Home nav item should have aria-current on the home page")
+            if not on_home and has_current:
+                errors.append(f"{rel}: Home should not have aria-current off the home page")
+        if not re.search(r'<a class="brand" href="/"', text):
+            errors.append(f"{rel}: masthead title/logo should link to /")
         rel_s = rel.as_posix()
         if rel_s == "index.html" or rel_s.startswith("episodes/"):
             if "https://open.spotify.com/show/" not in text:
