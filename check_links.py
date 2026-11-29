@@ -163,6 +163,70 @@ def main() -> int:
             errors.append(f"{rel}: still points at the github.io origin")
         if "totinmypack.com" in text.lower() or "totin my pack" in text.lower():
             errors.append(f"{rel}: still mentions Totin My Pack")
+        def meta_content(attr: str, value: str) -> str | None:
+            m = re.search(
+                rf'<meta[^>]+{attr}="{re.escape(value)}"[^>]+content="([^"]*)"',
+                text,
+            )
+            if not m:
+                m = re.search(
+                    rf'<meta[^>]+content="([^"]*)"[^>]+{attr}="{re.escape(value)}"',
+                    text,
+                )
+            return m.group(1) if m else None
+        required = [
+            ("property", "og:title"),
+            ("property", "og:description"),
+            ("property", "og:type"),
+            ("property", "og:url"),
+            ("property", "og:site_name"),
+            ("property", "og:image"),
+            ("property", "og:image:secure_url"),
+            ("property", "og:image:type"),
+            ("property", "og:image:width"),
+            ("property", "og:image:height"),
+            ("property", "og:image:alt"),
+            ("name", "twitter:card"),
+            ("name", "twitter:title"),
+            ("name", "twitter:description"),
+            ("name", "twitter:image"),
+            ("name", "twitter:image:alt"),
+            ("name", "twitter:site"),
+        ]
+        tags = {f"{a}:{v}": meta_content(a, v) for a, v in required}
+        for key, val in tags.items():
+            if not val:
+                errors.append(f"{rel}: missing {key}")
+        if tags.get("property:og:site_name") not in (None, "Voice of Stentor"):
+            errors.append(f"{rel}: og:site_name should be Voice of Stentor")
+        if tags.get("name:twitter:card") not in (None, "summary_large_image"):
+            errors.append(f"{rel}: twitter:card should be summary_large_image")
+        if tags.get("name:twitter:site") not in (None, "@VoiceOfStentor"):
+            errors.append(f"{rel}: twitter:site should be @VoiceOfStentor")
+        if tags.get("property:og:image:type") not in (None, "image/jpeg"):
+            errors.append(f"{rel}: og:image:type should be image/jpeg")
+        og_image = tags.get("property:og:image") or ""
+        tw_image = tags.get("name:twitter:image") or ""
+        for label, url in (("og:image", og_image), ("twitter:image", tw_image), ("og:image:secure_url", tags.get("property:og:image:secure_url") or "")):
+            if not url:
+                continue
+            if ".webp" in url.lower():
+                errors.append(f"{rel}: {label} still uses webp ({url})")
+            if not url.startswith("https://voiceofstentor.com/covers/") or not url.endswith("-share.jpg"):
+                errors.append(f"{rel}: {label} should be a live-domain -share.jpg, got {url!r}")
+            rel_path = urlparse(url).path.lstrip("/")
+            share_file = DIST / rel_path
+            if url.startswith("https://voiceofstentor.com/") and not share_file.is_file():
+                errors.append(f"{rel}: {label} file missing at {rel_path}")
+        rel_s = rel.as_posix()
+        if rel_s in {"index.html", "about/index.html", "subscribe/index.html"}:
+            if og_image and not og_image.endswith("/covers/show-share.jpg"):
+                errors.append(f"{rel}: home/About/Subscribe should use the show share image, got {og_image!r}")
+        if rel_s.startswith("episodes/") and rel_s.endswith("/index.html"):
+            slug = Path(rel_s).parent.name
+            expected = f"https://voiceofstentor.com/covers/{slug}-share.jpg"
+            if og_image and og_image != expected:
+                errors.append(f"{rel}: episode share image should be {expected}, got {og_image!r}")
         nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', text, re.S)
         if not nav:
             errors.append(f"{rel}: missing site nav")

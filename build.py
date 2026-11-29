@@ -459,6 +459,51 @@ def robots_meta() -> str:
     return ""
 
 
+def social_meta(
+    *,
+    title: str,
+    description: str,
+    canonical_url: str,
+    og_image: str,
+    og_type: str = "website",
+    og_image_width: int | None = None,
+    og_image_height: int | None = None,
+    og_image_alt: str = "",
+) -> str:
+    # Share-card URLs always use the live domain, even in preview builds,
+    # so Facebook and X can fetch the image after publish.
+    desc = html.escape(description, quote=True)
+    esc_title = html.escape(title, quote=True)
+    img = html.escape(og_image, quote=True)
+    alt = html.escape(og_image_alt, quote=True)
+    lines = [
+        f'  <meta property="og:title" content="{esc_title}">',
+        f'  <meta property="og:description" content="{desc}">',
+        f'  <meta property="og:type" content="{html.escape(og_type, quote=True)}">',
+        f'  <meta property="og:url" content="{html.escape(canonical_url, quote=True)}">',
+        '  <meta property="og:site_name" content="Voice of Stentor">',
+        f'  <meta property="og:image" content="{img}">',
+        f'  <meta property="og:image:secure_url" content="{img}">',
+        '  <meta property="og:image:type" content="image/jpeg">',
+    ]
+    if og_image_width:
+        lines.append(f'  <meta property="og:image:width" content="{int(og_image_width)}">')
+    if og_image_height:
+        lines.append(f'  <meta property="og:image:height" content="{int(og_image_height)}">')
+    if alt:
+        lines.append(f'  <meta property="og:image:alt" content="{alt}">')
+    lines += [
+        '  <meta name="twitter:card" content="summary_large_image">',
+        f'  <meta name="twitter:title" content="{esc_title}">',
+        f'  <meta name="twitter:description" content="{desc}">',
+        f'  <meta name="twitter:image" content="{img}">',
+        '  <meta name="twitter:site" content="@VoiceOfStentor">',
+    ]
+    if alt:
+        lines.append(f'  <meta name="twitter:image:alt" content="{alt}">')
+    return "\n".join(lines) + "\n"
+
+
 def head(
     *,
     title: str,
@@ -466,10 +511,23 @@ def head(
     canonical_url: str,
     og_image: str,
     og_type: str = "website",
+    og_image_width: int | None = None,
+    og_image_height: int | None = None,
+    og_image_alt: str = "",
     extra: str = "",
     preload_image: str | None = None,
 ) -> str:
     desc = html.escape(description, quote=True)
+    social = social_meta(
+        title=title,
+        description=description,
+        canonical_url=canonical_url,
+        og_image=og_image,
+        og_type=og_type,
+        og_image_width=og_image_width,
+        og_image_height=og_image_height,
+        og_image_alt=og_image_alt,
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -478,13 +536,7 @@ def head(
   {robots_meta()}  <title>{html.escape(title)}</title>
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
-  <meta property="og:title" content="{html.escape(title, quote=True)}">
-  <meta property="og:description" content="{desc}">
-  <meta property="og:type" content="{html.escape(og_type, quote=True)}">
-  <meta property="og:url" content="{html.escape(canonical_url, quote=True)}">
-  <meta property="og:image" content="{html.escape(og_image, quote=True)}">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="{asset('favicon.ico')}" sizes="any">
+{social}  <link rel="icon" href="{asset('favicon.ico')}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{asset('favicon-32.png')}">
   <link rel="apple-touch-icon" href="{asset('apple-touch-icon.png')}">
   <link rel="preload" href="{asset('assets/fonts/Oswald-Variable.woff')}" as="font" type="font/woff" crossorigin>
@@ -687,6 +739,46 @@ def make_webp(src_bytes: bytes, dest: Path, size: int, quality: int = 80) -> tup
     canvas.save(dest, "WEBP", quality=quality, method=6)
     return canvas.size
 
+SHARE_SIZE = 1200
+SHARE_QUALITY = 85
+SHARE_MAX_BYTES = 300 * 1024
+SHOW_SHARE_PATH = "covers/show-share.jpg"
+SHOW_SHARE_ALT = "Voice of Stentor show cover"
+
+
+def make_share_jpg(
+    src_bytes: bytes,
+    dest: Path,
+    size: int = SHARE_SIZE,
+    quality: int = SHARE_QUALITY,
+) -> tuple[int, int]:
+    """Square JPEG share card, about quality 85 and under 300 KB."""
+    im = Image.open(BytesIO(src_bytes))
+    if im.mode not in {"RGB", "RGBA"}:
+        im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+    im.thumbnail((size, size), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (size, size), "#F4E8CC")
+    x = (size - im.width) // 2
+    y = (size - im.height) // 2
+    if im.mode == "RGBA":
+        canvas.paste(im, (x, y), im)
+    else:
+        canvas.paste(im, (x, y))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    q = quality
+    data = b""
+    while q >= 60:
+        buf = BytesIO()
+        canvas.save(buf, "JPEG", quality=q, optimize=True, progressive=True)
+        data = buf.getvalue()
+        if len(data) <= SHARE_MAX_BYTES:
+            break
+        q -= 5
+    dest.write_bytes(data)
+    return canvas.size
+
+
+
 
 def process_covers(show: dict) -> None:
     covers_dir = DIST / "covers"
@@ -698,6 +790,11 @@ def process_covers(show: dict) -> None:
     local_bytes = local_show.read_bytes()
     make_webp(local_bytes, covers_dir / "show.webp", 1200, quality=80)
     make_webp(local_bytes, covers_dir / "show-600.webp", 600, quality=78)
+    sw, sh = make_share_jpg(local_bytes, covers_dir / "show-share.jpg")
+    show["share_image"] = SHOW_SHARE_PATH
+    show["share_image_w"] = sw
+    show["share_image_h"] = sh
+    show["share_alt"] = SHOW_SHARE_ALT
 
     for ep in show["episodes"]:
         url = ep["image"]
@@ -718,12 +815,16 @@ def process_covers(show: dict) -> None:
             raw = local_bytes
         w, h = make_webp(raw, covers_dir / f"{ep['slug']}-600.webp", 600, quality=78)
         w2, h2 = make_webp(raw, covers_dir / f"{ep['slug']}.webp", 1000, quality=74)
+        share_w, share_h = make_share_jpg(raw, covers_dir / f"{ep['slug']}-share.jpg")
         ep["cover_grid"] = f"covers/{ep['slug']}-600.webp"
         ep["cover_hero"] = f"covers/{ep['slug']}.webp"
         ep["cover_grid_w"] = w
         ep["cover_grid_h"] = h
         ep["cover_hero_w"] = w2
         ep["cover_hero_h"] = h2
+        ep["share_image"] = f"covers/{ep['slug']}-share.jpg"
+        ep["share_image_w"] = share_w
+        ep["share_image_h"] = share_h
         ep["cover_alt"] = (
             f"Episode {ep['episode']} cover: {ep['short_title']}"
             if ep["episode"] is not None
@@ -920,7 +1021,23 @@ def tag_links(tags: list[str]) -> str:
     return f'<ul class="tags" aria-label="Topics">{links}</ul>'
 
 
-def simple_page(title: str, path: str, desc: str, body: str, current: str | None = None) -> None:
+def share_defaults(show: dict | None = None) -> dict:
+    return {
+        "og_image": abs_asset((show or {}).get("share_image") or SHOW_SHARE_PATH),
+        "og_image_width": (show or {}).get("share_image_w") or SHARE_SIZE,
+        "og_image_height": (show or {}).get("share_image_h") or SHARE_SIZE,
+        "og_image_alt": (show or {}).get("share_alt") or SHOW_SHARE_ALT,
+    }
+
+
+def simple_page(
+    title: str,
+    path: str,
+    desc: str,
+    body: str,
+    current: str | None = None,
+    show: dict | None = None,
+) -> None:
     dest = DIST / path
     dest.mkdir(parents=True, exist_ok=True)
     page = (
@@ -928,7 +1045,7 @@ def simple_page(title: str, path: str, desc: str, body: str, current: str | None
             title=f"{title} — Voice of Stentor",
             description=desc,
             canonical_url=canonical(path),
-            og_image=abs_asset("covers/show.webp"),
+            **share_defaults(show),
         )
         + '<body class="page">\n'
         + masthead(current=current)
@@ -947,7 +1064,7 @@ def write_about(show: dict) -> None:
     paras = [p.strip() for p in text.split("\n\n") if p.strip() and AI_VOICES not in p]
     body = "\n".join(f"    <p>{html.escape(p)}</p>" for p in paras)
     body += f'\n    <p class="ai-note">{html.escape(AI_VOICES)}</p>'
-    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body, current="about")
+    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body, current="about", show=show)
 
 
 def write_subscribe(show: dict) -> None:
@@ -960,7 +1077,7 @@ def write_subscribe(show: dict) -> None:
     <h2 class="notes-label">RSS feed</h2>
     <p class="rss-url"><a href="{html.escape(show["rss"], quote=True)}">{html.escape(show["rss"])}</a></p>
     <p>Other podcast apps: copy the RSS link above, then use “Add by URL” or “Follow a show by URL” in your app and paste it.</p>"""
-    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body, current="subscribe")
+    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body, current="subscribe", show=show)
 
 
 def write_tags(show: dict) -> list[str]:
@@ -978,14 +1095,14 @@ def write_tags(show: dict) -> list[str]:
             for e in eps
         )
         body = f'    <ul class="tag-list">\n{items}\n    </ul>\n    <p><a class="back" href="{asset("tags/")}">All topics</a></p>'
-        simple_page(names[s], f"tags/{s}/", f"Voice of Stentor episodes about {names[s]}.", body)
+        simple_page(names[s], f"tags/{s}/", f"Voice of Stentor episodes about {names[s]}.", body, show=show)
         paths.append(f"tags/{s}/")
     if by_tag:
         items = "\n".join(
             f'      <li><a href="{asset("tags/" + s + "/")}">{html.escape(names[s])}</a> ({len(eps)})</li>'
             for s, eps in sorted(by_tag.items())
         )
-        simple_page("Topics", "tags/", "Voice of Stentor episodes by topic.", f'    <ul class="tag-list">\n{items}\n    </ul>')
+        simple_page("Topics", "tags/", "Voice of Stentor episodes by topic.", f'    <ul class="tag-list">\n{items}\n    </ul>', show=show)
         paths.insert(0, "tags/")
     return paths
 
@@ -996,10 +1113,7 @@ def write_home(show: dict) -> None:
     desc = first_sentence(show["description"]) or html_to_text(show["description"])
     if len(desc) > 220:
         desc = desc[:217].rstrip() + "…"
-    og = abs_asset("covers/show.webp")
     preload = asset(newest["cover_hero"]) if newest else None
-    if newest:
-        og = abs_asset(newest["cover_hero"])
 
     series_ld = {
         "@context": "https://schema.org",
@@ -1031,7 +1145,7 @@ def write_home(show: dict) -> None:
             title=show["title"],
             description=desc,
             canonical_url=canonical("/"),
-            og_image=og,
+            **share_defaults(show),
             preload_image=preload,
             extra=extra,
         ),
@@ -1114,7 +1228,7 @@ def write_episode(show: dict, ep: dict) -> None:
     if len(desc) > 220:
         desc = desc[:217].rstrip() + "…"
     page_title = f"{ep['short_title']} — {show['title']}"
-    og = abs_asset(ep["cover_hero"])
+    og = abs_asset(ep.get("share_image") or ep["cover_hero"])
     when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
 
     ld = {
@@ -1177,6 +1291,9 @@ def write_episode(show: dict, ep: dict) -> None:
             canonical_url=canonical(ep["path"]),
             og_image=og,
             og_type="article",
+            og_image_width=ep.get("share_image_w") or SHARE_SIZE,
+            og_image_height=ep.get("share_image_h") or SHARE_SIZE,
+            og_image_alt=ep.get("cover_alt") or ep["short_title"],
             preload_image=asset(ep["cover_hero"]),
             extra=extra,
         )
@@ -1220,7 +1337,7 @@ def write_404(show: dict) -> None:
             title=f"Page not found — {show['title']}",
             description=desc,
             canonical_url=canonical("404.html"),
-            og_image=abs_asset("covers/show.webp"),
+            **share_defaults(show),
         )
         + "<body>\n"
         + masthead()
