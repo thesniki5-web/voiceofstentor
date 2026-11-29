@@ -18,8 +18,11 @@ AI_DISCLOSURE = "The hosts are AI voices. Teddy picks and checks every topic."
 
 
 def disclosure_near_player(html: str) -> bool:
+    # Look at the visible disclosure element only. The same sentence can also be in
+    # the head (JSON-LD/meta) when the RSS description includes it, which is expected.
     audio = html.find("<audio")
-    line = html.find(AI_DISCLOSURE)
+    body = html.find("<body")
+    line = html.find('class="ai-disclosure"', max(body, 0))
     return audio >= 0 and line >= 0 and abs(line - audio) <= 800
 
 
@@ -317,6 +320,11 @@ def main() -> int:
                 if cand.is_file() and cand.stat().st_size > 0:
                     transcript_file = cand
                     break
+        sm = re.match(r"start-here-(\d+)-", d.name)
+        if sm and tdir.is_dir():
+            cand = tdir / f"start-here-{int(sm.group(1))}.txt"
+            if cand.is_file() and cand.stat().st_size > 0:
+                transcript_file = cand
         if transcript_file is not None:
             if "<details" not in page or "Read the transcript" not in page:
                 errors.append(f"episodes/{d.name}/: missing transcript section")

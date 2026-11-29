@@ -1,5 +1,9 @@
 {
-  "_note": "Topic tags by episode number, taken from each episode's own description and chapters. Keep them few and plain.",
+  "_note": "Topic tags by episode number (\"3\") or starter (\"start-here-1\"), taken from each episode's own description and chapters. Keep them few and plain.",
   "1": ["How AI works", "AI agents", "AI images"],
-  "2": ["AI agents", "Email", "Privacy", "Choosing tools"]
+  "2": ["AI agents", "Email", "Privacy", "Choosing tools"],
+  "start-here-1": ["Choosing tools", "AI helpers", "AI images", "Privacy"],
+  "start-here-2": ["Safety", "Privacy", "Scams", "AI agents"],
+  "start-here-3": ["AI helpers", "Prompting", "Custom instructions", "Email"],
+  "start-here-4": ["Grok Bot", "AI agents", "Getting started", "Routines"]
 }

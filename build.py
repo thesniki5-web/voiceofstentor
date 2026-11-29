@@ -75,6 +75,14 @@ EP_PREFIX_RE = re.compile(
     r"^\s*EP\.?\s*(\d+)\s*[—–\-:]\s*(.+)$", re.IGNORECASE
 )
 SENTENCE_RE = re.compile(r"(.+?[.!?])(?:\s|$)")
+# Starter episodes are found by title: "Start Here 1: <title>" (also "-", "—" or "–").
+# They are bonus/trailer episodes, so any itunes:episode number on them is ignored.
+START_HERE_RE = re.compile(
+    r"^\s*Start\s+Here\s*#?\s*(\d+)\s*[:—–\-]\s*(.+)$", re.IGNORECASE
+)
+START_HERE_HEADING = "New here? Start here"
+START_HERE_INTRO = "Play these first, in order. Then pick any episode below."
+START_HERE_THUMB = 176
 
 
 def log(msg: str) -> None:
@@ -156,7 +164,8 @@ def expected_episode_floor(cached_xml: bytes | None = None) -> int:
             if path.suffix == ".txt" and path.stem.isdigit():
                 floor = max(floor, int(path.stem))
     for num in load_tags():
-        floor = max(floor, num)
+        if isinstance(num, int):
+            floor = max(floor, num)
     if cached_xml:
         floor = max(floor, rss_item_count(cached_xml))
     return floor
@@ -658,17 +667,27 @@ def parse_feed(xml_bytes: bytes) -> dict:
             image = iimg.attrib.get("href") or text_of(iimg)
 
         ep_num_raw = text_of(child(item, f"{ITUNES}episode"))
-        prefix_num, short_title = strip_ep_prefix(title)
-        ep_num = None
-        if ep_num_raw.isdigit():
-            ep_num = int(ep_num_raw)
-        elif prefix_num is not None:
-            ep_num = prefix_num
+        starter_match = START_HERE_RE.match(title or "")
+        starter = int(starter_match.group(1)) if starter_match else None
+        if starter is not None:
+            # A starter never takes a regular episode number, even if Spotify sends one,
+            # so EP numbers, transcripts and tags for real episodes stay untouched.
+            ep_num = None
+            short_title = starter_match.group(2).strip()
+        else:
+            prefix_num, short_title = strip_ep_prefix(title)
+            ep_num = None
+            if ep_num_raw.isdigit():
+                ep_num = int(ep_num_raw)
+            elif prefix_num is not None:
+                ep_num = prefix_num
         if not short_title:
             short_title = title
 
         slug_core = slugify(short_title)
-        if ep_num is not None:
+        if starter is not None:
+            slug = f"start-here-{starter}-{slug_core}"
+        elif ep_num is not None:
             slug = f"ep-{ep_num:02d}-{slug_core}"
         else:
             slug = slug_core or slugify(title) or "episode"
@@ -698,6 +717,8 @@ def parse_feed(xml_bytes: bytes) -> dict:
                 "enclosure_type": enclosure_type or "audio/mpeg",
                 "image": image or show_image,
                 "episode": ep_num,
+                "starter": starter,
+                "episode_type": text_of(child(item, f"{ITUNES}episodeType")).lower(),
                 "slug": slug,
                 "duration_seconds": duration_s,
                 "duration_label": duration_label,
@@ -725,6 +746,14 @@ def parse_feed(xml_bytes: bytes) -> dict:
         else:
             seen[base] = 1
 
+    # Start Here list: one per number (newest upload wins if one was re-uploaded), in order.
+    starters: dict[int, dict] = {}
+    for ep in episodes:  # newest first
+        n = ep.get("starter")
+        if n is not None and n not in starters:
+            starters[n] = ep
+    start_here = [starters[n] for n in sorted(starters)]
+
     return {
         "title": text_of(child(channel, "title")) or "Voice of Stentor",
         "description": text_of(child(channel, "description"))
@@ -740,6 +769,7 @@ def parse_feed(xml_bytes: bytes) -> dict:
         "explicit": text_of(child(channel, f"{ITUNES}explicit")).lower()
         in {"yes", "true", "explicit"},
         "episodes": episodes,
+        "start_here": start_here,
     }
 
 
@@ -911,11 +941,19 @@ def process_covers(show: dict) -> None:
         ep["share_image"] = f"covers/{ep['slug']}-share-wide.jpg"
         ep["share_image_w"] = share_w
         ep["share_image_h"] = share_h
-        ep["cover_alt"] = (
-            f"Episode {ep['episode']} cover: {ep['short_title']}"
-            if ep["episode"] is not None
-            else f"Episode cover: {ep['short_title']}"
-        )
+        if ep.get("starter") is not None:
+            tw, th = make_webp(
+                raw, covers_dir / f"{ep['slug']}-{START_HERE_THUMB}.webp", START_HERE_THUMB, quality=78
+            )
+            ep["cover_thumb"] = f"covers/{ep['slug']}-{START_HERE_THUMB}.webp"
+            ep["cover_thumb_w"] = tw
+            ep["cover_thumb_h"] = th
+        if ep.get("starter") is not None:
+            ep["cover_alt"] = f"Start Here {ep['starter']} cover: {ep['short_title']}"
+        elif ep["episode"] is not None:
+            ep["cover_alt"] = f"Episode {ep['episode']} cover: {ep['short_title']}"
+        else:
+            ep["cover_alt"] = f"Episode cover: {ep['short_title']}"
 
 
 def copy_static() -> None:
@@ -945,10 +983,66 @@ def copy_static() -> None:
         shutil.copy2(cname, DIST / "CNAME")
 
 
+def ep_label(ep: dict) -> str:
+    if ep.get("starter") is not None:
+        return f"Start Here {ep['starter']}"
+    if ep["episode"] is not None:
+        return f"Ep. {ep['episode']:02d}"
+    return ""
+
+
 def ep_tag(ep: dict) -> str:
-    if ep["episode"] is None:
+    label = ep_label(ep)
+    if not label:
         return ""
-    return f'<div class="ep-tag">Ep. {ep["episode"]:02d}</div>'
+    return f'<div class="ep-tag">{html.escape(label)}</div>'
+
+
+def start_here_section(show: dict) -> str:
+    """'New here? Start here' list. Hidden entirely until a starter is in the feed."""
+    items = show.get("start_here") or []
+    if not items:
+        return ""
+    rows = []
+    for ep in items:
+        dur = html.escape(ep["duration_label"]) if ep["duration_label"] else ""
+        dur_html = f'<span class="sh-dur">{dur}</span>' if dur else ""
+        rows.append(
+            f"""        <li>
+          <a class="sh-item" href="{asset(ep['path'])}">
+            <span class="sh-num" aria-hidden="true">{ep['starter']}</span>
+            <img src="{asset(ep['cover_thumb'])}" width="{ep['cover_thumb_w']}" height="{ep['cover_thumb_h']}" alt="" loading="lazy" decoding="async">
+            <span class="sh-text"><span class="sh-label">Start Here {ep['starter']}</span><span class="sh-title">{html.escape(ep['short_title'])}</span>{dur_html}</span>
+          </a>
+        </li>"""
+        )
+    return f"""    <section class="start-here" aria-labelledby="start-here-title">
+      <div class="wrap">
+        <div class="sh-board">
+          <h2 id="start-here-title">{html.escape(START_HERE_HEADING)}</h2>
+          <p class="sh-intro">{html.escape(START_HERE_INTRO)}</p>
+          <ol class="sh-list">
+{chr(10).join(rows)}
+          </ol>
+        </div>
+      </div>
+    </section>
+"""
+
+
+def start_here_next(show: dict, ep: dict) -> str:
+    """On a starter's page: where it sits in the series and a link to the next one."""
+    if ep.get("starter") is None:
+        return ""
+    items = show.get("start_here") or []
+    later = [x for x in items if x["starter"] > ep["starter"]]
+    if later:
+        nxt = later[0]
+        return (
+            f'<p class="sh-next">Next: <a href="{asset(nxt["path"])}">'
+            f'Start Here {nxt["starter"]}: {html.escape(nxt["short_title"])}</a></p>'
+        )
+    return f'<p class="sh-next">Done with Start Here? <a href="{BASE_URL}">Pick any episode</a></p>'
 
 
 def listen_nav(show: dict) -> str:
@@ -981,6 +1075,10 @@ def find_transcript(ep: dict) -> Path | None:
             candidates.append(TRANSCRIPTS_DIR / f"ep-{token}.txt")
         candidates.extend(sorted(TRANSCRIPTS_DIR.glob(f"{n:02d}-*.txt")))
         candidates.extend(sorted(TRANSCRIPTS_DIR.glob(f"ep-{n:02d}-*.txt")))
+    sn = ep.get("starter")
+    if isinstance(sn, int):
+        candidates.append(TRANSCRIPTS_DIR / f"start-here-{sn}.txt")
+        candidates.extend(sorted(TRANSCRIPTS_DIR.glob(f"start-here-{sn}-*.txt")))
     seen: set[Path] = set()
     for path in candidates:
         if path in seen:
@@ -1086,14 +1184,20 @@ def slugify_tag(tag: str) -> str:
     return slugify(tag) or "tag"
 
 
-def load_tags() -> dict[int, list[str]]:
+def load_tags() -> dict[int | str, list[str]]:
+    """Tags keyed by episode number ("3") or by starter ("start-here-1")."""
     if not TAGS_FILE.is_file():
         return {}
     data = json.loads(TAGS_FILE.read_text(encoding="utf-8"))
-    out: dict[int, list[str]] = {}
+    out: dict[int | str, list[str]] = {}
     for key, val in data.items():
-        if key.isdigit() and isinstance(val, list):
-            out[int(key)] = [str(v) for v in val if str(v).strip()]
+        if not isinstance(val, list):
+            continue
+        tags = [str(v) for v in val if str(v).strip()]
+        if key.isdigit():
+            out[int(key)] = tags
+        elif re.fullmatch(r"start-here-\d+", key):
+            out[key] = tags
     return out
 
 
@@ -1204,7 +1308,9 @@ def write_tags(show: dict) -> list[str]:
 
 def write_home(show: dict) -> None:
     episodes = show["episodes"]
-    newest = episodes[0] if episodes else None
+    # The hero features the newest regular episode; starters have their own section.
+    regular = [ep for ep in episodes if ep.get("starter") is None]
+    newest = regular[0] if regular else (episodes[0] if episodes else None)
     desc = first_sentence(show["description"]) or html_to_text(show["description"])
     if len(desc) > 220:
         desc = desc[:217].rstrip() + "…"
@@ -1228,7 +1334,7 @@ def write_home(show: dict) -> None:
                 "name": ep["title"],
                 "url": canonical(ep["path"]),
                 "datePublished": ep["pubDate"],
-                "episodeNumber": ep["episode"],
+                **({"episodeNumber": ep["episode"]} if ep["episode"] is not None else {}),
                 "description": ep["hook"] or html_to_text(ep["description_html"])[:240],
             }
             for ep in episodes
@@ -1287,23 +1393,41 @@ def write_home(show: dict) -> None:
     else:
         parts.append(f"    <div class=\"wrap\">{ai_disclosure()}</div>\n")
 
+    parts.append(start_here_section(show))
+
     parts.append(f"""    <div class="wrap about-band">
       <p class="about">{html.escape(ABOUT_LINE)}</p>
       {listen_nav(show)}
     </div>
 """)
 
+    # Newest first, but the starters stay together as one block in 1-2-3-4 order,
+    # placed where the newest starter falls by date.
+    grid_eps = [ep for ep in episodes if ep.get("starter") is None]
+    starter_block = sorted(
+        (ep for ep in episodes if ep.get("starter") is not None), key=lambda e: e["starter"]
+    )
+    if starter_block:
+        first_idx = next(i for i, ep in enumerate(episodes) if ep.get("starter") is not None)
+        insert_at = sum(1 for ep in episodes[:first_idx] if ep.get("starter") is None)
+        grid_eps[insert_at:insert_at] = starter_block
+
     cards = []
-    for ep in episodes:
+    for ep in grid_eps:
         href = asset(ep["path"])
         when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
         hook = html.escape(ep["hook"] or ep["short_title"])
+        badge = (
+            f'<span class="card-tag">Start Here {ep["starter"]}</span>'
+            if ep.get("starter") is not None
+            else ""
+        )
         cards.append(
             f"""        <a class="card" href="{href}">
           <div class="frame">
             <img src="{asset(ep['cover_grid'])}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
           </div>
-          <p class="meta"><span class="when">{html.escape(when)}</span> {hook}</p>
+          <p class="meta">{badge}<span class="when">{html.escape(when)}</span> {hook}</p>
         </a>"""
         )
 
@@ -1413,6 +1537,7 @@ def write_episode(show: dict, ep: dict) -> None:
         {audio}
         {listen_nav(show)}
         <p class="share-row"><button type="button" class="btn btn-share" data-share>Share</button> <span class="copy-status" role="status" aria-live="polite"></span></p>
+        {start_here_next(show, ep)}
         {tag_links(ep.get("tags") or [])}
         {chapters_html}
         <h2 class="notes-label">Show notes</h2>
@@ -1539,7 +1664,10 @@ def main() -> int:
 
     tags = load_tags()
     for ep in show["episodes"]:
-        ep["tags"] = tags.get(ep["episode"], []) if ep["episode"] is not None else []
+        if ep.get("starter") is not None:
+            ep["tags"] = tags.get(f"start-here-{ep['starter']}", [])
+        else:
+            ep["tags"] = tags.get(ep["episode"], []) if ep["episode"] is not None else []
     copy_static()
     process_covers(show)
     write_home(show)
