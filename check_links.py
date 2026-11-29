@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from html.parser import HTMLParser
@@ -11,6 +12,8 @@ from urllib.parse import urljoin, urlparse, unquote
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
+PREVIEW = os.environ.get("PREVIEW", "0").strip().lower() in {"1", "true", "yes"}
+
 
 SAMPLE_RE = re.compile(r"\bSAMPLE\b", re.I)
 FORBIDDEN_RE = re.compile(r"creators\.spotify\.com", re.I)
@@ -115,15 +118,19 @@ def main() -> int:
             errors.append(f"missing required file: {p.relative_to(DIST)}")
 
     robots = (DIST / "robots.txt").read_text(encoding="utf-8") if (DIST / "robots.txt").exists() else ""
-    if "Disallow: /" in robots:
-        errors.append("robots.txt must not disallow crawling after publish")
-    if "Allow: /" not in robots:
-        errors.append("robots.txt should allow crawling")
-    if "Sitemap: https://voiceofstentor.com/sitemap.xml" not in robots:
-        errors.append("robots.txt should point to https://voiceofstentor.com/sitemap.xml")
-    cname = (DIST / "CNAME").read_text(encoding="utf-8").strip() if (DIST / "CNAME").exists() else ""
-    if cname != "voiceofstentor.com":
-        errors.append(f"dist/CNAME should be voiceofstentor.com, got {cname!r}")
+    if PREVIEW:
+        if "Disallow: /" not in robots:
+            errors.append("preview robots.txt must disallow crawling")
+    else:
+        if "Disallow: /" in robots:
+            errors.append("robots.txt must not disallow crawling after publish")
+        if "Allow: /" not in robots:
+            errors.append("robots.txt should allow crawling")
+        if "Sitemap: https://voiceofstentor.com/sitemap.xml" not in robots:
+            errors.append("robots.txt should point to https://voiceofstentor.com/sitemap.xml")
+        cname = (DIST / "CNAME").read_text(encoding="utf-8").strip() if (DIST / "CNAME").exists() else ""
+        if cname != "voiceofstentor.com":
+            errors.append(f"dist/CNAME should be voiceofstentor.com, got {cname!r}")
 
     sample_hits = 0
     for page in pages:
@@ -138,17 +145,30 @@ def main() -> int:
             errors.append(f"{rel}: contains SAMPLE text")
         if FORBIDDEN_RE.search(text):
             errors.append(f"{rel}: contains creators.spotify.com (not allowed)")
-        if parser.has_noindex:
-            errors.append(f"{rel}: still has noindex; this is a published build")
-        if parser.has_preview:
-            errors.append(f"{rel}: still has a Preview only banner")
+        if PREVIEW:
+            if not parser.has_noindex:
+                errors.append(f"{rel}: preview page is missing noindex")
+            if not parser.has_preview:
+                errors.append(f"{rel}: preview page is missing the Preview only banner")
+        else:
+            if parser.has_noindex:
+                errors.append(f"{rel}: still has noindex; this is a published build")
+            if parser.has_preview:
+                errors.append(f"{rel}: still has a Preview only banner")
+            if "Preview only" in text:
+                errors.append(f"{rel}: still contains Preview only")
         if parser.canonical and not parser.canonical.startswith("https://voiceofstentor.com/"):
             errors.append(f"{rel}: canonical is not on voiceofstentor.com: {parser.canonical}")
         if 'thesniki5-web.github.io' in text:
             errors.append(f"{rel}: still points at the github.io origin")
-        if "Preview only" in text:
-            errors.append(f"{rel}: still contains Preview only")
+        if "totinmypack.com" in text.lower() or "totin my pack" in text.lower():
+            errors.append(f"{rel}: still mentions Totin My Pack")
+        rel_s = rel.as_posix()
+        if rel_s == "index.html" or rel_s.startswith("episodes/"):
+            if "https://open.spotify.com/show/" not in text:
+                errors.append(f"{rel}: missing Listen on Spotify link")
         if "application/ld+json" not in text and rel.as_posix() in {"index.html"}:
+
             errors.append(f"{rel}: missing podcast JSON-LD")
         if 'preload="none"' not in text and rel.as_posix() == "index.html":
             if "<audio" in text and 'preload="none"' not in text:
@@ -185,6 +205,29 @@ def main() -> int:
             errors.append(f"episodes/{d.name}/: chapters are not seek buttons")
         if "Episodes are made with AI voices." not in page:
             errors.append(f"episodes/{d.name}/: missing AI voices line")
+        # Transcripts are optional; if a numbered file exists, the section must be present and closed.
+        ep_num = None
+        m = re.match(r"ep-(\d+)-", d.name)
+        if m:
+            ep_num = int(m.group(1))
+        transcript_file = None
+        tdir = ROOT / "src" / "transcripts"
+        if ep_num is not None and tdir.is_dir():
+            for cand in (
+                tdir / f"{ep_num:02d}.txt",
+                tdir / f"{ep_num}.txt",
+                tdir / f"ep-{ep_num:02d}.txt",
+            ):
+                if cand.is_file() and cand.stat().st_size > 0:
+                    transcript_file = cand
+                    break
+        if transcript_file is not None:
+            if "<details" not in page or "Read the transcript" not in page:
+                errors.append(f"episodes/{d.name}/: missing transcript section")
+            if re.search(r"<details[^>]*\sopen\b", page, re.I):
+                errors.append(f"episodes/{d.name}/: transcript section should start closed")
+        elif "Read the transcript" in page:
+            errors.append(f"episodes/{d.name}/: transcript section present without a transcript file")
         if 'property="og:image"' not in page:
             errors.append(f"episodes/{d.name}/: missing og:image")
 

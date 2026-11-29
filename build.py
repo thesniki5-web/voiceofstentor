@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
 CACHE = ROOT / ".cache"
+TRANSCRIPTS_DIR = SRC / "transcripts"
 
 FEED_URL = os.environ.get(
     "FEED_URL", "https://anchor.fm/s/11ac0fc40/podcast/rss"
@@ -49,7 +50,9 @@ ABOUT_LINE = (
 SLOGAN = "Loud enough for fifty men. Short enough for your commute."
 AI_VOICES = "Episodes are made with AI voices."
 X_URL = "https://x.com/VoiceOfStentor"
-TOTIN_URL = "https://totinmypack.com"
+SPOTIFY_SHOW_URL = os.environ.get(
+    "SPOTIFY_SHOW_URL", "https://open.spotify.com/show/4BNPB7VsDbO0pOQ9sVyvZS"
+)
 USER_AGENT = "VoiceOfStentorSiteBuilder/1.0 (https://voiceofstentor.com)"
 
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
@@ -58,6 +61,9 @@ CONTENT = "{http://purl.org/rss/1.0/modules/content/}"
 
 CHAPTER_RE = re.compile(
     r"^\(?\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*\)?\s+(.+)$"
+)
+TRANSCRIPT_TS_RE = re.compile(
+    r"^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.*)$"
 )
 EP_PREFIX_RE = re.compile(
     r"^\s*EP\.?\s*(\d+)\s*[—–\-:]\s*(.+)$", re.IGNORECASE
@@ -421,7 +427,7 @@ def masthead() -> str:
 def footer() -> str:
     return f"""  <footer>
     <p>{html.escape(AI_VOICES)}</p>
-    <p><a href="{html.escape(X_URL, quote=True)}">X @VoiceOfStentor</a> · <a href="{html.escape(TOTIN_URL, quote=True)}">Totin My Pack</a></p>
+    <p><a href="{html.escape(X_URL, quote=True)}">X @VoiceOfStentor</a></p>
   </footer>
   <script src="{asset('assets/js/player.js')}" defer></script>
 </body>
@@ -448,9 +454,10 @@ def parse_feed(xml_bytes: bytes) -> dict:
         url_el = channel.find("image/url")
         show_image = text_of(url_el)
 
-    # Listen links: only include Spotify if the feed has an open.spotify.com show URL.
+    # The public show URL is known; the RSS channel link is still podcasters.spotify.com,
+    # which is not a listen page. Fall back to a feed-discovered open.spotify.com URL.
     show_link = text_of(child(channel, "link"))
-    spotify = open_spotify_url(show_link)
+    spotify = open_spotify_url(SPOTIFY_SHOW_URL) or open_spotify_url(show_link)
     if not spotify:
         for el in channel.iter():
             for val in list(el.attrib.values()) + [el.text or ""]:
@@ -670,6 +677,124 @@ def listen_nav(show: dict) -> str:
     return f'<nav class="listen" aria-label="Listen">\n        ' + "\n        ".join(links) + "\n      </nav>"
 
 
+
+def find_transcript(ep: dict) -> Path | None:
+    """Return a transcript file for this episode, if one exists.
+
+    Files live in src/transcripts/ and are keyed by episode number:
+    01.txt, 1.txt, ep-01.txt, or ep-01-*.txt.
+    """
+    if not TRANSCRIPTS_DIR.is_dir():
+        return None
+    n = ep.get("episode")
+    candidates: list[Path] = []
+    if isinstance(n, int):
+        variants = [f"{n:02d}", str(n)]
+        for token in variants:
+            candidates.append(TRANSCRIPTS_DIR / f"{token}.txt")
+            candidates.append(TRANSCRIPTS_DIR / f"ep-{token}.txt")
+        candidates.extend(sorted(TRANSCRIPTS_DIR.glob(f"{n:02d}-*.txt")))
+        candidates.extend(sorted(TRANSCRIPTS_DIR.glob(f"ep-{n:02d}-*.txt")))
+    seen: set[Path] = set()
+    for path in candidates:
+        if path in seen:
+            continue
+        seen.add(path)
+        if path.is_file() and path.stat().st_size > 0:
+            return path
+    return None
+
+
+def _ts_to_seconds(stamp: str) -> int:
+    parts = [int(x) for x in stamp.split(":")]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    return parts[0] * 3600 + parts[1] * 60 + parts[2]
+
+
+def _ends_sentence(text: str) -> bool:
+    return bool(re.search(r'[.!?]"?$', text))
+
+
+def transcript_paragraphs(raw: str) -> list[str]:
+    """Turn a timestamped transcript into readable paragraphs.
+
+    Drops a trailing "FULL TEXT" dump if present. Words are kept as they
+    are; lines that wrap mid-sentence are joined, then grouped lightly.
+    """
+    if "--- FULL TEXT ---" in raw:
+        raw = raw.split("--- FULL TEXT ---", 1)[0]
+    items: list[tuple[int, str]] = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        match = TRANSCRIPT_TS_RE.match(line)
+        if match:
+            items.append((_ts_to_seconds(match.group(1)), match.group(2).strip()))
+        elif items:
+            items.append((items[-1][0], line))
+        else:
+            items.append((0, line))
+    if not items:
+        return []
+
+    sentences: list[str] = []
+    buf = ""
+    for _t, chunk in items:
+        if not buf:
+            buf = chunk
+            continue
+        if _ends_sentence(buf) and chunk[:1].isupper():
+            sentences.append(buf)
+            buf = chunk
+        else:
+            buf = f"{buf} {chunk}"
+    if buf:
+        sentences.append(buf)
+
+    paragraphs: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for sentence in sentences:
+        short = len(sentence) < 40
+        if not current:
+            current = [sentence]
+            current_len = len(sentence)
+            continue
+        if short or (len(current) < 4 and current_len < 450):
+            current.append(sentence)
+            current_len += 1 + len(sentence)
+            continue
+        paragraphs.append(" ".join(current))
+        current = [sentence]
+        current_len = len(sentence)
+    if current:
+        paragraphs.append(" ".join(current))
+    return paragraphs
+
+
+def transcript_html(ep: dict) -> str:
+    path = find_transcript(ep)
+    if path is None:
+        return ""
+    paragraphs = transcript_paragraphs(path.read_text(encoding="utf-8"))
+    if not paragraphs:
+        return ""
+    body = "\n        ".join(
+        f"<p>{html.escape(para)}</p>" for para in paragraphs
+    )
+    parts = [
+        '<details class="transcript">',
+        "        <summary>Read the transcript</summary>",
+        '        <div class="transcript-body">',
+        f"        {body}",
+        "        </div>",
+        "        </details>",
+    ]
+    return "\n".join(parts)
+
+
 def write_home(show: dict) -> None:
     episodes = show["episodes"]
     newest = episodes[0] if episodes else None
@@ -872,11 +997,13 @@ def write_episode(show: dict, ep: dict) -> None:
         <p class="meta"><span class="when">{html.escape(when)}</span></p>
         <p><button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button></p>
         {audio}
+        {listen_nav(show)}
         {chapters_html}
         <h2 class="notes-label">Show notes</h2>
         <div class="notes">
         {notes}
         </div>
+        {transcript_html(ep)}
         <p class="ai-note">{html.escape(AI_VOICES)}</p>
       </div>
     </div>

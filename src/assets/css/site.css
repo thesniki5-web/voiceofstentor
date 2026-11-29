@@ -252,6 +252,10 @@
       justify-content: center;
       gap: 10px;
     }
+    .ep-page .listen {
+      justify-content: flex-start;
+      margin: 14px 0 0;
+    }
     .strip {
       background: var(--gold);
       color: var(--ink);
@@ -498,6 +502,31 @@
     }
     .notes p { margin: 0 0 1em; }
     .notes p:last-child { margin-bottom: 0; }
+
+    details.transcript {
+      margin: 22px 0 0;
+    }
+    details.transcript > summary {
+      font-family: Oswald, sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      cursor: pointer;
+      width: fit-content;
+    }
+    details.transcript > summary:hover,
+    details.transcript > summary:focus {
+      text-decoration: underline;
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+    .transcript-body {
+      margin: 12px 0 0;
+    }
+    .transcript-body p { margin: 0 0 1em; }
+    .transcript-body p:last-child { margin-bottom: 0; }
     .btn[aria-pressed="true"] { filter: brightness(1.08); }
     .not-found {
       padding: 48px 0 72px;
