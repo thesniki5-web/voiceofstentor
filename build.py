@@ -10,7 +10,9 @@ import os
 import re
 import shutil
 import sys
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -91,13 +93,92 @@ def abs_asset(path: str) -> str:
     return f"{ASSET_ORIGIN}{asset(path)}"
 
 
-def fetch(url: str, dest: Path | None = None, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def with_nocache(url: str, token: str) -> str:
+    """Append ?nocache=<token>, even if the URL already has a query string."""
+    parts = urllib.parse.urlparse(url)
+    query = dict(urllib.parse.parse_qsl(parts.query, keep_blank_values=True))
+    query["nocache"] = token
+    return urllib.parse.urlunparse(parts._replace(query=urllib.parse.urlencode(query)))
+
+
+def fetch(
+    url: str,
+    dest: Path | None = None,
+    timeout: int = 60,
+    *,
+    bust_cache: bool = False,
+    nocache: str | None = None,
+) -> bytes:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+    }
+    fetch_url = with_nocache(url, nocache or str(int(time.time()))) if bust_cache else url
+    req = urllib.request.Request(fetch_url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
     if dest is not None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
+    return data
+
+
+def rss_item_count(xml_bytes: bytes) -> int:
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return 0
+    channel = root.find("channel")
+    if channel is None:
+        return 0
+    return len(channel.findall("item"))
+
+
+def rss_newest_title(xml_bytes: bytes) -> str:
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return ""
+    item = root.find("channel/item")
+    if item is None:
+        return ""
+    return text_of(child(item, "title"))
+
+
+def expected_episode_floor(cached_xml: bytes | None = None) -> int:
+    """Soft minimum: highest local transcript/tag number, or items in a cached feed."""
+    floor = 0
+    if TRANSCRIPTS_DIR.is_dir():
+        for path in TRANSCRIPTS_DIR.iterdir():
+            if path.suffix == ".txt" and path.stem.isdigit():
+                floor = max(floor, int(path.stem))
+    for num in load_tags():
+        floor = max(floor, num)
+    if cached_xml:
+        floor = max(floor, rss_item_count(cached_xml))
+    return floor
+
+
+def fetch_feed(url: str, dest: Path) -> bytes:
+    cached = dest.read_bytes() if dest.exists() else None
+    token = str(int(time.time()))
+    data = fetch(url, bust_cache=True, nocache=token)
+    count = rss_item_count(data)
+    newest = rss_newest_title(data)
+    log(f"fetched feed ({len(data)} bytes) items={count} newest={newest!r}")
+    floor = expected_episode_floor(cached)
+    if count < floor:
+        retry_token = f"{int(time.time())}r"
+        log(f"feed item count {count} is lower than expected {floor}; retrying with a new cache buster")
+        retried = fetch(url, bust_cache=True, nocache=retry_token)
+        retry_count = rss_item_count(retried)
+        retry_newest = rss_newest_title(retried)
+        log(f"retried feed ({len(retried)} bytes) items={retry_count} newest={retry_newest!r}")
+        if retry_count >= count:
+            data, count, newest = retried, retry_count, retry_newest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
     return data
 
 
@@ -1216,17 +1297,24 @@ def main() -> int:
 
     feed_path = CACHE / "feed.xml"
     try:
-        xml_bytes = fetch(FEED_URL, feed_path)
-        log(f"fetched feed ({len(xml_bytes)} bytes)")
+        xml_bytes = fetch_feed(FEED_URL, feed_path)
     except urllib.error.URLError as exc:
         if feed_path.exists():
             log(f"warning: live feed failed ({exc}); using cached feed")
             xml_bytes = feed_path.read_bytes()
+            log(
+                f"cached feed ({len(xml_bytes)} bytes) items={rss_item_count(xml_bytes)} "
+                f"newest={rss_newest_title(xml_bytes)!r}"
+            )
         else:
             raise SystemExit(f"Could not fetch RSS feed: {exc}")
 
     show = parse_feed(xml_bytes)
-    log(f"show={show['title']!r} episodes={len(show['episodes'])} spotify={show['spotify']!r}")
+    newest = show["episodes"][0]["title"] if show["episodes"] else ""
+    log(
+        f"show={show['title']!r} episodes={len(show['episodes'])} "
+        f"newest={newest!r} spotify={show['spotify']!r}"
+    )
     for ep in show["episodes"]:
         log(
             f"  {ep['slug']} pub={ep['date_label']!r} dur={ep['duration_label']!r} "
