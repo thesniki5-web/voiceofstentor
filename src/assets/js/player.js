@@ -75,3 +75,67 @@
     });
   });
 })();
+
+(function () {
+  var status = document.querySelector(".copy-status");
+  function say(msg) {
+    if (!status) return;
+    status.textContent = msg;
+    clearTimeout(say.t);
+    say.t = setTimeout(function () { status.textContent = ""; }, 2500);
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  function base() { return location.href.split("#")[0]; }
+
+  document.querySelectorAll("[data-share]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = base();
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: url }).catch(function () {});
+      } else {
+        copy(url).then(function () { say("Link copied"); }, function () { say(url); });
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-copy-hash]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = base() + "#" + btn.getAttribute("data-copy-hash");
+      copy(url).then(function () { say("Chapter link copied"); }, function () { say(url); });
+    });
+  });
+
+  function seekFromHash() {
+    var m = /(?:^#|&)t=(\d+)/.exec(location.hash);
+    var audio = document.getElementById("episode-audio");
+    if (!m || !audio) return;
+    var s = parseInt(m[1], 10);
+    function apply() { try { audio.currentTime = s; } catch (e) {} }
+    if (audio.readyState >= 1) { apply(); }
+    else {
+      audio.addEventListener("loadedmetadata", function once() {
+        audio.removeEventListener("loadedmetadata", once);
+        apply();
+      });
+      audio.preload = "metadata";
+      audio.load();
+    }
+  }
+  window.addEventListener("hashchange", seekFromHash);
+  seekFromHash();
+})();

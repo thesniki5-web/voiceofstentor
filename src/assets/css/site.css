@@ -544,3 +544,38 @@
     .hero-copy h2 a { color: inherit; text-decoration: none; }
     .hero-copy h2 a:hover, .hero-copy h2 a:focus { text-decoration: underline; outline: none; }
 
+
+    .site-nav { margin-left: auto; display: flex; gap: 16px; }
+    .site-nav a {
+      font-family: Oswald, sans-serif; font-weight: 700; font-size: 0.95rem;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); text-decoration: none;
+    }
+    .site-nav a:hover, .site-nav a:focus { text-decoration: underline; outline: 2px solid var(--cream); outline-offset: 2px; }
+    @media (max-width: 519px) { .site-nav { gap: 10px; } .site-nav a { font-size: 0.8rem; letter-spacing: 0.06em; } }
+    .page-body { padding: 36px 22px 64px; max-width: 760px; }
+    .page-title {
+      font-family: Oswald, sans-serif; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.02em; font-size: clamp(2rem, 5vw, 3rem); line-height: 0.95; margin: 0 0 18px;
+    }
+    .subscribe-links { justify-content: flex-start; margin: 0 0 8px; }
+    .rss-url { word-break: break-all; }
+    .tags { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tags a, .tag-list a { color: var(--red); }
+    .tags a {
+      display: inline-block; font-family: Oswald, sans-serif; font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+      border: 2px solid var(--red); padding: 3px 8px 2px;
+    }
+    .tags a:hover, .tags a:focus { background: var(--red); color: var(--cream); outline: none; }
+    .tag-list { padding-left: 1.1em; }
+    .share-row { margin: 14px 0 0; }
+    .btn-share { font-size: 0.9rem; padding: 8px 14px 7px; }
+    .copy-status { font-style: italic; margin-left: 8px; }
+    .chapters li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+    .chapters li > button[data-seek] { flex: 1 1 0; min-width: 0; width: auto; white-space: normal; }
+    .chapters .chap-link {
+      flex: 0 0 auto; background: none; border: 0; cursor: pointer; color: var(--navy);
+      font-family: Oswald, sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+      text-decoration: underline; padding: 6px 2px;
+    }
+    .chapters .chap-link:focus, .chapters .chap-link:hover { outline: 2px solid var(--red); outline-offset: 2px; }

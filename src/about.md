@@ -1,0 +1,1 @@
+Voice of Stentor is a two-host deep dive into how AI actually works and how to make it work for you. Each episode unpacks real-world experiments and public posts — then turns them into habits you can try the same day. The hosts look under the hood: what the chat window is really doing, where the tools fail, and where a human still has to stay in charge.

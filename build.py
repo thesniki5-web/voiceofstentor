@@ -26,6 +26,8 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 CACHE = ROOT / ".cache"
 TRANSCRIPTS_DIR = SRC / "transcripts"
+TAGS_FILE = SRC / "tags.json"
+ABOUT_FILE = SRC / "about.md"
 
 FEED_URL = os.environ.get(
     "FEED_URL", "https://anchor.fm/s/11ac0fc40/podcast/rss"
@@ -418,6 +420,10 @@ def masthead() -> str:
     <div class="masthead-inner">
       {HORN_SVG}
       <a class="wordmark" href="{BASE_URL}">Voice of Stentor</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="{asset('about/')}">About</a>
+        <a href="{asset('subscribe/')}">Subscribe</a>
+      </nav>
     </div>
   </header>
   <div class="rules" aria-hidden="true"></div>
@@ -795,6 +801,102 @@ def transcript_html(ep: dict) -> str:
     return "\n".join(parts)
 
 
+
+def slugify_tag(tag: str) -> str:
+    return slugify(tag) or "tag"
+
+
+def load_tags() -> dict[int, list[str]]:
+    if not TAGS_FILE.is_file():
+        return {}
+    data = json.loads(TAGS_FILE.read_text(encoding="utf-8"))
+    out: dict[int, list[str]] = {}
+    for key, val in data.items():
+        if key.isdigit() and isinstance(val, list):
+            out[int(key)] = [str(v) for v in val if str(v).strip()]
+    return out
+
+
+def tag_links(tags: list[str]) -> str:
+    if not tags:
+        return ""
+    links = "".join(
+        f'<li><a href="{asset("tags/" + slugify_tag(t) + "/")}">{html.escape(t)}</a></li>'
+        for t in tags
+    )
+    return f'<ul class="tags" aria-label="Topics">{links}</ul>'
+
+
+def simple_page(title: str, path: str, desc: str, body: str) -> None:
+    dest = DIST / path
+    dest.mkdir(parents=True, exist_ok=True)
+    page = (
+        head(
+            title=f"{title} — Voice of Stentor",
+            description=desc,
+            canonical_url=canonical(path),
+            og_image=abs_asset("covers/show.webp"),
+        )
+        + '<body class="page">\n'
+        + masthead()
+        + f"""  <main class="wrap page-body">
+    <h1 class="page-title">{html.escape(title)}</h1>
+{body}
+  </main>
+"""
+        + footer()
+    )
+    (dest / "index.html").write_text(page, encoding="utf-8")
+
+
+def write_about(show: dict) -> None:
+    text = ABOUT_FILE.read_text(encoding="utf-8").strip() if ABOUT_FILE.is_file() else html_to_text(show["description"])
+    paras = [p.strip() for p in text.split("\n\n") if p.strip() and AI_VOICES not in p]
+    body = "\n".join(f"    <p>{html.escape(p)}</p>" for p in paras)
+    body += f'\n    <p class="ai-note">{html.escape(AI_VOICES)}</p>'
+    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body)
+
+
+def write_subscribe(show: dict) -> None:
+    links = []
+    if show.get("spotify"):
+        links.append(f'<a class="btn" href="{html.escape(show["spotify"], quote=True)}">Listen on Spotify</a>')
+    body = f"""    <nav class="listen subscribe-links" aria-label="Subscribe">
+      {"".join(links)}
+    </nav>
+    <h2 class="notes-label">RSS feed</h2>
+    <p class="rss-url"><a href="{html.escape(show["rss"], quote=True)}">{html.escape(show["rss"])}</a></p>
+    <p>Other podcast apps: copy the RSS link above, then use “Add by URL” or “Follow a show by URL” in your app and paste it.</p>"""
+    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body)
+
+
+def write_tags(show: dict) -> list[str]:
+    by_tag: dict[str, list[dict]] = {}
+    names: dict[str, str] = {}
+    for ep in show["episodes"]:
+        for t in ep.get("tags") or []:
+            s = slugify_tag(t)
+            names[s] = t
+            by_tag.setdefault(s, []).append(ep)
+    paths = []
+    for s, eps in sorted(by_tag.items()):
+        items = "\n".join(
+            f'      <li><a href="{asset(e["path"])}">{html.escape(e["short_title"])}</a> <span class="when">{html.escape(e["date_label"])}</span></li>'
+            for e in eps
+        )
+        body = f'    <ul class="tag-list">\n{items}\n    </ul>\n    <p><a class="back" href="{asset("tags/")}">All topics</a></p>'
+        simple_page(names[s], f"tags/{s}/", f"Voice of Stentor episodes about {names[s]}.", body)
+        paths.append(f"tags/{s}/")
+    if by_tag:
+        items = "\n".join(
+            f'      <li><a href="{asset("tags/" + s + "/")}">{html.escape(names[s])}</a> ({len(eps)})</li>'
+            for s, eps in sorted(by_tag.items())
+        )
+        simple_page("Topics", "tags/", "Voice of Stentor episodes by topic.", f'    <ul class="tag-list">\n{items}\n    </ul>')
+        paths.insert(0, "tags/")
+    return paths
+
+
 def write_home(show: dict) -> None:
     episodes = show["episodes"]
     newest = episodes[0] if episodes else None
@@ -954,7 +1056,9 @@ def write_episode(show: dict, ep: dict) -> None:
             items.append(
                 f'<li><button type="button" data-seek="{ch["seconds"]}" data-audio="episode-audio">'
                 f'<span class="t">{html.escape(ch["time"])}</span> {html.escape(ch["title"])}'
-                f"</button></li>"
+                f"</button>"
+                f'<button type="button" class="chap-link" data-copy-hash="t={ch["seconds"]}" '
+                f'aria-label="Copy link to chapter {html.escape(ch["time"])}">Copy link</button></li>'
             )
         chapters_html = (
             '<h2 class="chapters-label">Chapters</h2>\n'
@@ -998,6 +1102,8 @@ def write_episode(show: dict, ep: dict) -> None:
         <p><button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button></p>
         {audio}
         {listen_nav(show)}
+        <p class="share-row"><button type="button" class="btn btn-share" data-share>Share</button> <span class="copy-status" role="status" aria-live="polite"></span></p>
+        {tag_links(ep.get("tags") or [])}
         {chapters_html}
         <h2 class="notes-label">Show notes</h2>
         <div class="notes">
@@ -1056,9 +1162,11 @@ def write_robots_and_sitemap(show: dict) -> None:
         urls.append(canonical(ep["path"]))
     items = []
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    n_eps = len(urls)
+    urls.extend(canonical(p) for p in show.get("extra_paths", []))
     for i, url in enumerate(urls):
         lastmod = today
-        if i > 0:
+        if 0 < i < n_eps:
             pub = show["episodes"][i - 1]["pubDate"]
             try:
                 lastmod = parsedate_to_datetime(pub).strftime("%Y-%m-%d")
@@ -1113,12 +1221,18 @@ def main() -> int:
             f"chapters={len(ep['chapters'])}"
         )
 
+    tags = load_tags()
+    for ep in show["episodes"]:
+        ep["tags"] = tags.get(ep["episode"], []) if ep["episode"] is not None else []
     copy_static()
     process_covers(show)
     write_home(show)
     for ep in show["episodes"]:
         write_episode(show, ep)
     write_404(show)
+    write_about(show)
+    write_subscribe(show)
+    show["extra_paths"] = ["about/", "subscribe/"] + write_tags(show)
     write_robots_and_sitemap(show)
     log(f"wrote site to {DIST}")
     return 0
