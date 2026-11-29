@@ -28,9 +28,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: Build site
         env:
-          BASE_URL: /voiceofstentor/
-          PREVIEW: "1"
-          ASSET_ORIGIN: https://thesniki5-web.github.io
+          BASE_URL: /
+          PREVIEW: "0"
+          ASSET_ORIGIN: https://voiceofstentor.com
         run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:

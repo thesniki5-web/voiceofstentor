@@ -29,7 +29,7 @@ CACHE = ROOT / ".cache"
 FEED_URL = os.environ.get(
     "FEED_URL", "https://anchor.fm/s/11ac0fc40/podcast/rss"
 )
-BASE_URL = os.environ.get("BASE_URL", "/voiceofstentor/")
+BASE_URL = os.environ.get("BASE_URL", "/")
 if not BASE_URL.startswith("/"):
     BASE_URL = "/" + BASE_URL
 if not BASE_URL.endswith("/"):
@@ -39,9 +39,9 @@ CANONICAL_ORIGIN = os.environ.get(
     "CANONICAL_ORIGIN", "https://voiceofstentor.com"
 ).rstrip("/")
 ASSET_ORIGIN = os.environ.get(
-    "ASSET_ORIGIN", "https://thesniki5-web.github.io"
+    "ASSET_ORIGIN", "https://voiceofstentor.com"
 ).rstrip("/")
-PREVIEW = os.environ.get("PREVIEW", "1").strip() not in {"0", "false", "False", ""}
+PREVIEW = os.environ.get("PREVIEW", "0").strip().lower() in {"1", "true", "yes"}
 
 ABOUT_LINE = (
     "Named for Stentor, the herald in Homer’s Iliad whose voice was as loud as fifty men."
@@ -646,6 +646,10 @@ def copy_static() -> None:
         src = SRC / "assets/images" / name
         if src.exists():
             shutil.copy2(src, DIST / name)
+
+    cname = ROOT / "CNAME"
+    if cname.exists():
+        shutil.copy2(cname, DIST / "CNAME")
 
 
 def ep_tag(ep: dict) -> str:

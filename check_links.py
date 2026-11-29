@@ -115,8 +115,15 @@ def main() -> int:
             errors.append(f"missing required file: {p.relative_to(DIST)}")
 
     robots = (DIST / "robots.txt").read_text(encoding="utf-8") if (DIST / "robots.txt").exists() else ""
-    if "Disallow: /" not in robots:
-        errors.append("robots.txt should disallow all crawlers while the site is in preview")
+    if "Disallow: /" in robots:
+        errors.append("robots.txt must not disallow crawling after publish")
+    if "Allow: /" not in robots:
+        errors.append("robots.txt should allow crawling")
+    if "Sitemap: https://voiceofstentor.com/sitemap.xml" not in robots:
+        errors.append("robots.txt should point to https://voiceofstentor.com/sitemap.xml")
+    cname = (DIST / "CNAME").read_text(encoding="utf-8").strip() if (DIST / "CNAME").exists() else ""
+    if cname != "voiceofstentor.com":
+        errors.append(f"dist/CNAME should be voiceofstentor.com, got {cname!r}")
 
     sample_hits = 0
     for page in pages:
@@ -131,10 +138,16 @@ def main() -> int:
             errors.append(f"{rel}: contains SAMPLE text")
         if FORBIDDEN_RE.search(text):
             errors.append(f"{rel}: contains creators.spotify.com (not allowed)")
-        if not parser.has_noindex:
-            errors.append(f"{rel}: missing <meta name='robots' content='noindex'>")
-        if not parser.has_preview:
-            errors.append(f"{rel}: missing 'Preview only' banner")
+        if parser.has_noindex:
+            errors.append(f"{rel}: still has noindex; this is a published build")
+        if parser.has_preview:
+            errors.append(f"{rel}: still has a Preview only banner")
+        if parser.canonical and not parser.canonical.startswith("https://voiceofstentor.com/"):
+            errors.append(f"{rel}: canonical is not on voiceofstentor.com: {parser.canonical}")
+        if 'thesniki5-web.github.io' in text:
+            errors.append(f"{rel}: still points at the github.io origin")
+        if "Preview only" in text:
+            errors.append(f"{rel}: still contains Preview only")
         if "application/ld+json" not in text and rel.as_posix() in {"index.html"}:
             errors.append(f"{rel}: missing podcast JSON-LD")
         if 'preload="none"' not in text and rel.as_posix() == "index.html":
