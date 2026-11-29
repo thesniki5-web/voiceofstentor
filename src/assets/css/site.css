@@ -506,9 +506,32 @@
     .chapters button:hover,
     .chapters button:focus { text-decoration: underline; outline: 2px solid var(--red); outline-offset: 2px; }
     .chapters .t { display: inline-block; width: 3.6em; }
-    .ai-note {
-      margin: 22px 0 0;
-      font-style: italic;
+    .ai-disclosure {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 12px 0 0;
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      line-height: 1.45;
+      font-style: normal;
+      font-weight: 400;
+      color: inherit;
+    }
+    .ai-disclosure .mic-icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin-top: 0.22em;
+    }
+    .hero-copy .ai-disclosure {
+      color: var(--cream);
+      max-width: 28rem;
+      margin: 10px 0 14px;
+    }
+    .page-body .ai-disclosure,
+    .ep-page .ai-disclosure {
+      color: var(--navy);
     }
     .notes p { margin: 0 0 1em; }
     .notes p:last-child { margin-bottom: 0; }

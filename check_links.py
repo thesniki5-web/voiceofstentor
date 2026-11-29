@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 PREVIEW = os.environ.get("PREVIEW", "0").strip().lower() in {"1", "true", "yes"}
 
+AI_DISCLOSURE = "The hosts are AI voices. Teddy picks and checks every topic."
+
+
+def disclosure_near_player(html: str) -> bool:
+    audio = html.find("<audio")
+    line = html.find(AI_DISCLOSURE)
+    return audio >= 0 and line >= 0 and abs(line - audio) <= 800
+
 
 SAMPLE_RE = re.compile(r"\bSAMPLE\b", re.I)
 FORBIDDEN_RE = re.compile(r"creators\.spotify\.com", re.I)
@@ -289,8 +297,10 @@ def main() -> int:
         page = (d / "index.html").read_text(encoding="utf-8") if (d / "index.html").exists() else ""
         if "data-seek" not in page and "Chapters" in page:
             errors.append(f"episodes/{d.name}/: chapters are not seek buttons")
-        if "Episodes are made with AI voices." not in page:
-            errors.append(f"episodes/{d.name}/: missing AI voices line")
+        if AI_DISCLOSURE not in page:
+            errors.append(f"episodes/{d.name}/: missing AI disclosure line")
+        if "<audio" in page and not disclosure_near_player(page):
+            errors.append(f"episodes/{d.name}/: AI disclosure is not next to the player")
         # Transcripts are optional; if a numbered file exists, the section must be present and closed.
         ep_num = None
         m = re.match(r"ep-(\d+)-", d.name)
@@ -316,6 +326,22 @@ def main() -> int:
             errors.append(f"episodes/{d.name}/: transcript section present without a transcript file")
         if 'property="og:image"' not in page:
             errors.append(f"episodes/{d.name}/: missing og:image")
+
+    home = DIST / "index.html"
+    if home.is_file():
+        text = home.read_text(encoding="utf-8")
+        if AI_DISCLOSURE not in text:
+            errors.append("index.html: missing AI disclosure line")
+        if "<audio" in text and not disclosure_near_player(text):
+            errors.append("index.html: AI disclosure is not next to the latest-episode player")
+
+    about = DIST / "about" / "index.html"
+    if about.is_file():
+        text = about.read_text(encoding="utf-8")
+        if AI_DISCLOSURE not in text:
+            errors.append("about/index.html: missing AI disclosure line")
+        elif text.count(AI_DISCLOSURE) != 1:
+            errors.append("about/index.html: AI disclosure should appear once (in the body, not also in the footer)")
 
     if errors:
         print(f"LINK CHECK FAILED ({len(errors)} issues):")

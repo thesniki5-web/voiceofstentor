@@ -52,7 +52,9 @@ ABOUT_LINE = (
     "Named for Stentor, the herald in Homer’s Iliad whose voice was as loud as fifty men."
 )
 SLOGAN = "Loud enough for fifty men. Short enough for your commute."
-AI_VOICES = "Episodes are made with AI voices."
+AI_VOICES = "The hosts are AI voices. Teddy picks and checks every topic."
+AI_VOICES_LEGACY = "Episodes are made with AI voices."
+AI_VOICES_LINES = (AI_VOICES, AI_VOICES_LEGACY)
 X_URL = "https://x.com/VoiceOfStentor"
 SPOTIFY_SHOW_URL = os.environ.get(
     "SPOTIFY_SHOW_URL", "https://open.spotify.com/show/4BNPB7VsDbO0pOQ9sVyvZS"
@@ -395,9 +397,26 @@ def is_chapter_block(html_block: str) -> bool:
     return hits >= 2 and hits >= len(lines) - 1
 
 
+def is_ai_voices_line(text: str) -> bool:
+    t = (text or "").strip().rstrip(".")
+    return any(t.lower() == line.rstrip(".").lower() for line in AI_VOICES_LINES)
+
+
 def is_ai_voices_block(html_block: str) -> bool:
-    text = html_to_text(html_block).strip().rstrip(".")
-    return text.lower() == AI_VOICES.rstrip(".").lower()
+    return is_ai_voices_line(html_to_text(html_block))
+
+
+def ai_disclosure() -> str:
+    # Small mic inherits the surrounding text color so contrast stays with the page.
+    return (
+        '<p class="ai-disclosure">'
+        '<svg class="mic-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">'
+        '<path fill="currentColor" d="M9 1.75a2.5 2.5 0 0 0-2.5 2.5v3.5a2.5 2.5 0 1 0 5 0v-3.5A2.5 2.5 0 0 0 9 1.75z"/>'
+        '<path fill="currentColor" d="M4 7.75a.75.75 0 0 0-1.5 0 6.5 6.5 0 0 0 5.75 6.46v1.54H6.5a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5H9.75v-1.54A6.5 6.5 0 0 0 15.5 7.75a.75.75 0 0 0-1.5 0 5 5 0 0 1-10 0z"/>'
+        "</svg>"
+        f"<span>{html.escape(AI_VOICES)}</span>"
+        "</p>"
+    )
 
 
 def split_blocks(raw_html: str) -> list[str]:
@@ -575,10 +594,10 @@ def masthead(*, current: str | None = None) -> str:
 """
 
 
-def footer() -> str:
+def footer(*, disclosure: bool = True) -> str:
+    disclosure_html = f"    <p>{html.escape(AI_VOICES)}</p>\n" if disclosure else ""
     return f"""  <footer>
-    <p>{html.escape(AI_VOICES)}</p>
-    <p><a href="{html.escape(X_URL, quote=True)}">X @VoiceOfStentor</a></p>
+{disclosure_html}    <p><a href="{html.escape(X_URL, quote=True)}">X @VoiceOfStentor</a></p>
   </footer>
   <script src="{asset('assets/js/player.js')}" defer></script>
 </body>
@@ -1104,6 +1123,7 @@ def simple_page(
     body: str,
     current: str | None = None,
     show: dict | None = None,
+    footer_disclosure: bool = True,
 ) -> None:
     dest = DIST / path
     dest.mkdir(parents=True, exist_ok=True)
@@ -1121,17 +1141,25 @@ def simple_page(
 {body}
   </main>
 """
-        + footer()
+        + footer(disclosure=footer_disclosure)
     )
     (dest / "index.html").write_text(page, encoding="utf-8")
 
 
 def write_about(show: dict) -> None:
     text = ABOUT_FILE.read_text(encoding="utf-8").strip() if ABOUT_FILE.is_file() else html_to_text(show["description"])
-    paras = [p.strip() for p in text.split("\n\n") if p.strip() and AI_VOICES not in p]
+    paras = [p.strip() for p in text.split("\n\n") if p.strip() and not is_ai_voices_line(p)]
     body = "\n".join(f"    <p>{html.escape(p)}</p>" for p in paras)
-    body += f'\n    <p class="ai-note">{html.escape(AI_VOICES)}</p>'
-    simple_page("About", "about/", first_sentence(text) or "About Voice of Stentor", body, current="about", show=show)
+    body += "\n    " + ai_disclosure()
+    simple_page(
+        "About",
+        "about/",
+        first_sentence(text) or "About Voice of Stentor",
+        body,
+        current="about",
+        show=show,
+        footer_disclosure=False,
+    )
 
 
 def write_subscribe(show: dict) -> None:
@@ -1246,6 +1274,7 @@ def write_home(show: dict) -> None:
           {ep_tag(newest)}
           <h2 id="featured-title"><a href="{ep_href}">{title_text}</a></h2>
           <p class="hook">{hook}</p>
+          {ai_disclosure()}
           <div class="hero-actions">
             <button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button>
           </div>
@@ -1254,6 +1283,9 @@ def write_home(show: dict) -> None:
       </div>
     </section>
 """)
+
+    else:
+        parts.append(f"    <div class=\"wrap\">{ai_disclosure()}</div>\n")
 
     parts.append(f"""    <div class="wrap about-band">
       <p class="about">{html.escape(ABOUT_LINE)}</p>
@@ -1377,6 +1409,7 @@ def write_episode(show: dict, ep: dict) -> None:
         <h1 class="ep-title">{html.escape(ep['short_title'])}</h1>
         <p class="meta"><span class="when">{html.escape(when)}</span></p>
         <p><button type="button" class="btn" data-play-audio="episode-audio" data-label-play="Listen" data-label-pause="Pause" aria-pressed="false" aria-label="Listen">Listen</button></p>
+        {ai_disclosure()}
         {audio}
         {listen_nav(show)}
         <p class="share-row"><button type="button" class="btn btn-share" data-share>Share</button> <span class="copy-status" role="status" aria-live="polite"></span></p>
@@ -1387,7 +1420,6 @@ def write_episode(show: dict, ep: dict) -> None:
         {notes}
         </div>
         {transcript_html(ep)}
-        <p class="ai-note">{html.escape(AI_VOICES)}</p>
       </div>
     </div>
   </main>
