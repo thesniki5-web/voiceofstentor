@@ -782,3 +782,20 @@
     }
     .js-tabs .tab-panel[hidden] { display: none; }
     @media (max-width: 519px) { .tab { font-size: 0.9rem; padding: 8px 10px 6px; letter-spacing: 0.06em; } }
+
+    /* Four nav items (Episodes added): keep the phone masthead the same height as before */
+    @media (max-width: 519px) {
+      .horn { width: 50px; height: 28px; }
+      .brand { gap: 6px; }
+      .masthead-inner { gap: 8px; }
+      .site-nav { gap: 7px; }
+      .site-nav a { font-size: 0.74rem; letter-spacing: 0.03em; padding: 10px 0; }
+    }
+    @media (max-width: 380px) {
+      .masthead-inner { padding-left: 10px; padding-right: 10px; gap: 6px; }
+      .horn { width: 40px; height: 22px; }
+      .brand { gap: 5px; }
+      .site-nav { gap: 6px; }
+      .site-nav a { font-size: 0.7rem; letter-spacing: 0.02em; }
+      .wordmark { font-size: 1.35rem; }
+    }
