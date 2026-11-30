@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "30 12 * * *"
+    - cron: "30 12 * * *"  # about 6:30 AM CT
+    - cron: "30 15 * * *"  # backup, about 9:30 AM CT (the Nov 30 12:30 run never fired)
   workflow_dispatch:
 
 permissions:
