@@ -358,6 +358,8 @@
       align-items: start;
     }
     .ep-cover {
+      /* Full column width so the cover box does not collapse before the image loads (CLS). */
+      width: 100%;
       background: var(--cream);
       padding: 12px;
       border: 1px solid var(--ink);
