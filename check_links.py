@@ -234,10 +234,10 @@ def main() -> int:
             if url.startswith("https://voiceofstentor.com/") and not share_file.is_file():
                 errors.append(f"{rel}: {label} file missing at {rel_path}")
         rel_s = rel.as_posix()
-        if rel_s in {"index.html", "about/index.html", "subscribe/index.html"}:
+        if rel_s in {"index.html", "about/index.html", "subscribe/index.html", "episodes/index.html"}:
             if og_image and not og_image.endswith("/covers/show-share-wide.jpg"):
                 errors.append(f"{rel}: home/About/Subscribe should use the show share image, got {og_image!r}")
-        if rel_s.startswith("episodes/") and rel_s.endswith("/index.html"):
+        if rel_s.startswith("episodes/") and rel_s.endswith("/index.html") and rel_s != "episodes/index.html":
             slug = Path(rel_s).parent.name
             expected = f"https://voiceofstentor.com/covers/{slug}-share-wide.jpg"
             if og_image and og_image != expected:

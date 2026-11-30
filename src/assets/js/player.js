@@ -138,4 +138,47 @@
   }
   window.addEventListener("hashchange", seekFromHash);
   seekFromHash();
+
+  // /episodes/ tabs: upgrade the plain #links to ARIA tabs (arrow keys, Home/End).
+  document.querySelectorAll("[data-tabs]").forEach(function (box) {
+    var list = box.querySelector(".tab-list");
+    var tabs = Array.prototype.slice.call(box.querySelectorAll(".tab"));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    if (!list || !tabs.length) return;
+    box.classList.add("js-tabs");
+    list.setAttribute("role", "tablist");
+    tabs.forEach(function (t, i) {
+      t.setAttribute("role", "tab");
+      if (panels[i]) { panels[i].setAttribute("role", "tabpanel"); panels[i].setAttribute("tabindex", "0"); }
+    });
+    function select(i, focus, push) {
+      tabs.forEach(function (t, j) {
+        var on = i === j;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+        if (panels[j]) panels[j].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+      if (push && history.replaceState) history.replaceState(null, "", "#" + tabs[i].getAttribute("aria-controls"));
+    }
+    function fromHash() {
+      var id = location.hash.replace("#", "");
+      for (var i = 0; i < tabs.length; i++) if (tabs[i].getAttribute("aria-controls") === id) return i;
+      return 0;
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function (e) { e.preventDefault(); select(i, true, true); });
+      t.addEventListener("keydown", function (e) {
+        var n = null;
+        if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") n = 0;
+        else if (e.key === "End") n = tabs.length - 1;
+        else if (e.key === " " ) { e.preventDefault(); select(i, true, true); return; }
+        if (n !== null) { e.preventDefault(); select(n, true, true); }
+      });
+    });
+    select(fromHash(), false, false);
+    window.addEventListener("hashchange", function () { select(fromHash(), false, false); });
+  });
 })();

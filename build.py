@@ -83,6 +83,7 @@ START_HERE_RE = re.compile(
 START_HERE_HEADING = "New here? Start here"
 START_HERE_INTRO = "Play these first, in order. Then pick any episode below."
 START_HERE_THUMB = 176
+HOME_LATEST = 4  # how many of the newest regular episodes the home grid shows
 HERO_LONG_TITLE = 32  # characters; longer featured titles use the smaller phone size
 
 
@@ -585,6 +586,7 @@ def masthead(*, current: str | None = None) -> str:
     nav = "\n        ".join(
         [
             nav_item("home", "Home", BASE_URL),
+            nav_item("episodes", "Episodes", asset("episodes/")),
             nav_item("about", "About", asset("about/")),
             nav_item("subscribe", "Subscribe", asset("subscribe/")),
         ]
@@ -1307,10 +1309,124 @@ def write_tags(show: dict) -> list[str]:
     return paths
 
 
+def _pub_dt(ep: dict) -> datetime:
+    try:
+        dt = parsedate_to_datetime(ep["pubDate"] or "")
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except (TypeError, ValueError):
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def regular_newest_first(show: dict) -> list[dict]:
+    """Regular (non-starter) episodes, newest feed pubDate first; episode number breaks ties."""
+    regular = [ep for ep in show["episodes"] if ep.get("starter") is None]
+    return sorted(
+        regular,
+        key=lambda ep: (_pub_dt(ep), ep["episode"] if ep["episode"] is not None else -1),
+        reverse=True,
+    )
+
+
+def all_with_starter_block(show: dict) -> list[dict]:
+    """Newest first; the starters stay together in 1-2-3-4 order where the newest starter falls."""
+    regular = regular_newest_first(show)
+    block = list(show.get("start_here") or [])
+    if not block:
+        return regular
+    newest_starter = max(_pub_dt(ep) for ep in block)
+    insert_at = sum(1 for ep in regular if _pub_dt(ep) > newest_starter)
+    return regular[:insert_at] + block + regular[insert_at:]
+
+
+def episode_card(ep: dict, *, with_title: bool = False) -> str:
+    href = asset(ep["path"])
+    when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
+    hook = html.escape(ep["hook"] or ep["short_title"])
+    label = ep_label(ep)
+    if ep.get("starter") is not None:
+        badge = f'<span class="card-tag">{html.escape(label)}</span>'
+    elif with_title and label:
+        badge = f'<span class="card-tag card-tag-ep">{html.escape(label)}</span>'
+    else:
+        badge = ""
+    title = f'<span class="card-title">{html.escape(ep["short_title"])}</span>' if with_title else ""
+    return f"""        <a class="card" href="{href}">
+          <div class="frame">
+            <img src="{asset(ep['cover_grid'])}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
+          </div>
+          <p class="meta">{badge}<span class="when">{html.escape(when)}</span> {title}{'' if with_title else hook}</p>
+        </a>"""
+
+
+def write_episodes_index(show: dict) -> None:
+    """/episodes/: All, Start Here and Episodes tabs.
+
+    Without JavaScript the tabs are plain links to #all, #start-here and #episodes and CSS
+    (:target) shows the chosen list; player.js upgrades them to ARIA tabs with arrow keys.
+    """
+    lists = [
+        ("all", "All", all_with_starter_block(show)),
+        ("start-here", "Start Here", list(show.get("start_here") or [])),
+        ("episodes", "Episodes", regular_newest_first(show)),
+    ]
+    tabs = []
+    panels = []
+    for key, label, eps in lists:
+        tabs.append(
+            f'<a class="tab" id="tab-{key}" href="#{key}" aria-controls="{key}">'
+            f'{html.escape(label)} <span class="tab-count">{len(eps)}</span></a>'
+        )
+        cards = "\n".join(episode_card(ep, with_title=True) for ep in eps)
+        if not cards:
+            cards = '        <p class="about">Nothing here yet.</p>'
+        intro = ""
+        if key == "start-here":
+            intro = f'      <p class="panel-intro">{html.escape(START_HERE_INTRO)}</p>\n'
+        default = " data-default" if key == "all" else ""
+        panels.append(
+            f"""    <section class="tab-panel" id="{key}" aria-labelledby="tab-{key}"{default}>
+      <h2 class="visually-hidden">{html.escape(label)}</h2>
+{intro}      <div class="grid">
+{cards}
+      </div>
+    </section>"""
+        )
+    count = len(show["episodes"])
+    desc = "Every Voice of Stentor episode, newest first, plus the Start Here episodes to play first."
+    page = (
+        head(
+            title="All episodes — Voice of Stentor",
+            description=desc,
+            canonical_url=canonical("episodes/"),
+            **share_defaults(show),
+        )
+        + '<body class="page episodes-index">\n'
+        + masthead(current="episodes")
+        + f"""  <main class="wrap page-body episodes-body">
+    <h1 class="page-title">All episodes</h1>
+    <p class="episodes-lede">{count} episode{'s' if count != 1 else ''}. {html.escape(AI_VOICES)}</p>
+    {listen_nav(show)}
+    <div class="tabs" data-tabs>
+      <nav class="tab-list" aria-label="Episode lists">
+        {"".join(tabs)}
+      </nav>
+{chr(10).join(panels)}
+    </div>
+  </main>
+"""
+        + footer(disclosure=False)
+    )
+    dest = DIST / "episodes"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "index.html").write_text(page, encoding="utf-8")
+
+
 def write_home(show: dict) -> None:
     episodes = show["episodes"]
     # The hero features the newest regular episode; starters have their own section.
-    regular = [ep for ep in episodes if ep.get("starter") is None]
+    regular = regular_newest_first(show)
     newest = regular[0] if regular else (episodes[0] if episodes else None)
     desc = first_sentence(show["description"]) or html_to_text(show["description"])
     if len(desc) > 220:
@@ -1404,43 +1520,22 @@ def write_home(show: dict) -> None:
     </div>
 """)
 
-    # Newest first, but the starters stay together as one block in 1-2-3-4 order,
-    # placed where the newest starter falls by date.
-    grid_eps = [ep for ep in episodes if ep.get("starter") is None]
-    starter_block = sorted(
-        (ep for ep in episodes if ep.get("starter") is not None), key=lambda e: e["starter"]
-    )
-    if starter_block:
-        first_idx = next(i for i, ep in enumerate(episodes) if ep.get("starter") is not None)
-        insert_at = sum(1 for ep in episodes[:first_idx] if ep.get("starter") is None)
-        grid_eps[insert_at:insert_at] = starter_block
-
-    cards = []
-    for ep in grid_eps:
-        href = asset(ep["path"])
-        when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
-        hook = html.escape(ep["hook"] or ep["short_title"])
-        badge = (
-            f'<span class="card-tag">Start Here {ep["starter"]}</span>'
-            if ep.get("starter") is not None
-            else ""
-        )
-        cards.append(
-            f"""        <a class="card" href="{href}">
-          <div class="frame">
-            <img src="{asset(ep['cover_grid'])}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
-          </div>
-          <p class="meta">{badge}<span class="when">{html.escape(when)}</span> {hook}</p>
-        </a>"""
-        )
-
+    # Home shows only the newest few regular episodes (featured one included); starters live
+    # in the Start Here card. Everything is on /episodes/.
+    latest = regular[:HOME_LATEST]
+    cards = [episode_card(ep) for ep in latest]
     grid_inner = "\n".join(cards) if cards else '<p class="about">No episodes are in the feed yet.</p>'
-    parts.append(f"""    <div class="strip"><div class="wrap"><h2>Episodes</h2></div></div>
-    <section class="wrap grid-wrap" aria-label="Episode list">
-      <div class="grid">
+    see_all = (
+        f'      <p class="see-all"><a class="btn" href="{asset("episodes/")}">See all episodes</a></p>\n'
+        if episodes
+        else ""
+    )
+    parts.append(f"""    <div class="strip"><div class="wrap"><h2>Latest episodes</h2></div></div>
+    <section class="wrap grid-wrap" aria-label="Latest episodes">
+      <div class="grid grid-latest">
 {grid_inner}
       </div>
-    </section>
+{see_all}    </section>
   </main>
 """)
     parts.append(footer())
@@ -1679,7 +1774,8 @@ def main() -> int:
     write_404(show)
     write_about(show)
     write_subscribe(show)
-    show["extra_paths"] = ["about/", "subscribe/"] + write_tags(show)
+    write_episodes_index(show)
+    show["extra_paths"] = ["episodes/", "about/", "subscribe/"] + write_tags(show)
     write_robots_and_sitemap(show)
     log(f"wrote site to {DIST}")
     return 0
