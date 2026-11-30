@@ -1045,7 +1045,7 @@ def start_here_next(show: dict, ep: dict) -> str:
             f'<p class="sh-next">Next: <a href="{asset(nxt["path"])}">'
             f'Start Here {nxt["starter"]}: {html.escape(nxt["short_title"])}</a></p>'
         )
-    return f'<p class="sh-next">Done with Start Here? <a href="{BASE_URL}">Pick any episode</a></p>'
+    return f'<p class="sh-next">Done with Start Here? <a href="{asset("episodes/")}">Pick any episode</a></p>'
 
 
 def listen_nav(show: dict) -> str:
@@ -1626,7 +1626,7 @@ def write_episode(show: dict, ep: dict) -> None:
         <img src="{asset(ep['cover_hero'])}" width="{ep['cover_hero_w']}" height="{ep['cover_hero_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" fetchpriority="high">
       </div>
       <div>
-        <p><a class="back" href="{BASE_URL}">All episodes</a></p>
+        <p><a class="back" href="{asset('episodes/')}">All episodes</a></p>
         {ep_tag(ep)}
         <h1 class="ep-title">{html.escape(ep['short_title'])}</h1>
         <p class="meta"><span class="when">{html.escape(when)}</span></p>
@@ -1667,7 +1667,7 @@ def write_404(show: dict) -> None:
     <div class="not-found">
       <h1>Page not found</h1>
       <p>That address is not a page on this site.</p>
-      <p><a class="btn" href="{BASE_URL}">All episodes</a></p>
+      <p><a class="btn" href="{asset('episodes/')}">All episodes</a></p>
     </div>
   </main>
 """

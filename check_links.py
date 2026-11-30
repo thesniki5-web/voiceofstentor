@@ -302,6 +302,10 @@ def main() -> int:
             errors.append(f"episodes/{d.name}/: chapters are not seek buttons")
         if AI_DISCLOSURE not in page:
             errors.append(f"episodes/{d.name}/: missing AI disclosure line")
+        if not re.search(r'<a class="back" href="/episodes/">All episodes</a>', page):
+            errors.append(f"episodes/{d.name}/: All episodes back link should point to /episodes/")
+        if "Pick any episode" in page and not re.search(r'<a href="/episodes/">Pick any episode</a>', page):
+            errors.append(f"episodes/{d.name}/: Pick any episode should point to /episodes/")
         if "<audio" in page and not disclosure_near_player(page):
             errors.append(f"episodes/{d.name}/: AI disclosure is not next to the player")
         # Transcripts are optional; if a numbered file exists, the section must be present and closed.
@@ -350,6 +354,12 @@ def main() -> int:
             errors.append("about/index.html: missing AI disclosure line")
         elif text.count(AI_DISCLOSURE) != 1:
             errors.append("about/index.html: AI disclosure should appear once (in the body, not also in the footer)")
+
+    not_found = DIST / "404.html"
+    if not_found.is_file():
+        text404 = not_found.read_text(encoding="utf-8")
+        if not re.search(r'<a class="btn" href="/episodes/">All episodes</a>', text404):
+            errors.append("404.html: All episodes button should point to /episodes/")
 
     if errors:
         print(f"LINK CHECK FAILED ({len(errors)} issues):")
