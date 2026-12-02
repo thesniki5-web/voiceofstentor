@@ -126,10 +126,22 @@ def fetch(
         "Cache-Control": "no-cache",
         "Pragma": "no-cache",
     }
-    fetch_url = with_nocache(url, nocache or str(int(time.time()))) if bust_cache else url
+    token = nocache or str(int(time.time()))
+    fetch_url = with_nocache(url, token) if bust_cache else url
+    if bust_cache:
+        # Anchor serves this feed through Fastly with cache-control
+        # s-maxage of about 7 days. Fastly ignores unknown query params
+        # (so ?nocache= does not bypass the edge), but the response
+        # advertises Vary: Authorization, so a unique Authorization
+        # header reaches origin instead of a week-old cached copy.
+        headers["Authorization"] = f"cache-bust {token}"
     req = urllib.request.Request(fetch_url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
+        if bust_cache:
+            age = resp.headers.get("Age", "?")
+            x_cache = resp.headers.get("X-Cache", "?")
+            log(f"feed response age={age} x-cache={x_cache}")
     if dest is not None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
@@ -158,19 +170,27 @@ def rss_newest_title(xml_bytes: bytes) -> str:
     return text_of(child(item, "title"))
 
 
+def rss_last_build_date(xml_bytes: bytes) -> str:
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return ""
+    channel = root.find("channel")
+    if channel is None:
+        return ""
+    return text_of(child(channel, "lastBuildDate"))
+
+
 def expected_episode_floor(cached_xml: bytes | None = None) -> int:
-    """Soft minimum: highest local transcript/tag number, or items in a cached feed."""
-    floor = 0
-    if TRANSCRIPTS_DIR.is_dir():
-        for path in TRANSCRIPTS_DIR.iterdir():
-            if path.suffix == ".txt" and path.stem.isdigit():
-                floor = max(floor, int(path.stem))
-    for num in load_tags():
-        if isinstance(num, int):
-            floor = max(floor, num)
+    """Soft minimum item count from a previously fetched feed, if one exists.
+
+    Local transcript and tag file numbers are episode numbers, not RSS item
+    counts (starter episodes also take item slots). Using those as an item
+    floor hid a stale 7-item feed after EP04 was already in the origin feed.
+    """
     if cached_xml:
-        floor = max(floor, rss_item_count(cached_xml))
-    return floor
+        return rss_item_count(cached_xml)
+    return 0
 
 
 def fetch_feed(url: str, dest: Path) -> bytes:
@@ -179,7 +199,11 @@ def fetch_feed(url: str, dest: Path) -> bytes:
     data = fetch(url, bust_cache=True, nocache=token)
     count = rss_item_count(data)
     newest = rss_newest_title(data)
-    log(f"fetched feed ({len(data)} bytes) items={count} newest={newest!r}")
+    built = rss_last_build_date(data)
+    log(
+        f"fetched feed ({len(data)} bytes) items={count} "
+        f"newest={newest!r} lastBuildDate={built!r}"
+    )
     floor = expected_episode_floor(cached)
     if count < floor:
         retry_token = f"{int(time.time())}r"
@@ -187,7 +211,11 @@ def fetch_feed(url: str, dest: Path) -> bytes:
         retried = fetch(url, bust_cache=True, nocache=retry_token)
         retry_count = rss_item_count(retried)
         retry_newest = rss_newest_title(retried)
-        log(f"retried feed ({len(retried)} bytes) items={retry_count} newest={retry_newest!r}")
+        retry_built = rss_last_build_date(retried)
+        log(
+            f"retried feed ({len(retried)} bytes) items={retry_count} "
+            f"newest={retry_newest!r} lastBuildDate={retry_built!r}"
+        )
         if retry_count >= count:
             data, count, newest = retried, retry_count, retry_newest
     dest.parent.mkdir(parents=True, exist_ok=True)
