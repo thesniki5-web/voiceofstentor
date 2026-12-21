@@ -1,0 +1,758 @@
+[00:00] Welcome to the Voice of Stentor channel. So, a Grok Bot is currently combing NASA data for planets
+[00:05] nobody has found yet, but it is deliberately built so it can never ever announce a discovery on its
+[00:11] own. Right. And that one single design choice, the machine knowing exactly when to stop and
+[00:16] ask for human permission, is really the secret to every bot you will ever want to trust.
+[00:20] Exactly. And we're taking you along on a deep dive today to look at how that architecture
+[00:25] of trust actually gets built. You can just consider yourself the third person sitting
+[00:29] at the table with us as we figure all this out.
+[00:31] Yeah, it's going to be fascinating.
+[00:32] We are going to look at the absolute best first job to hand an artificial intelligence,
+[00:38] to coach it without getting frustrated. The critical rule of bounded autonomy, and finally,
+[00:44] we're going to extract the four
+[00:46] behind that exact planet hunting bot, so you can apply it to your everyday life.
+[00:50] We really have to move past the era of treating artificial intelligence like a parlor trick.
+[00:55] Or just a slightly faster search engine.
+[00:58] Right, because we are actively handing these systems real agency now.
+[01:03] Exactly.
+[01:04] But handing over agency without establishing rigid of boundaries?
+[01:06] Well, that is where human-computer interaction
+[01:08] completely breaks down because the underlying
+[01:11] mechanics of trusting of trusting a piece of
+[01:13] software- a to check you into a commercial flight a
+[01:15] fundamentally the exact same as trusting an
+[01:18] algorithm to map the cosmos.
+[01:21] I mean I want to start at the ground floor with
+[01:22] because before we get to mapping the cosmos, we...
+[01:25] talk about the sheer volume of logistics required to just exist in the modern world.
+[01:30] Oh, absolutely. We're looking at this fascinating
+[01:32] study from Freethink that caught my eye. They are projecting that 40% of household chores
+[01:37] could be entirely automated by robots within the next 10 years.
+[01:40] Which sounds great, right? It does. But honestly, waiting
+[01:43] a decade for a physical robot to fold my laundry feels like a really long time.
+[01:50] Whereas software agents, they are already doing the heavy lifting
+[01:51] of mental chores right now.
+[01:53] Right, and that distinction between physical labor
+[01:56] and mental load is really the cru
+[01:58] of the current technological shift.
+[02:01] There's this Alpha Ma survey
+[02:02] which cited some incredibly detailed data
+[02:04] from the Ann and Robert H. Lurie Children's Hospital
+[02:07] of Chicago and it really illuminated this.
+[02:09] What did they find?
+[02:11] Well, they found that a staggering 81% of parents
+[02:13] are already using AI in some capacity to manage their lives.
+[02:17] 81%?
+[02:17] That is huge.
+[02:19] It is and the return
+[02:20] on investment is quantifiable to
+[02:23] these a
+[02:23] his parents are saving an I've
+[02:24] an an and average of four point
+[02:25] three hours a week.
+[02:26] Wow four point three hours
+[02:29] is literally more than half a work
+[02:30] day handed back to you every single
+[02:32] week. Yeah it's massive.
+[02:33] But I was trying to figure out what
+[02:35] they're actually using it for to save
+[02:36] that much time you know and the
+[02:38] alpha platform calls it the
+[02:39] invisible mental load the invisible
+[02:41] mental load exactly.
+[02:43] Because I know for my own life, you just have a constant chaotic stream of unstructured
+[02:47] data coming at you every day.
+[02:49] Oh, it never stops.
+[02:50] Right.
+[02:51] You get a wildly disorganized school newsletter, then a pediatric appointment reminder, a permission
+[02:56] slip that requires a digital signature
+[02:58] and then an updated sports schedule where the field location changed at the last.
+[03:10] And the cognitive
+[03:11] The cognitive cost of that environment is immense.
+[03:13] It's a
+[03:15] exhausting.
+[03:16] When you receive a scattered email from school administrator, your brain has to perform multiple
+[03:20] complex functions all at once.
+[03:22] Right, you can't just read it.
+[03:24] No, you have to read the text, extract the relevant dates, cross reference those dates
+[03:29] your existing family calendar to check for conflicts
+[03:32] and then generate a secondary I secondary to do list.
+[03:34] Like remembering to buy specific neon green T-shirt for a spirit day by Thursday, and doing that 10 times a day creates severe decision
+[03:47] actually solve that because just forwarding an email email.
+[03:54] Well it doesn't buy the shirt, sure, but it removes the administrative friction of processing
+[04:00] that unstructured data.
+[04:02] Systems like Alpha-Mom are designed to parse that chaotic text stream autonomously.
+[04:07] So you just forward the messy school email?
+[04:10] Yeah, the forward the email and and the large language model behind the scenes doesn't just read
+[04:15] the words it understands the semantic relationships.
+[04:18] It knows that Spirit Day on Thursday, implies an action item.
+[04:22] Oh wow. So it builds the list for you.
+[04:25] Right. The system extracts the relevant dates, and uses an API to sync them directly to
+[04:30] your Google Calendar. It notes the supply requirements and adds them to a digital checklist.
+[04:35] That's incredible.
+[04:37] And goes further. Some of these systems even allow you to input your current
+[04:40] pantry inventory and the AI will cross-reference your family schedule
+[04:45] To generate a customized weekly meal plan.
+[04:48] Wait,. Really?
+[04:49] Yes.
+[04:50] And it follows that up with a highly organized grocery list
+[04:54] grouped specifically by supermarket aisle.
+[04:57] Okay. That is life-changing.
+[04:59] But, you know, I kind of assumed this
+[05:01] that this was mostly a trend for incredibly tech-savvy.
+[05:04] Millennials or Gen Z parents
+[05:06] who are already glued to their devices.
+[05:08] A lot of people think that.
+[05:10] But we were also looking at a guide from the IEEE Life members,
+[05:13] specifically focusing on their age tech initiative.
+[05:17] And it turns
+[05:17] turns out seniors are adopting AI at a massive rate,
+[05:20] specifically as a low effort digital assistant.
+[05:23] Yes, and the interface seems to be the key driver there.
+[05:26] Because of voice controls, right?
+[05:27] Exactly.
+[05:28] Voice commands have completely.
+[05:29] completely altered the accessibility landscape.
+[05:32] Typing on a small glass smartphone screen can be physically difficult or frustrating
+[05:36] for older adults due to dexterity issues or vision impairment.
+[05:40] Yeah, my parents hate typing on those tiny keyboards.
+[05:43] Right. And speech to text models have become incredibly sophisticated at understanding
+[05:48] context. Seniors are using these voice interfaces to draft polite emails to and their landlords
+[05:54] or families.
+[05:54] But they're using it for more serious, aren't they?
+[05:57] Oh, definitely, definitely a lot more importantly.
+[05:59] They are using it for medical literacy.
+[06:01] They can take a printed after-care summary from a doctor, read a complex,
+[06:05] jargon-heavy medical term out.
+[06:06] And ask the AI to translate it into plain conversational
+[06:10] language.
+[06:10] That is so empowering.
+[06:12] They are also connecting it to their health wearables, right?
+[06:15] like
+[06:19] Exactly. It acts as a safety net.
+[06:21] But you know, listening to all of this, whether you are a parent trying to buy a green t-shirt
+[06:25] or a senior trying to understand medical chart, to be the overarching hurdles seems to be
+[06:30] that first step.
+[06:31] The handoff.
+[06:32] Yeah, how do you actually begin the delegation process?
+[06:35] If I don't trust the bot to do it right.
+[06:37] Well, you have to establish a baseline
+[06:46] And we found a brilliant practical rule for this source from a public
+[06:50] X post by the user @OskiZamoraC.
+[06:54] His rule is incredibly simple.
+[06:56] Start small.
+[06:58] Starting small is the
+[06:59] Yeah, he shared a story about handing off his
+[07:01] flight check-in and tracking to his
+[07:02] his Grok Bot right before a massive family trip.
+[07:05] ... which, which is a perfect test case.
+[07:07] Right, because think about what a nightmare
+[07:09] is checking in a whole family for a flight is.
+[07:11] You have to get, get everyone's seats together,
+[07:13] you have to watch for gate changes,
+[07:15] you, you have to make sure you check in at the exact minute
+[07:17] it opens to get a decent boarding group.
+[07:18] It is a high-stress, low-reward task.
+[07:21] Exactly.
+[07:22] Which makes it the perfect candidate for automation.
+[07:25] It requires constant, unwavering vigilance,
+[07:28] but very little complex judgment.
+[07:30] That makes a sense.
+[07:31] An AI does not get bored refreshing a web page and it does not forget to look at the
+[07:35] clock.
+[07:36] So he shared the exact prompt he used and it is fascinating how deliberate he was.
+[07:40] He didn't just say check me in.
+[07:42] No, that would be too vague.
+[07:43] Right.
+[07:44] airline, the specific flight number, the date, and the confirmation code.
+[07:48] Then he set and set up a sequence of very specific instructions.
+[07:51] What were the steps?
+[07:52] He told the bot to check everyone in the exact second that check-in opens.
+[07:57] He told it to analyze the available seat map and pick the best seats that were sent.
+[08:01] Brilliant.
+[08:02] And he instructed-
+[08:03] And he instructed it to
+[08:04] to send the boarding passes directly to his bor-
+[08:05] And this was his master-stroke, I think, to immediately report any gate changes, delays delays or cancelations in real time.
+[08:12] That is a masterclass in prompt engineering for delegation, the user provided the constraints,
+[08:18] the required action, and the specific output format. And it barely took any time, right?
+[08:23] Exactly. By taking 10 seconds to write that prompt, he freed himself from
+[08:28] the psychological burden of having to set an alarm for exactly 24 hours before the flight.
+[08:32] Oh, I hate doing that. Everyone does.
+[08:35] He didn't have to log in frantically while in a meeting, and he didn't have to refresh
+[08:39] the airline app every 20 minutes while driving to the airport.
+[08:42] I think about this like passing the bat Rely race.
+[08:45] How so?
+[08:46] Well, you don't hand the baton to a brand new runner for the anchor leg of the Olympic
+[08:50] finals.
+[08:51] If you hire a brand new human executive assistant, you do not hand them the corporate
+[08:56] corporate tax returns on day one.
+[08:57] Right.
+[08:58] Never do that.
+[09:00] organizing your calendar, or sorting the spam out of your inbox. You have to start small.
+[09:04] A clean handoff on a small chore builds the baseline of trust.
+[09:08] That's a great analogy.
+[09:10] Once that bot successfully checks. You into your flight and gets you good seats without
+[09:14] you having to intervene. You start to believe it can handle the next step.
+[09:18] It represents a vital threshold. R.
+[09:20] You move from seeing the AI as just a tool to seeing it as an agent
+[09:24] . But this inevitably leads to the next massive hurdle for users, doesn't it?
+[09:29] What happens when the bot inevitably gets it wrong?
+[09:32] Because it will get it wrong. Right.
+[09:34] Despite all the hype, the reality of AI output is that it is rarely perfect the very first try.
+[09:39] I definitely. Definitely not.
+[09:41] And to to set the context here, a 2025 working paper
+[09:44] from the National Bureau
+[09:45] of Economic Research analyzedizeded how people actually using
+[09:49] these conversational models in the real world.
+[09:51] Okay. What. What did they find?
+[09:52] The, the data is illuminating. they found that nearly 80%
+[10:00] using them for practical, everyday guidance.
+[10:02] Like what kind of things?
+[10:04] They are looking things up, summarizing long articles,
+[10:06] and drafting personal communications.
+[10:08] Yeah, I've absolutely experienced this.
+[10:11] You give it a task to draft an email.
+[10:13] It gives you back a block of text.
+[10:15] And you just sigh and think, well, that was.
+[10:17] Useless.
+[10:18] Right, because it sounds weird.
+[10:19] Exactly.
+[10:19] It sounds, sounds robotic.
+[10:20] I usually just delete the chat and go back to doing it myself.
+[10:24] You are not alone in that reaction at all.
+[10:26] The primary friction point, the study identified,
+[10:28] is that users often give up entirely
+[10:30] when the AI produces a draft that sounds robotic,
+[10:34] overly-enthusiastic, or just off-tone.
+[10:36] It's so frustrating.
+[10:37] They assume the tool is simply incapable of the task
+[10:40] and theyDirectory divert to in annual labor.
+[10:41] Well, there.
+[10:42] There is a second rule to trusting a bot
+[10:44] that solves exactly this.
+[10:45] It was highlighted in another X post
+[10:47] by @BrandonCoatesAI.
+[10:49] His rule is fix it, don't restart.
+[10:52] Fix it, don't restart.
+[10:54] Yeah.
+[10:54] I like that.
+[10:55] Yeah, he, he makes the point that when a reply isn't quite right, you do not need to open
+[10:59] a whole new chat window and write a massive, heavily detailed new prompt.
+[11:03] Which is what everyone does.
+[11:04] Exactly.
+[11:05] You just give the bot a one sentence.
+[11:07] and
+[11:16] That is too formal, try again, more casual, same message.
+[11:19] See, what he is doing there is treating the interaction
+[11:22] as a continuous dialogue rather than a single-shot
+[11:25] transaction.
+[11:26] OK, unpack that a bit.
+[11:28] This is where understanding how context windows work
+[11:30] is so important.
+[11:32] The AI maintains the context of the entire conversation
+[11:35] up to that point.
+[11:36] It remembers the facts you provided,
+[11:38] the constraints you set, and the ultimate goal
+[11:41] of the original prompt.
+[11:42] So it's not starting over? No, when you say to form will try again. You are not asking it to generate a new idea from scratch the scratch you are commanding it to apply a stylistic adjustment over the existing parameters I see it recalculates the probability of the words based on the new vector of casual tone while maintaining.
+[12:01] The factual payload. Let me play devil's advocate for a second here, though.
+[12:05] If I'm constantly having to coach this machine
+[12:08] aren't I just, aren't I just doing. R
+[12:12] I mean I have to right the prompt R R.
+[12:15] realize, it's bad, think of a correction, type the correction,
+[12:18] , read the second draft and maybe tweak it again, by b.
+[12:21] time I do all that I could have just typed the email myself.
+[12:29] It, relies, a, on a flawed premise, which is you are looking at the micro-cost of a single interaction instead of the macro benefit over time.
+[12:37] The R.I.C.H. have blog published a fantastic piece, piece analyzing this exact dynamic.
+[12:42] What did they.
+[12:42] Are you they point out that the real benefit of AI compounding shows a over months, not in the first session, building a prompt from scratch the first time is where.
+[12:52] real effort goes. Okay. That makes sense. But once you have a working prompt or a refined
+[12:57] persona for a recurring task, like a weekly status report for your boss, or a polite but
+[13:02] firm rejection email for vendors, reusing it costs almost nothing. So the initial coaching
+[13:07] you do that that one sentence fix is not wasted effort. Exactly.
+[13:12] Yeah. It is an investment in the system's future accuracy.
+[13:15] So it s really exactly like training a human assistant. The first time they draft an email
+[13:20] for you it takes way longer to explain your tone, correct their mistakes,
+[13:24] and rewrite it than it would have taken to just write it yourself.
+[13:26] Precisely.
+[13:27] But by month 3, they are firing off emails in your exact voice while you sleep.
+[13:32] But I want to escalate this now because we aren't just using bots to write polite
+[13:36] emails anymore.
+[13:37] We are definitely not.
+[13:38] we are starting to use them for high stakes advice,
+[13:41] specifically financials advice and that requires
+[13:44] a a completely different level of coaching and a
+[13:46] vastly different architecture of trust.
+[13:49] Financial delegation brings us to a really fascinating
+[13:51] collaboration between consumer reports and the
+[13:55] buy now pay later company a firm.
+[13:57] I saw this.
+[13:58] I shopping agents.
+[14:00] Yes.
+[14:02] in exploring how agentic AI can help consumers, can help consumers.
+[14:05] Not just what to buy but how to pay for it and cru.
+[14:09] whether they should buy it at all.
+[14:11] Because as AI shopping agents become more autonomous there is a massive
+[14:15] inherent risk if they are optimized solely to facilitate a transaction as quickly as possible.
+[14:20] huge risk. Right. if I tell a basic shopping bot, by me, this $1,200
+[14:24] dollar
+[14:26] Its only goal is frictionless commerce.
+[14:28] It's going to find the TV, put it in the digital cart,
+[14:31] select whatever credit card I have on file,
+[14:33] and hit purchase.
+[14:34] And on the surface, that is incredibly convenient.
+[14:36] Right.
+[14:36] And it doesn't care about your bank account.
+[14:38] Exactly.
+[14:39] And frictionless commerce is frequently
+[14:41] not in the consumer's best financial interest.
+[14:43] Consumer reports in a firm recognize
+[14:46] this danger and proposed
+[14:47] and proposed a framework designed to force AI assistants to evaluate complex
+[14:51] trade-offs before they act.
+[14:54] actually tested this with a hypothetical $1,200 purchase.
+[14:57] We did.
+[14:58] Without their framework, the standard
+[15:00] I just bacilitated the sale immediately, like you said.
+[15:02] But with the framework integrated,
+[15:04] it acted completely differently.
+[15:06] Right, the AI was forced into a chain of thought process
+[15:09] where it had to explain the actually long-term costs
+[15:12] of the available payment alternatives
+[15:17] The way it broke
+[15:18] down the math of
+[15:19] On TV is where it gets really interesting to me. the framework assisted
+[15:24] didn't just present the ai didn't,,
+[15:25] I didn't,
+[15:27] it stopped the user and said, look, if you put this on a credit card and you only make the
+[15:40] over that over a time you will pay up to $651 in pure interest.
+[15:46] It then compared that brutal reality to fixed $60 installment charge or the zero cost option
+[15:53] It actively introduced friction to protect the user from themselves.
+[15:56] Exactly.
+[15:57] To understand, understand how the
+[15:58] framework accomplishes that you have to look at the system architecture.
+[16:02] The developers essentially insert an internal skept-
+[16:06] A skeptic agent.
+[16:07] Yes.
+[16:08] Before the AI is allowed to generate the final checkout link, this internal mechanism forces,
+[16:13] forces the model to evaluate the user's request against a set of financial health principles.
+[16:18] It calculates the compound interest in the background.
+[16:21] That is the evolution of trust right there.
+[16:23] Trust isn't just believing the bot will flawlessly execute your command.
+[16:27] It's believing the bot has the capacity capacity and the explicit mandate to argue against
+[16:32] a terrible decision.
+[16:33] Did it actually work in their tests their
+[16:36] and their testing across four different AI model configurations.
+[16:40] The average pass rate for making recommendations that actually serve the
+[16:43] consumer financial interests jumped from
+[16:48] 48.6% without the framework to 71.8% with it.
+[16:52] it.
+[16:53] That is a massive jump in reliability, and it reveals something incredibly profound about
+[16:58] human-computer interaction.
+[17:00] The most powerful thing you can program into a bot isn't actually what it should do
+[17:04] No, it's not.
+[17:05] It is explicitly telling it when not to act.
+[17:09] And this is the twist in our deep dive today.
+[17:12] This is how you transition a piece of software from being a, being a a fun toy into a trusted,
+[17:16] reliable agent.
+[17:18] You have to institute the ATHLEAN.
+[17:19] ask first rule in academic and developmental circles. This concept is known as bounded autonomy, bounded
+[17:27] autonomy. Yes. And it is currently the absolute crux
+[17:31] research. How do we give machines
+[17:33] the power to act while
+[17:35] while rigidly defining the boundaries of
+[17:37] Well I found a brilliant real world example of this from a small business operations team
+[17:43] on X posting under the handle at 30 A Nerds.
+[17:47] This team runs its own fleet of custom bots to manage their
+[17:50] daily business tasks.
+[17:52] So what, what's their secret?
+[17:53] They shared their secret sauce for not letting the bots completely destroy their
+[17:56] company.
+[17:56] They give each bot a set of overarching standing rules to guide its general behavior.
+[18:02] But right along side those, they program in incredibly narrow, unbreakable, ask-first
+[18:08] rules.
+[18:09] Unbreakable rules.
+[18:10] Right.
+[18:11] The bot is explicitly programmed so that it must pause and ask for human permission
+[18:14] before it sends a message externally to a client.
+[18:18] before it deletes any file from the server, before, before it buys any item, or before it pushes
+[18:23] a change to any live software systems.
+[18:25] You know, it sounds counterintuitive, but by creating those hard immovable boundaries
+[18:30] you actually free the AI to operate with much greater autonomy within the safe zones.
+[18:34] How so?
+[18:35] Well, if you as the business owner know for an absolute fact that the bot physically
+[18:40] cannot delete your client database without your explicit manual yes.
+[18:44] You're going to be much more comfortable letting it autonomously organize, tag,
+[18:49] and sort that database in the background.
+[18:51] Oh, that makes perfect sense.
+[18:53] And we have empirical, psychological data backing up this preference.
+[18:56] There is a deeply illuminating study published on archive by Carrie Zao
+[19:00] and colleagues from the University of Texas at San Antonio.
+[19:03] What did they look at?
+[19:04] They surveyed 289 U.S. adults.
+[19:07] and they examined 45 different use cases across nine distinct life domains exactly where human
+[19:13] beings draw the line on delegation. See, I would assume most. Most people just want the
+[19:22] sci-fi version of AI where you wake up and the machine has just flawlessly run your entire life
+[19:23] your entire life while you slept. That is the assumption many tech developers operate under,
+[19:28] but the data proves it entirely wrong. The study found that people do not actually want
+[19:33] full unchecked automation for most things.
+[19:36] They don't.
+[19:37] No.
+[19:38] They want bounded autonomy.
+[19:39] They want the AI to do the heavy lifting of research, data processing and initial drafting.
+[19:44] But they desperately want the human to retain the final authority.
+[19:51] respondents said they wanted autonomous execution for tasks. But a much higher number, 66.2%,
+[19:58] wanted assistive or collaborative support.
+[20:00] Wait, how do those two overlap?
+[20:03] Often a user wants autonomous execution for the gathering, gathering phase, but collaborative
+[20:08] support for the final action.
+[20:12] Sure. A user wants the bot to cross-reference five different calendars, check commute-times, and
+[20:17] find available appointment slots autonomously. But they absolutely demand that the bot stop and
+[20:22] ask before it officially books the slot and sends the calendar invites.
+[20:26] It's exactly like having a brilliant Copilot in a commercial airliner.
+[20:29] I like that analogy.
+[20:30] Yeah.
+[20:31] Imagine this Copilot knows exactly how to fly the …
+[20:33] plane. They can navigate the weather systems perfectly, they can calculate the
+[20:36] fuel burned to the ounce, and they can line up the runway in zero visibility.
+[20:41] Right, they can do everything. But you, as the captain, want the physical controls
+[20:44] to lock out right before landing. You want that brilliant Copilot to turn to
+[20:48] you and say, ready Rady for landing gear? And the system physically cannot deploy
+[20:53] the gear until you give the verbal go. That is a perfect analogy for bounded
+[20:57] autonomy.
+[20:57] You want all the heavy lifting done flawlessly, but you demand to have your-
+[21:01] hand on the final lever.
+[21:02] Exactly.
+[21:03] And what Kyrie-Zo's study also revealed is-
+[21:05] how this- this preference for delegation shifts drastically-
+[21:08] depending on the specific domain of life.
+[21:11] People are incredibly eager to automate travel-
+[21:13] planning, scheduling, and basic communication.
+[21:16] But they draw the line somewhere?
+[21:18] They do.
+[21:18] The study found they deeply distrust AI when-
+[21:21] when it comes to mental health support or physical health tasks.
+[21:24] In fact, in their survey, trust in AI for mental health and emotional support scored
+[21:29] an abysmal mean of 2.49 out of 5.
+[21:32] Now, I want to push back on that because it feels backward
+[21:34] really.
+[21:35] Why?
+[21:36] Well, if I am having a panic attack at three in the morning or I'm just having a terrible
+[21:40] day and need to vent, a, bot is awake, It doesn't judge me and it has infinite patients,
+[21:46] why wouldn't I trust it more than a sleepy, frustrated human friend?
+[21:50] It's a fair question, and the researchers dug into that exact contradiction.
+[21:55] They pinpointed two main psychological reasons.
+[21:58] Okay, what's the first one?
+[22:00] First, users fear losing personal fulfillment and authenticity.
+[22:04] If an AI writes a perfectly structured,
+[22:06] heartfelt sympathy card to your grieving friend,
+[22:09] the automation inherently destroys the meaning of the gesture.
+[22:13] Because I didn't write it.
+[22:14] Exactly. The value of a sympathy card isn't the ink on the paper. The value is the human
+[22:19] effort and time it took to write it.
+[22:21] OK. That, makes sense. What's the second reason?
+[22:23] Second, people crave genuine human empathy in sensitive areas and empathy requires shared
+[22:29] vulnerability. An AI can simulate.
+[22:31] Patience perfectly. But users know it is a simulation.
+[22:35] Right. The bot isn't actually feeling anything.
+[22:37] Exactly. A machine has no stakes in the world, it cannot feel pain, and therefore its empathy
+[22:43] feels hollow. And when you delegate execution in emotional domains, you aren't just handing
+[22:49] over a task. You are making a value judgment about whether human involvement is the core
+[22:54] point of the activity.
+[22:55] That makes total sense.
+[22:56] We use ask first rules to protect our bank accounts with shopping bots, to manage our calendars without causing scheduling disasters,
+[23:04] and. To retain our humanity in emotional situations.
+[23:07] It's all about appropriate boundaries.
+[23:08] But I want to scale this concept up now.
+[23:11] I want to take this idea of bounded autonomy,.
+[23:14] The copilot waiting for permission to deploy the landing gear and apply it to the most staggering scale imaginable.
+[23:21] cosmic exploration.
+[23:22] How do we use Ask First rules to trust bots to map the universe?
+[23:27] This is where the intersection of everyday consumer AI and high-level astrophysics becomes incredibly exciting.
+[23:34] To understand how AI is revolutionizing astronomy, we first need to quickly establish how we currently hunt for exoplanets.
+[23:41] exoplanets. Which are planets outside our own solar system. Right.
+[23:45] I have to admit my own ignorance here before we go further though.
+[23:48] NASA isn't just pointing a giant magnifying glass at the sky and snapping high-resolution
+[23:53] photos of these planets, right? How are we actually seeing them if they are light years away?
+[23:58] We very rarely image them directly.
+[24:00] Okay.
+[24:01] NASA primarily uses what is called the transit method.
+[24:04] The transit method.
+[24:05] Okay. Telescopes like the Retired Kepler Space Telescope and the current TESS, which stands for
+[24:10] Transiting Exoplanet Survey Satellite, stare at massive patches of the sky, observing hundreds
+[24:15] of thousands of stars simultaneously for weeks at a time. Just staring at them? Yes.
+[24:20] They are not taking photographs. They are essentially acting as incredibly sensitive light meters.
+[24:25] They measure the continuous stream of photons coming from the stars.
+[24:29] What they are looking for are tiny repeating dips in that star light.
+[24:33] Like a shadow?
+[24:34] Sort of.
+[24:35] When a the planet orbits its star and the geometry is just right so that it passes exactly
+[24:40] between the star and our telescope, it physically blocks a tiny fraction of the star's light.
+[24:46] And we are talking about microscopic margins of light here, right?
+[24:49] Absolutely microscopic. If a massive Jupiter-sized planet passes in front of a star like our sun,
+[24:55] the star's total brightness drops by about 1%.
+[24:58] Just 1% for a Jupiter-sized planet.
+[25:01] Exactly. And if a small rocky Earth-sized planet passes by, the dip in light is infinitesimally
+[25:07] small.
+[25:08] It is right on the very edge of what our instruments
+[25:13] Wow. But using this transit method, humanity has painstakingly built a baseline of over 6400
+[25:19] confirmed exoplanets today. The problem from what I understand is the sheer ungod the sheer ungodly
+[25:25] volume of data. It's overwhelming. Tess is looking at millions of stars. It gathers these light curves
+[25:30] which just look like squiggly lines on a graph. Human eyes literally fatigue. You stare at
+[25:35] squiggly lines for hours and your brain just stops processing the anomalies.
+[25:39] You start missing the dips, which is why
+[25:41] astronomy turned to A.I.
+[25:43] Back in 2017, a team using Google
+[25:45] Brain's neural networks made a massive
+[25:48] breakthrough. I remember this.
+[25:50] They trained an AI to look at old Kepler data, and
+[25:53] and it found Kepler-90i, which was the eighth planet in that specific system,
+[25:57] tying our own solar systems record for the most planets.
+[26:00] That's, that's amazing.
+[26:02] But what is blowing my mind right now is that it's no longer just Google engineers with
+[26:06] supercomputers doing this.
+[26:08] The new frontier is am so much amateurs doing this from their living rooms using commercial
+[26:12] off-the-shelf AI.
+[26:13] The democratization of these analytical tools is astounding.
+[26:17] We are looking at reports sourced from BICO, Finance and Public.
+[26:20] Exposts by at Brian, Robert detailing the work of two amateur astronomers who are making
+[26:27] genuine discoveries.
+[26:29] Tell me about them.
+[26:30] The first is Kevin Bond, an engineer who used OpenAI's codex tool.
+[26:35] He fed it archival light curve data from 100,000 Kepler stars.
+[26:39] His a custom program flagged over 200 potential signals.
+[26:43] And did he actually find anything?
+[26:45] He did.
+[26:46] He found a star designated as KIC 5689121, which dims every 13.8 days, suggesting a planet
+[26:52] about 2.4 times the size of Earth.
+[26:55] He also flagged KIC 6691030, which dims every 4.8 days, pointing to a planet slightly smaller
+[27:01] the Neptune.
+[27:02] That is just wild.
+[27:04] And Then there is Ethan Bird.
+[27:05] He used a tool called Astra on a staggering 19 million Tez stars.
+[27:11] 19 million?
+[27:12] Think about that volume of data on a home computer.
+[27:15] It's insane.
+[27:16] And he found four candidates, including one that sits squarely in the habitable zone,
+[27:21] which is the specific distance from a star where it's neither too hot nor too cold, meaning
+[27:25] liquid water could potentially exist on the surface.
+[27:28] And both of these guys have had their findings sent to professional astronomers, like researchers
+[27:32] at the SETI Institute, who then independently recover the signals.
+[27:35] But wait, I have a genuinely confused
+[27:38] question here. How is a guy sitting at
+[27:40] home with commercial AI software finding planets in public data that
+[27:43] scientists have already poured over for years? Did NASA just get careless and miss them?
+[27:49] It is absolutely not that NASA scientists were careless.
+[27:52] It is that human cognition and the traditional algorithms they relied on have rigid limits
+[27:58] that modern neural networks do not.
+[28:00] What do you mean by traditional algorithms?
+[28:03] To understand why the amateurs are finding things NASA missed, you have to look at the
+[28:06] old math.
+[28:09] Traditional automated transit finding algorithms, like the boxed least squares method, rely
+[28:16] a metronome. The algorithm takes the data and does something called phase folding.
+[28:21] Okay, what does phase folding actually mean in practice?
+[28:25] The easiest way to picture it is to imagine you have a hundred semi-transparent sheets
+[28:29] of paper. And each sheet represents one week of staring at a star. Most of the paper is
+[28:35] blank, but there's a tiny faint gray smudge somewhere on it.
+[28:38] Okay, I'm picturing it.
+[28:40] If you look at one sheet you might not even notice the smudge, but if you know exactly how to stack
+[28:45] all 100 sheets on top of each other and hold them up to the light all, those faint gray smudges
+[28:50] align perfectly and suddenly become a dark, obvious black dot. Ah, that makes a lot of
+[28:56] sense that is phase folding. Right. It amplifies a week.
+[28:59] repeating signal, but the critical flaw is that it only works if the signal repeats at
+[29:04] a perfectly regular interval.
+[29:06] What if it doesn't?
+[29:07] Well, if a planet has a very long orbit, say, it takes 300 days to orbit its star, it might
+[29:13] only transit once or twice during the telescope's entire observation window.
+[29:18] traditional algorithms often miss these single transit events entirely because
+[29:22] Rhe don't repeat fast enough to trigger the software's pattern.
+[29:25] So a long orbit planet is like a drummer skipping a beat,
+[29:29] and the old software just throws it out as an error.
+[29:31] Precisely.
+[29:33] Furthermore, AI excels at parsing incredibly noisy data.
+[29:37] Space is messy.
+[29:39] Stars are intrinsically variable.
+[29:41] They have violent solar flares and dark star spots that rotate in and out of view.
+[29:45] So, the data isn't clean to begin with?
+[29:47] No, and the spacecraft themselves jitter and react to thermal changes, creating false
+[29:52] dips in the data.
+[29:54] AI, specifically neural networks, can learn the complex nonlinear patterns of all that noise
+[30:00] and isolate the marginal, faint planetary signals that human eyes or rigid algorithms
+[30:06] would gloss over.
+[30:07] And NASA is on board with this.
+[30:08] Oh absolutely. NASA is actively embracing this now. A team at NASA's Ames Research Center
+[30:13] developed a powerful open source AI model called Ex a Minor Plus Plus,
+[30:18] which was trained on both Kepler and test data.
+[30:21] How did it do?
+[30:22] On just an initial un, it identified 7,000 targets as exoplanet candidates.
+[30:27] Open sourcing these tools is what allows people like Kevin Bond and Ethan Bird to accelerate
+[30:32] discovery.
+[30:33] Because it allows the global community to constantly apply new neural architectures to vast troves of archival data.
+[30:40] And this incredible process brings us to the final framework we want to unpack today.
+[30:45] We managed to deconstruct exactly how one of these amateur planet hunting Grok Bots is programmed thanks to another post by @BrianRoemmele.
+[30:52] This is the practical application.
+[30:54] Yes, it is built on a specific four-part pattern.
+[30:57] And what is so vital about this is that
+[30:59] This exact pattern can be copied and applied to almost anything in your daily life.
+[31:03] From finding a house to planning a vacation, it is the ultimate manifestation of bounded
+[31:08] autonomy.
+[31:09] What are the four, four parts?
+[31:10] The four parts of the pattern are finder, skeptic, packet, and human.
+[31:15] Let's break down the mechanics of each stage starting with the finder.
+[31:18] Okay, step.
+[31:18] one is the finder. This is the first AI agent in the chain. Its only job is to
+[31:23] aggressively comb through the data, in this case 150,000 stars, looking for
+[31:28] anything that even a repeating dip. So it's casting the widest net possible.
+[31:35] Exactly. It does not care about perfection, it just cares about
+[31:38] highlighting anomalies.
+[31:40] But if you stop the process there, you have absolute chaos.
+[31:43] A wide net catches a massive amount of garbage.
+[31:46] This is where step two, the skeptic,
+[31:48] becomes the most vital piece of the entire architecture.
+[31:51] The skeptic agent.
+[31:53] Yes, the skeptic is a secondary, entirely separate
+[31:56] separate AI agent whose mandate is to aggressively
+[31:59] try to debunk the finder's results.
+[32:01] It acts as an internal adversary.
+[32:04] What kind of things is it looking for?
+[32:06] The. The skeptic, asks, is that dip in light actually a planet, or is it two stars, eclipsing
+[32:11] each other?
+[32:12] Is it just thermal telescope jitter?
+[32:14] Is it an instrumental artifact?
+[32:17] Or is it a known planet we already discovered 10 years ago?
+[32:20] So the skeptics only job is to prove the finder wrong.
+[32:24] It wants to destroy the data.
+[32:26] Exactly.
+[32:27] the professional realm of astronomy.
+[32:29] Adversarial filtering is exactly where the cutting edge AI research is focused.
+[32:33] There is a brilliant paper published on archive by Valentina Tardugno-Pilleau,
+[32:37] Nora Eisner and David W.
+[32:39] Hogg from NYU and the Flatiron Institute.
+[32:42] What did they build?
+[32:43] They built a 1D convolutional.
+[32:49] The sole purpose of this neural network is to act as the ultimate skeptic.
+[32:54] It focuses entirely on filtering out false positives.
+[32:56] What astronomers call contaminants like eclipsing binaries from test data.
+[33:01] Just to make sure we don't lose anyone here.
+[33:03] What does a 1D CNN actually do differently than regular AI?
+[33:08] So people are usually familiar with 2D convolutional, neural networks, right?
+[33:13] Like what self-driving cars use to look at images and recognize a stop sign.
+[33:16] Yeah, analyzing a picture.
+[33:18] Exactly.
+[33:19] A 1-D CNN doesn s look at a 2-D picture.
+[33:22] It looks at a single line of time series data, like a stock chart, or the light curve of
+[33:28] a star over, or in this case, time series data.
+[33:31] It mathematically slides a window across that line of data, looking for incredibly
+[33:37] specific shapes.
+[33:38] that indicate a false positive rather than a true planet.
+[33:42] And how good is this not planet model at being a skeptic?
+[33:45] It is exceptionally good.
+[33:47] Across their test sectors,
+[33:48] not planet removed up to 30 set of false signals.
+[33:52] It trashed thousands of light curves that were just garbage.
+[33:56] Wow, that saves a lot of time.
+[33:58] But crucially, while aggressively filtering,
+[34:00] filtering out the noise,
+[34:01] it kept 100% of the real confirmed planets
+[34:04] in almost all of their test
+[34:05] test sectors.
+[34:06] It only falsely flagged a real planet as a contaminant in a tiny fraction of a percent
+[34:11] percent of cases.
+[34:12] That is incredible.
+[34:13] By doing this, it drastically reduces the sheer volume of light curves that human experts
+[34:18] have to visually inspect.
+[34:20] Which perfectly leads into step three.
+[34:23] The packet.
+[34:24] Whatever signals actually survive the brutal gauntlet of the skeptic are then
+[34:28] bundled by the AI into a neat, highly organized review packet.
+[34:32] The packet is key.
+[34:34] Right. It compiles the data, highlights
+[34:36] the specific anomaly, contextual charts,
+[34:39] and presents the evidence in a clean format.
+[34:42] And then we reach step four.
+[34:44] The human.
+[34:45] The bot announces nothing to the public.
+[34:48] It does not hit publish on a paper.
+[34:50] It does not claim.
+[34:51] a discovery.
+[34:52] It just hands it over.
+[34:53] It simply presents the packet to the human.
+[34:56] The real astronomers, or in a amateur, the user at their desk, the human reviews the
+[35:01] packet in minutes, utilizing all their contextual knowledge and intuition,
+[35:05] and makes the final call.
+[35:13] And, what's wild is that the machines aren't just replacing human effort in this loop,
+[35:17] they are actually learning from our intuition.
+[35:20] How so?
+[35:21] We were looking at a study by Shresth Balik, Nora Eisner, and others from Oxford regarding
+[35:26] the Planet Hunters Test Project.
+[35:28] They noted that human beings are strangely better than algorithms at spotting weird irregular
+[35:39] So humans still beat the machines at finding the really weird stuff?
+[35:43] Yes.
+[35:44] The Planet Hunters Project is a massive citizen science initiative.
+[35:48] Volunteers from the general public visually inspect light curves online.
+[35:52] The researchers took the confidence scores generated by these human volunteers and used
+[35:56] them as soft labels to train their neural network, a model they called Planet.
+[36:01] Okay, wait, what is a soft label?
+[36:05] So a hard label is a binary.
+[36:08] This is a planet, or this is not a planet.
+[36:11] A soft label incorporates uncertainty.
+[36:13] Like, maybe?
+[36:14] Basically.
+[36:16] It tells the AI 70% of humans felt confident this was a planet, but 30% weren't sure.
+[36:22] By training the AI on this messy human intuition, rather
+[36:26] than just rigid, synthetic computer-generated data,
+[36:30] the Planet model achieved a precision and recovery rate
+[36:33] matching the human volunteers.
+[36:35] That is amazing.
+[36:36] It even recovered transits that traditional automated
+[36:39] methods completely missed.
+[36:40] The machines are teaming up with humans codifying our intuition to scale our reach.
+[36:46] This collaboration is going to completely define
+[36:51] NASA is preparing to launch the Nancy Grace Roman Space Telescope and, later, the habitable
+[36:56] worlds observatory by around 2027.
+[36:59] The volume of data these new telescopes will generate will be unfathomable compared to what
+[37:05] AI will absolutely have to handle the triage, the finding, and the skeptical filtering,
+[37:09] but human insight, that final review of the packet, will remain absolutely essential for evaluating the true anomalies.
+[37:15] We are training training AI to do the exhaustive fatiguing labor,
+[37:19] but we are deliberately reserving the judgment, the context, and the final authority for ourselves
+[37:25] So as we wrap up this deep dive it brings us to a big debate. We have to ask ourselves
+[37:30] Should a good bot be judged by how much it
+[37:32] You can accomplish entirely on its own seamlessly running your life in the background
+[37:36] Or is its true value measured by how perfectly it knows when to stop
+[37:41] Build a packet and ask for human permission, right?
+[37:45] If we look at the data we've covered today, from everyday task automation for parents,
+[37:50] to complex financial decisions, all the way to the identification of exoplanets,
+[37:55] the answer is clearly the latter.
+[37:57] A system that operates with total unchecked autonomy
+[38:00] is a black, box.
+[38:02] It generates rick.
+[38:04] A system that utilizes bounded autonomy
+[38:07] that finds, skeptically filters,
+[38:09] and then pauses for human authorization generates trust.
+[38:12] Because you're still in control exactly the ultimate value
+[38:15] Well, you have the artificial intelligence is not in replacing the human decision
+[38:19] It is imperfectly preparing the human to make the best possible decision in a fraction of the time
+[38:25] That is the big takeaway and here is your homework the actionable steps
+[38:28] You can take today you can actually trust in your own life time for some practical steps number one
+[38:35] Write down a three-line list of things your bot must always ask you about before acting
+[38:40] Def, Define your hard boundaries, your finances, your communications, and your data.
+[38:44] Set those rules early.
+[38:46] Number two, hand it one small low stakes chore today, like tracking a flight, and practice
+[38:53] fixing its mistakes with a one-sentence correction instead of starting over.
+[38:58] Fix it. Don't restart.
+[38:59] And number three, try applying that finder skeptic packet human pattern to a task at home.
+[39:06] Have the AI act as a finder for new recipes.
+[39:09] Have a second prompt act as a skeptic to cross-reference those recipes against your family's dietary limits.
+[39:15] Have it build a grocery packet, and then you make the final call.
+[39:18] It is a framework that scales perfectly from the grocery store to the galaxy.
+[39:23] It really does.
+[39:24] but
+[39:24] I want to leave you with a lingering idea to mull over as you go about your week.
+[39:28] If we can successfully train artificial intelligence to act as the ultimate skeptic for
+[39:33] cosmic phenomena, parsing out, the false positives in the light of distant stars,
+[39:38] could we soon train personal AI agents to act as our private skeptics
+[39:45] Imagine a bot designed solely to scrutinize the information you consume online,
+[39:50] to deeply analyze the fine print of bad financial deals before you sign them,
+[39:54] or to flag misleading communication in your inbox before presenting you with a meticulously researched review packet.
+[40:00] What would your personal skeptic look like?
+[40:03] Something to think about. Thanks for joining us on this Deep Dive.

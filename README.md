@@ -19,3 +19,13 @@ python3 check_links.py
 ## Design
 
 The look follows the approved WPA poster design: red masthead, navy sunburst hero, gold and cream palette, and self-hosted Oswald and Source Serif 4.
+
+## Per-episode extras (tags, chapters, transcripts)
+
+For each new episode, add these to the repo so the daily build picks them up:
+
+- **Tags:** 2-4 plain topic tags in `src/tags.json`, keyed by episode number (`"24"`). Reuse existing tag names where they fit; avoid tags that would cover only one episode.
+- **Transcript:** save the transcript as `src/transcripts/NN.txt` (for example `24.txt`), one `[mm:ss] text` line per segment. It shows as a collapsible "Read the transcript" section.
+- **Chapters:** if the Spotify description includes chapter lines, the site reads them from the RSS feed. If it does not, save the chapter list as `src/chapters/NN.txt`, one `(mm:ss) Title` line per chapter.
+
+Each build prints a `pipeline:` line for any episode still missing tags, chapters or a transcript.

@@ -1,0 +1,31 @@
+(00:00) Intro: from pulling information to a curated push model
+(01:58) The missing Notify Me button
+(02:59) What to watch: personal scarcity and strategic intelligence
+(03:06) Shopping: size, color and price together
+(03:54) Real estate: a price drop on one property
+(04:21) Campsite cancellations and extra event tickets
+(05:27) A spot opening in a full class
+(05:52) Competitors, job listings, grants and suppliers
+(08:03) Setting it up in Grok Bot: "notify me only when"
+(09:06) The seven steps: check access, show a baseline, pick how often
+(10:50) Ignore cosmetic changes; send what changed, old and new, with a link
+(11:37) Tell you if it loses access; stop after the first alert or keep going
+(12:31) The safety rule: "Don't purchase, book, submit or change anything. Just notify me."
+(13:20) Limits: up to five pages, checks no more often than every 15 minutes
+(14:01) Three kinds of conditions: numbers, availability, keywords
+(17:32) False alarms and cosmetic noise on web pages
+(20:14) Small decision models: only update when something really changed
+(23:42) Link every fact back to its source
+(24:31) Pushback: a short reply can still change a fact
+(26:12) The twist: the smartest lookouts start with a person measuring the chore
+(27:03) A founder with 20 years of data and messy workflows
+(29:05) Pick one bounded job and measure it for 2 to 4 weeks
+(32:41) The slow tail: measure the hard exceptions separately
+(34:28) Keep math, permissions and checks in regular software
+(36:41) Compare time, error rate and cost per run
+(37:20) Pushback: is a baseline just bureaucracy?
+(39:38) Three tiers of oversight by blast radius
+(44:07) The margarita fallacy: why judgment still matters
+(48:49) Recap and takeaway
+(49:55) Debate: which decisions should an AI never make for you?
+(52:08) A last thought: leave a window open to serendipity

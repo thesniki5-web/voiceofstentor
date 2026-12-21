@@ -7,7 +7,7 @@
     }
     @font-face {
       font-family: Oswald;
-      src: url("../fonts/Oswald-Variable.woff") format("woff");
+      src: url("../fonts/Oswald-Variable.woff2") format("woff2");
       font-weight: 200 700;
       font-style: normal;
       font-display: swap;
@@ -799,3 +799,11 @@
       .site-nav a { font-size: 0.7rem; letter-spacing: 0.02em; }
       .wordmark { font-size: 1.35rem; }
     }
+
+    /* Audit fixes Dec 21, 2026: 44px touch targets on phones and small screens */
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; }
+    .rss-copy-row { margin: 10px 0 14px; }
+    .btn-copy-rss[data-copied="true"] { background: var(--navy); }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }

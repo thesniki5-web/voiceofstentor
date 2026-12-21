@@ -1,0 +1,1023 @@
+[00:00] Welcome to the Voice of Stentor channel. That sold out pair of shoes,
+[00:04] you can have an AI check the store page for you and only ping you and they're back in
+[00:09] black and under $150. I mean it really represents this this fundamental inversion.
+[00:14] version of how we even interact with the internet you know like we are so accustomed to a
+[00:19] poll model. Right where you have to do all the work. Exactly, you the human you have to
+[00:23] expend your own limited attention your own energy
+[00:25] to just pull information down from the web.
+[00:28] You're, sitting there, refreshing the page. rr
+[00:29] Constantly checking the inbox.
+[00:31] Yeah, checking the inbox, scrolling.
+[00:34] What we're exploring today is really the transition to a highly curated push model.
+[00:39] The internet only taps you on the shoulder
+[00:41] when it actually has something you explicitly ask for.
+[00:44] And, that right there is the mission of today's deep...
+[00:47] dive.
+[00:48] We are exploring how you can master AI agents agents as these personal lookouts and workflow engines.
+[00:53] Yeah, and we have a ton of material to get through.
+[00:56] We really do.
+[00:57] We've got a massive stack of sources today to shortcut the learning curve on digital automation
+[01:01] for you.
+[01:02] We're pulling from technical.
+[01:03] Architecture documents from AWS, AI consultancy guidelines from firms like Metac.
+[01:08] and Limestone Digital, plus developer tool manuals from page crawl and change detection.
+[01:13] Some really sharp stuff in there.
+[01:14] Yeah, and some great social media insights from leading AI builders and advisors.
+[01:18] By the end of this, you are going to know exactly how to build a highly specific web
+[01:22] watcher, how to make AI speak up only when it matters, why measuring a chore is just straight
+[01:28] up mandatory before you automate it, and why
+[01:31] your human judgment remains.
+[01:33] the ultimate secret ingredient.
+[01:34] Because we really are moving past the era
+[01:36] of just the chatbot.
+[01:38] Chatbots are conversational.
+[01:40] You talk to them, they talk back.
+[01:41] Right, they need you there.
+[01:43] Exactly, they require your constant presence.
+[01:45] But what we're looking at today are autonomous agents
+[01:48] that function entirely in the background.
+[01:50] Like digital sentries.
+[01:51] Exactly like sentries.
+[01:53] Software that operates while you sleep,
+[01:54] while you're at work,
+[01:55] while you just live your
+[01:56] life off.
+[01:58] So let's start with that baseline frustration that makes the sentry so necessary because
+[02:02] I think we've all been in this exact scenario you're hunting for something super specific
+[02:06] online and the website has no notify me button or worse they do have one but you know it's
+[02:14] a trap. Oh, absolutely.
+[02:15] you're getting daily spam about sales you do not care about.
+[02:18] Right.
+[02:19] To human brute force.
+[02:21] Yeah.
+[02:22] You leave the browser tab open, you refresh it when you wake up, you refresh it on your
+[02:25] lunch break.
+[02:26] I mean, it is just a tremendous drain on your cognitive load.
+[02:29] It's basically the ultimate digital chore.
+[02:32] But when you look at the sources,
+[02:42] You see see that we now actually have the capacity to build our own custom lookouts.
+[02:46] Which is wild. It is.
+[02:49] And what's
+[02:49] What's really fascinating is how these sources categorize the high value targets for these
+[02:54] lookouts. They generally break down into two distinct buckets.
+[02:58] Okay, what are they?
+[02:59] So it's managing personal scarcity.
+[03:01] ...and gathering strategic intelligence.
+[03:03] Let's impact the scarcity side first, because I think that's super relatable.
+[03:06] The most obvious example from the sources is consumer shopping.
+[03:09] Right, the sold-out shoes.
+[03:11] Exactly. You want a specific jacket, but you refuse to buy it unless it's in a medium, in navy blue,
+[03:16] and the price drops below a very specific threshold.
+[03:20] about the mechanics of that for a second.
+[03:23] If you just monitor the main product page,
+[03:25] the item might come back in stock,
+[03:26] but, well, maybe only in an extra large.
+[03:29] Or only in red.
+[03:31] And you don't want an alert for that.
+[03:32] Right.
+[03:33] So, Smart-Lookout actually parses the specific
+[03:36] data variables on-
+[03:36] on the page.
+[03:37] It can isolate the size dropdown menu
+[03:39] and the color swatch code, and then cross-reference
+[03:42] that with the pricing string.
+[03:43] It's doing a multi-variate every few minutes for you.
+[03:47] And we can scale that exact same scarcity logic up to much higher stakes, right?
+[03:51] Like real estate,.
+[03:52] Oh, I see.
+[03:53] Oh absolutely.
+[03:54] The sources highlight how you can track a highly specific property.
+[03:57] Yeah, so let's say you toured a house, you absolutely loved it, but it was listed at 600,000,
+[04:02] which.
+[04:03] Which is just out of your budget.
+[04:05] You don't.
+[04:06] a generic Zill alert for every single a.
+[04:10] You want an alert for that specific house, but only if the seller gets
+[04:14] desperate and drops the price below five 50.
+[04:17] And we see the same thing in the travel and entertainment sectors.
+[04:21] They operate on this same dynamic of extreme fleeting scarcity,
+[04:25] Oh, like campsites.
+[04:26] Yes. Anyone who has tried to book a highly coveted campsite at a popular
+[04:31] national park knows that reservations open like six months in advance.
+[04:35] and they're gone in 90.
+[04:37] Literally gone before you
+[04:38] can even click.
+[04:39] Exactly.
+[04:40] So the only way to get a spot later
+[04:42] is to catch a cancellation.
+[04:43] But those happen totally
+[04:45] randomly at all hours of the day
+[04:47] and night.
+[04:47] And the human approach to catching
+[04:49] a cancellation is essentially just
+[04:51] gambling with your sanity.
+[04:52] You just what. I hope you happen to check
+[04:54] the portal at the exact minute someone
+[04:55] else gave up their spot.
+[04:57] Right, which is ridiculous.
+[04:58] A digital century removes the gamble completely.
+[05:01] It monitors the calendar matrix on the booking portal.
+[05:04] When a red unavailable square turns to a green available square
+[05:08] for your specific dates, it intercepts that state change and pings your phone.
+[05:13] That is so powerful.
+[05:15] And the sources mention this applies to sold-out concerts or sporting events too,
+[05:19] right?
+[05:20] Yeah, where venues frequently release production holds.
+[05:22] You know, those extra tickets at the very last minute, once the stage setup is
+[05:26] finalized.
+[05:27] I can also totally see this being a lifesaver in education.
+[05:30] I remember being in college needing one specific prerequisite class a
+[05:34] graduate on time and the section was always full.
+[05:37] Oh, the portal refreshing nightmare.
+[05:39] Yes.
+[05:40] I spent weeks logging into the student.
+[05:42] praying someone had dropped the class.
+[05:44] If I had an AI watching that enrollment for it to drop from 30 out of 30 down to 29, I
+[05:50] would have saved myself so much stress.
+[05:52] And that actually transitions us perfectly into the second bucket, strategic intelligence.
+[05:56] Okay, right.
+[05:57] So this is less about catching a fleeting opportunity and more about what?
+[06:00] It's about maintaining a constant, effortless awareness of your professional environment.
+[06:04] So for business-owners, tracking competitors is paramount.
+[06:07] But again, the key is specificity, right?
+[06:09] I mean, I don't want a notification every time my competitor publishes some generic blog post
+[06:14] , or changes the header image on their website.
+[06:16] Exactly. You don't care about their font choices.
+[06:19] You want to monitor their core commercial levers.
+[06:21] You set a lookout on their pricing page.
+[06:24] If they introduce a new lower tier subscription model,
+[06:27] or if they quietly bundle a feature that used to cost xRut.
+[06:29] You need to know that today.
+[06:31] Oh, that makes sense.
+[06:32] You can also monitor their career pages.
+[06:34] Like if a competitor suddenly posts five open positions for machine learning engineers.
+[06:39] That gives you a massive clue about their upcoming product roadmap.
+[06:42] Precisely.
+[06:42] Speaking of career pages the sources point out how powerful this is for job seekers themselves.
+[06:47] Oh, it's a total game changer for employment.
+[06:49] Yeah, instead of doomscrolling LinkedIn or Indeed for hours, you can instruct an agent
+[06:54] to watch the career pages of, say, 10 specific companies you really admire, and you just
+[06:59] tell it, you know, only alert me if the job title contains Director, the location is
+[07:03] Remote or Chicago, and the posted salary band overlaps with my
+[07:08] And business owners can use that exact same logic for government grants.
+[07:11] Small business, owners know that municipal and federal grants often have bizarrely short
+[07:16] application windows and the eligibility criteria are super specific.
+[07:20] And the funding pools just dry up overnight.
+[07:22] Yeah, so an automated watcher can constantly scan the local commerce department's portal for new PDF
+[07:27] uploads or announcements that contain keywords relevant to your specific industry.
+[07:31] And for the supply chain managers or hardware developers listening,
+[07:34] the sources really emphasize tracking suppliers.
+[07:37] That's a big one.
+[07:38] Like if you rely on a specific manufacturer in Shenzhen for a critical component,
+[07:43] you can monitor their wholesale catalog.
+[07:45] If their listed delivery lead time suddenly shifts from four weeks to 12 weeks.
+[07:50] Or if their minimum order quantity doubles.
+[07:52] Right.
+[07:53] Your AI catches that back end change before your competitor goes, allowing you to pivot
+[07:57] your purchasing strategy instantly.
+[07:59] So you've laid out an incredible landscape of what is possible.
+[08:03] But the challenge, and this is highly emphasized in the
+[08:05] developer manuals, is how how you actually instruct the AI to do this without it,
+[08:10] well, losing its mind and alerting you to every single pixel that shifts on a
+[08:14] screen. Let's put ourselves in the listener's shoes for a
+[08:16] her shoes for a second.
+[08:18] imagine you are sitting at your computer right now you have grok bot open you've selected the
+[08:24] watch an app or web page trigger your first instinct is probably just to paste the url
+[08:30] of the sold out shoes and type let me know when these are back and if you do that the
+[08:35] the system will absolutely fail.
+[08:37] Really?
+[08:38] Why?
+[08:39] Because it lacks boundaries.
+[08:40] It might alert you instantly because it misread the page,
+[08:43] or it might just silently break a week later
+[08:45] and never tell you.
+[08:46] The sources provide a highly rigorous seven--step
+[08:49] blueprint for these lookouts.
+[08:51] It's almost like a legal contract.
+[08:53] You are writing with a machine.
+[08:55] Okay, so we have to give it the magic phrase,
+[08:58] notify me only when.
+[09:00] followed by the exact criteria.
+[09:02] But then we have to build these operational
+[09:04] boundaries. What's the first step?
+[09:06] The very first step they demand is that you force the AI to check for access and
+[09:10] reliably identify the information.
+[09:12] Oh, because of bot protections..
+[09:13] Exactly. Think about the reality of the modern web.
+[09:16] Websites hate bots.
+[09:18] They deploy firewalls, cloud flare checks and
+[09:21] captures specifically to block automated traffic.
+[09:24] Right.
+[09:24] If you just tell the AI to watch a page, it might hit a capture on day two, see a blank
+[09:29] white screen and just assume the shoes are still sold out.
+[09:33] You must command the AI to verify it can actually see the target data and if it gets blocked,
+[09:39] you want it to fail loudly and immediately rather than failing silently.
+[09:42] That makes total sense.
+[09:43] You want to know if it's blind.
+[09:45] So step two is commanding it to show a baseline.
+[09:48] What does that mean in practice?
+[09:49] This is basically a diagnostic check for your own peace of mind before the AI begins its continuous monitoring loop
+[09:56] It needs to spit back what it currently sees, so if you wanted to watch a competitor's price
+[10:02] And the AI says baseline established the current price is ninety nine dollars
+[10:07] You know it has successfully parsed the correct text element on the page right, but what if it points at the wrong thing?
+[10:13] Well, if it says baseline, established, the current price is subscribed to our newsletter.
+[10:17] And you know your prompt is completely messed up.
+[10:20] Exactly.
+[10:21] You're pointing at the wrong part of the website.
+[10:23] Got it.
+[10:24] Step three is suggesting an appropriate checking frequency.
+[10:27] Right, because the manuals note that you can't just check every webpage every
+[10:31] single second.
+[10:32] Their computing costs, their rate limits.
+[10:35] So how do you choose?
+[10:37] You dictate the tempo based on the urgency of the scarcity.
+[10:40] A campsite cancellation, that might warrant checking every 10 or 15 minutes, but a government
+[10:45] grant portal, checking that once every 24 hours, more than sufficient.
+[10:50] Okay, step four is the directive to ignore cosmetic changes.
+[10:54] And I know we are going to dive really deeply into the mechanics of this in a moment, but
+[10:59] Essentially, you just have to tell the bot up front that movement does not automatically
+[11:03] equal a meaningful change.
+[11:05] Exactly.
+[11:06] And then step five is about the format of the payload.
+[11:09] The payload being the alert itself?
+[11:11] Yes.
+[11:12] When the rule is finally met, you don't just want a text message that says, a, hey, something
+[11:16] changed on that shoe website.
+[11:17] No, I want the receipts.
+[11:18] Give me the details.
+[11:20] You demand that the AI detail exactly what changed.
+[11:23] It should present the old information right next to the new information,
+[11:26] and critically, it must provide a direct clickable hyperlink to the page.
+[11:31] So you want all the context delivered in the alert,
+[11:33] so you
+[11:37] Right. Now, step six is the contingency plan. b notify if access is
+[11:46] Because websites redesign all the time. All the time the button used to be called
+[11:48] Buy Now gets changed to Add to Bag. The URL structure changes. If the bot wakes up one
+[11:54] warning and cannot find the specific data elements it was tracking, it needs a protocol b notify
+[11:59] you that the mission is compromised and requires human recalibration.
+[12:02] And the final step, step seven, is asking the AI to stop after the first alert or keep
+[12:08] going.
+[12:09] Which is pretty crucial for your sanity.
+[12:11] Oh, definitely.
+[12:12] If I'm trying to buy those concert tickets, the moment I get the alert and buy them, I
+[12:16] want the app to self-terminate.
+[12:17] I do a lot want ticket alerts for the next eight months.
+[12:25] So, those seven steps create a really robust, resilient monitoring loop.
+[12:31] But the sources are universally rigid on one final, absolute safety rule that has to be
+[12:35] appended to the end of every single prompt this is the big one quote don't
+[12:40] Don't purchase, book, submit, or change anything on my behalf.
+[12:44] Just notify me.
+[12:45] Yes.
+[12:46] We must draw a hard, impermeable line
+[12:49] between observation and execution.
+[12:52] We are building lookouts, not autonomous purchasing agents.
+[12:56] Because things go wrong.
+[12:58] Right.
+[12:58] Language models can hallucinate.
+[13:00] Web structures can render strangely.
+[13:02] You do not slight misinterpretation,
+[13:05] of a website's code resulting in a $5,000 charge
+[13:07] on your credit card for a campsite
+[13:09] in a state you don't even live in
+[13:10] for dates you can't travel-travel.
+[13:12] RISA GOLUBOFF That would be a nightmare. RYAN
+[13:13] You want the A.I. to carry the intelligence right up to the finish line, but you, the
+[13:17] human, must physically cross it. RISA GOLUBOFF
+[13:20] It's the ultimate safety net. Now, the Grok Bot documentation does outline some hard technical
+[13:30] pages simultaneously across your routines.
+[13:32] And the maximum checking frequency is every 15 minutes for websites or every 10 minutes
+[13:36] for apps.
+[13:38] Which honestly, those constraints are actually a blessing in disguise.
+[13:42] How so?
+[13:43] Because if you had unlimited monitors, you would track hundreds of things and just quickly
+[13:47] become overwhelmed by the sheer volume of data.
+[13:50] Being limited to five slots forces strict prioritization.
+[13:54] You really have to ask yourself, what are the five most critical pieces of digital leverage
+[13:59] I need in my life right now?
+[14:01] To maximize the value of those five slots, we really talk about how to target the conditions
+[14:06] on the, the page crawl source provides a brilliant breakdown of this.
+[14:11] They categorize the targets into three types.
+[14:13] The first is pretty straightforward, numeric thresholds.
+[14:16] Yeah, this is where you leverage the AI's ability to abstract data
+[14:20] You don't wanna rely on exact string matches because formatting changes all the time.
+[14:25] Right, like if a price is listed as $400.00 today and then the web developer changes it
+[14:31] to $400 USD tomorrow.
+[14:33] Exactly.
+[14:34] A dumb scraper breaks on that.
+[14:36] But an AI understands that both represent the integer 400.
+[14:41] So you instruct it.
+[14:43] Extract the core numeric value of the price.
+[14:45] alert me only if that integer drops below 400. The second condition type is
+[14:51] availability states and I have to say I found this to be the most counter
+[14:55] intuitive part of the whole manual. My immediate instinct if I want those shoes
+[15:00] is to tell the AI ping me the second the add to cart button appears on the
+[15:04] screen but page crawl says that's that is usually a massive mistake. It is a
+[15:08] mistake because of how modern ecommerce sites are actually architected.
+[15:13] The developers don't usually delete the add to
+[15:16] from the code when an item sells out.
+[15:18] Really?
+[15:19] Yeah, the HTML for that button is almost sitting in the background.
+[15:23] What they do is add a tiny piece of CSS code.
+[15:26] Maybe something like Opacity.5 or pointer-events.none.
+[15:30] So they just visually hide it?
+[15:34] Exactly.
+[15:35] They make the button look great out and unclickable to humanize.
+[15:38] But the A.I. text reader just sees the words add to cart, sitting there in the rock
+[15:42] Great, it's available. Exactly. It triggers a false positive. So the
+[15:47] tactical pivot here is to watch for the disappearance of a negative state. Wait
+[15:52] explain that how does that work? Instead of looking for the positive signal
+[15:55] add to cart you look for the explicit negative signal. You find the text that
+[16:00] says sold out or out of stock or currently unavailable.
+[16:04] and you instruct the AI to lock onto that specific phrase and trigger the alert only when that negative text vanishes from the page layout.
+[16:12] It's just a drastically more reliable mechanical trigger.
+[16:16] That is such a clever way to outsmart the web design.
+[16:25] Right, like telling the AI,
+[16:29] this pharmaceutical manufacturer's press page, and alert me
+[16:31] immediately if the word recall appears
+[16:34] or monitor the software company's feature.
+[16:37] And tell me when the phrase coming soon is
+[16:40] finally removed from the integration list. Exactly when
+[16:43] you combine those three targeting methods, numeric abstraction,
+[16:46] negative state. Disappearance and
+[16:49] strict keyword triggers with that seven step
+[16:52] Sure.
+[16:52] You are building an incredibly sophisticated intelligence gathering tool.
+[16:56] It really is like hiring a bouncer for your attention.
+[16:59] That's a great way to put it.
+[17:00] Yeah,, think about it.
+[17:02] If you hire a cheap bouncer and just say, hey, tell me if anyone shows up at the door.
+[17:05] You're going to get tapped on the shoulder every five minutes.
+[17:15] What we are doing here is handing a
+[17:17] highly trained bouncer laminated VIP list
+[17:21] with photos, specific descriptions
+[17:23] and strict instructions
+[17:25] do not even look in my direction
+[17:27] unless exactly this person
+[17:29] matching these exact criteria arrives.
+[17:32] And that analogy actually brings us to the most insidious threat to this entire
+[17:38] What happens when the environment around.
+[17:41] that even a really good
+[17:42] bouncer gets confused.
+[17:43] You're talking about crying wolf.
+[17:44] Yeah.
+[17:46] If your monitor triggers every single time
+[17:48] a page updates in any minor way,
+[17:50] the system rapidly devolves
+[17:52] from a luxury digital century
+[17:54] to just an unbearable annoyance.
+[17:56] The fatigue sets in real fast.
+[17:59] If my phone buzzes five times a day
+[18:03] And every single time I click the length, the shoes are still sold out.
+[18:06] I mean, I am going to mute that alert by Tuesday. I'll just turn it off.
+[18:10] Because the rn the problem we.
+[18:10] really have to solve here is cosmetic noise. A modern web page is not a static document.
+[18:17] It's a living, breathing, constantly shifting piece of software.
+[18:21] Between any two automated checks, the underlying code of the page will almost certainly have changed in some way.
+[18:27] Let's visualize what's actually happening on a website. I go to an article on a new a new site or a product page.
+[18:33] What is actually moving?
+[18:35] Practically everything outside the core text.
+[18:38] You have customers also bought carousels that rotate products every single time the page refreshes.
+[18:44] You have review widgets where the count might tick up from
+[18:48] 1405 to 1406. Right, or the timestamps? Yes. Last updated timestamps in the
+[18:53] footer that changed by the minute. You have programmatic banner ads that swap out
+[18:57] entirely different creative assets based and based on real-time bidding
+[19:00] algorithms every single time the server is. And absolutely none of that
+[19:05] matters to me. It doesn't. But it gets even worse on the back end. Every time a
+[19:10] A browser or a bot loads a webpage today.
+[19:12] The host server often assigns a unique tracking parameter
+[19:15] or a session token in the HTML.
+[19:18] What exactly is a session token in this context?
+[19:21] Think of it like a digital wristband,
+[19:23] handed out at the door of a club.
+[19:25] It proves you're a new, unique visitor for that specific
+[19:28] millisecond.
+[19:30] So the server injects a random string of numbers and letters
+[19:33] like session underscore ID equals, 8X92M,
+[19:37] right into the hidden code of the page.
+[19:39] Okay.
+[19:40] 10 minutes later, your bot checks the page again.
+[19:44] The server hands it a brand new wristband.
+[19:46] Session underscore ID equals 4B19Q.
+[19:51] To a root-eventually web scraper, that string of code looks completely different.
+[19:56] Even though it's invisible to a human.
+[19:57] Right.
+[19:58] flags a massive structural change to the HTML.
+[20:02] even if the price hasn't moved a single cent.
+[20:05] So the genuine signal, the restock, the price drop is entirely
+[20:08] drowned out by this tsunami of cosmetic noise.
+[20:12] So how do we filter it out?
+[20:14] The sources point to a really fascinating architectural solution
+[20:18] that's utilized by AI builders who manage client email summaries.
+[20:22] You have the problem of summarizing email threads is actually a perfect mechanical parallel to
+[20:26] to the website monitoring problem.
+[20:28] How so?
+[20:29] Well, the goal seems simple, right?
+[20:31] Keep a running, real-time summary of a business email thread up-to-date.
+[20:35] But in practice, anyone who works at an office knows that
+[20:38] that 80% of emails in a long thread contain zero new actionable information.
+[20:42] Oh, it's just a chorus of pleasantries. Someone sends out a project plan and the next seven
+[20:47] replies are, thanks. Sounds good. Got it. See you Tuesday and have a great weekend.
+[20:52] Exactly. Now, if the automated system, runs the heavy expensive AI summarization model,
+[20:57] every single time one of those pleasantries hits the inbox, two things happen.
+[21:01] Let me guess. It costs a fortune.
+[21:03] Yep. First, you earn a massive amount of computing budget, rewriting summaries for...
+[21:08] absolutely no reason. Second, you drive the client insane by pinging them to read a new summary that
+[21:13] basically says, update, Dave agrees it sounds good. Nobody wants that notification. So what
+[21:20] is the architectural trick these builders use to stop that? They deploy what they call small
+[21:26] cheap AI decision models. Okay, I want to make sure I understand the distinction here.
+[21:30] When we hear AI model, we usually think of
+[21:33] of the massive systems that write essays or generate those are foundational models, designed
+[21:40] for generative heavy lifting.
+[21:42] A decision model in a
+[21:45] It is a lightweight, highly constrained AI tool.
+[21:48] It is not trying to write prose.
+[21:50] It is designed and prompted to answer a single, highly focused yes or no question.
+[21:56] It acts as a gatekeeper.
+[21:57] So an email s comes in, before the heavy summarization model even gets out of bed,
+[22:02] the cheap decision model looks at the new message.
+[22:04] Yes, the decision model looks at Davey s email, sounds good thanks,
+[22:09] and asks its one programmed question, is there anything genuinely new
+[22:14] and, and materially important in this update?
+[22:16] And it just kills it right there if the an answer is no.
+[22:19] Exactly. The decision model processes the text, determines the answer is no,
+[22:23] and halts the entire workflow right there. The heavy model is never invoked, the user is never pinged,
+[22:29] it weeds out the noise for fractions of a cent.
+[22:32] And we apply, apply that exact same gatekeeping keeping logic to the web monitoring.
+[22:35] Precisely. You feed the a decision model the HTML difference between your baseline reading
+[22:41] and the current web page.
+[22:42] You ask it, do the core content regarding product availability or price change?
+[22:48] Or is the fluctuation in advertising, time stamps or session tokens?
+[22:53] And the decision model just strips away all the garbage and only passes the signal
+[22:56] real signal through to the alert system.
+[22:59] The sources also emphasize how that final alert must be formatted.
+[23:03] The change detection manual really pushes for what they call plain
+[23:07] This is critical for human usability.
+[23:10] If the system just sends you a raw code difference,
+[23:12] which looks like this chaotic jumble of red and green
+[23:15] highlighted HTML tags, brackets and div classes,
+[23:20] you won't even know how to read it.
+[23:21] No, it just looks like the matrix.
+[23:23] The AI must translate the technical trigger into a human-readable insight. So instead
+[23:28] of span class equals price $89.99, span deleted, it's into a clean sentence. The
+[23:36] price of the navy jacket dropped from $89.99 to $67.
+[23:40] It's clean, actionable intelligence.
+[23:42] But there is one absolute non-negotiable rule for
+[23:45] establishing trust here.
+[23:47] Both the email summary builders and the web monitor
+[23:50] manuals agree on this completely.
+[23:52] You must provide the receipts.
+[23:55] Yeah. You have to keep a direct link to the source
+[23:57] material in every single alert.
+[23:59] Trust but a verify.
+[24:04] If the AI tells you a flight price drop but doesn't give you the link to book it,
+[24:09] your immediate instinct is doubt. You just assume it hallucinated.
+[24:13] Yeah, I'd want to see it myself.
+[24:15] People will only act on the AI summary when they can click through
+[24:15] will only act on the AI summary when they can click through and verify the exact fact
+[24:20] with their own eyes on the native platform. If the AI summarizes a dense legal email,
+[24:25] it needs to link directly to the specific paragraph it extracted the summary from.
+[24:30] Okay, I see the value in that.
+[24:31] But, I want to push back on this
+[24:33] this entire concept of the automated gatekeeper
+[24:35] for a second.
+[24:36] Okay, go for it.
+[24:37] Let's go back to the email example.
+[24:39] You said the cheap decision model filters out
+[24:41] emails that just say,
+[24:42] C.U. Tuesday.
+[24:43] Aren't we riskinging a massive disaster there.
+[24:45] How so?.
+[24:46] Well, what if the meeting was originally
+[24:48] scheduled for Wednesday, and the client
+[24:50] just casually replied,
+[24:51] Great, C.U. Tuesday instead.
+[24:53] If the AI just filters that out
+[24:55] because the phrasing looked like
+[24:57] a Reel Polite filler.
+[24:58] It just hit a major scheduling conflict for me.
+[25:01] That is a phenomenal challenge and it cuts right to the heart of why poorly
+[25:05] prompted decision models fail. If you're prompt to the gatekeeper is simply
+[25:09] ignore short emails or ignore emails that look like pleasantries, you will
+[25:14] absolutely experience the catastrophic failure you just described.
+[25:18] Because context is everything.
+[25:19] The AI doesn't know a Tuesday is a new variable unless I tell it.
+[25:23] Exactly.
+[25:24] The solution is that the decision model cannot just evaluate the new a
+[25:26] -message-message-in-a-vacue.
+[25:27] It must be prompted with the intent of the workflow and the state of the current facts.
+[25:32] Okay, so how do you actually write that prompt?
+[25:35] Your prompt for the filter has to be framed around the mutation of facts.
+[25:38] You tell it, evaluate this new message against the current summary.
+[25:42] Does this new message alter any previously stated facts, dates, commitments, deliverables, or financial figures?
+[25:49] Oh, I see.
+[25:50] By framing it around mutation, the AI recognizes that the word Tuesday contradicts the previously established fact of Wednesday.
+[25:59] It flags it as a material update, even if the email is only four words long.
+[26:04] But your pushback is completely valid.
+[26:06] If you don't design the filter with that deep level of contextual nuance, you will drop
+[26:11] critical signals.
+[26:12] Which perfectly sets up the twist of this entire deep dive.
+[26:16] We've spent the last 30 minutes deep in the weeds of, decision models, HTML parsing and
+[26:21] system architecture.
+[26:26] But, the absolute smartest AI lookouts, according to the top consultancy sources,
+[26:33] don't start with AI at all.
+[26:34] They don't even open a terminal window.
+[26:37] They start with a human being, a stopwatch, and a spreadsheet, and manually I'm measuring
+[26:41] the chore.
+[26:42] This is where we cross the chasm from.
+[26:45] personal productivity hacks into the reality reality of robust enterprise-grade automation.
+[26:51] The sources from AI consultancy teams, specifically Matakto and Limestone Digital, they provide
+[26:57] a really sobering reality check for anyone who thinks AI is just magic pixie dust you
+[27:01] can sprinkle over a messy business.
+[27:03] I want to spend some time on the story from the Limestone Digital Source because it is
+[27:07] such a vivid corporate tragedy.
+[27:10] They describe working with this company founder who had accumulated 20 years of operational
+[27:14] business data.
+[27:16] And this founder was practically vibrating with excitement.
+[27:18] He was convinced he was sitting on an absolute AI goldmine.
+[27:21] Right.
+[27:22] He had bought into the hype cycle completely.
+[27:24] He assumed that
+[27:25] just because he had terabytes of customer histories and transaction
+[27:28] and transaction. The consultancy was just going to plug a massive
+[27:31] language model into his server rack, flip a switch and magically-transform his company into an
+[27:36] autonomous, hyper-efficient juggernaut. And then the consultants actually looked
+[27:40] under the hood of how the business operated on a daily basis.
+[27:44] And the reality was staggering. Despite all that wealth of data,
+[27:47] the actual workflows were entirely chaotic.
+[27:50] His co-founder, who is the technical lead, was still manually hand-writing SQL queries
+[27:56] every single time they needed a database report.
+[27:59] But it gets worse.
+[28:00] Their core business decisions, approvals, exception handling, customer.
+[28:04] They weren't happening in a structured system.
+[28:07] They were being hammered out in frantic.
+[28:08] Frantic slack threads and disjointed Excel spreadsheets passed
+[28:11] back and a fourth over email.
+[28:12] It is a shockingly common scenario.
+[28:16] cannot apply cutting edge.
+[28:18] probabilistic artificial intelligence to a process that doesn't structurally exist.
+[28:24] The raw data might be sitting in a server r, sure, but the workflow, the actual
+[28:28] series of steps required to get work done is entirely dependent on human tribal knowledge,
+[28:34] informal chats and manual intervention.
+[28:37] If you unleash an AI agent into that environment, it won't optimize.
+[28:42] It will just automate the chaos at lightning speed.
+[28:45] So what is the antidote to the chaos?
+[28:47] The sources outline a rigorous, mandatory protocol
+[28:50] before any AI agent is ever allowed to touch a live workflow.
+[28:53] They call it, the four-4-week baseline.
+[28:56] It's not a negotiable.
+[28:57] If you skip the baseline,
+[28:58] You're flying blind and you will have no way to prove if your expensive AI project actually helped or hurt the company.
+[29:05] The first step in this protocol is that you must select what they call one bounded job. What does bounded mean in this specific context?
+[29:14] A bounded job is a task with a crystal clear indisputable starting trigger.
+[29:19] and a crystal clear, indisputable finishing outcome.
+[29:22] You cannot baseline a vague objective
+[29:24] like, like, improve customer service.
+[29:26] That's an aspiration, not a workflow.
+[29:29] So you can baseline the task
+[29:31] of processing a damaged item return authorization.
+[29:34] Because the trigger is clear.
+[29:35] The customer submits a form
+[29:37] with a photo of the broken item,
+[29:39] and the outcome is clear.
+[29:40] The system either issues a refund receipt
+[29:42] or sends a denial email.
+[29:44] Precisely.
+[29:45] It has borders- once you have selected your bounded job you forbid any AI development- instead
+[29:52] you spend the next two to four weeks obsessively measuring exactly how that job is performed
+[29:56] today strictly by humans utilizing your existing software.
+[30:01] And the sources are incredibly strict about how you gather this data you cannot just
+[30:05] walk into the the manager.
+[30:08] Hey, how long does it take your team to process a return?
+[30:11] No, because human memory is fundamentally flawed, especially when
+[30:15] we're evaluating our own efficiency.
+[30:18] If you ask a team for an estimate, they will inevitably describe the happy path.
+[30:22] . They'll say, Oh, it's easy.
+[30:24] We look at the photo, click approve, it takes three minutes.
+[30:27] They completely forget the nightmares.
+[30:29] Yes. They, they completely filter out, the friction.
+[30:32] They forget the times the customer forgot to attach the photo, requiring
+[30:35] three back and forth emails.
+[30:37] They forget the times the refund was over $50, meaning it had to sit in a
+[30:41] manager's inbox for four days waiting for a secondary approval, or the
+[30:45] times the CR, the CRM software crashed and they had to reboot their computer.
+[30:48] Exactly.
+[30:49] You cannot rely on human estimates.
+[30:51] You must pull the actual system records and timestamps from your ticketing software.
+[30:55] So, we are pulling the hard data.
+[30:57] What specific dimensions are we measuring during this four-week baseline?
+[31:00] Because the Medi-Talk to source provides a very specific scorecard.
+[31:04] The first dimension is volume.
+[31:06] How many times does this bounded job actually occur in a given month?
+[31:10] If the terribly painful and complex, but it only happens three times a year
+[31:15] Economically irrational to spend 50 hours building an AI agent to automate it
+[31:19] You only want to automate high volume repetition
+[31:22] The second dimension is human cycle time, and this must include the dead space the wait time between handoffs
+[31:28] Oh. That makes sense. Yeah the time a ticket sits frozen in a queue
+[31:31] for someone to return from lunch is just, for someone to return from lunch is just as
+[31:34] critical to the baseline as the time an employee is the time is actively typing on their keyboard.
+[31:38] The third dimension is the fully loaded human cost per run.
+[31:43] And this isn't just taking someone's hourly wage, right?
+[31:45] No, no, you have to calculate the true cost of the business..
+[31:49] You take the employee's hourly rate, add in their benefits package,
+[31:53] The cost of their software licenses, the overhead of the office a space, and you divide
+[31:57] that by the volume to calculate exactly what it costs the company in hard dollars every
+[32:02] single time that specific task is executed.
+[32:05] The fourth metric is the, the error or rework rate.
+[32:09] How often does a human mess up the return authorization, requiring a second human to
+[32:14] And finally, a measure of the speed felt by the customer.
+[32:17] From the exact timestamp the customer submitted the form to the exact timestamp they received
+[32:22] the resolution email.
+[32:23] Because.
+[32:24] The customer doesn't care about your internal queues.
+[32:26] They only care about their own wait time.
+[32:28] All of those metrics make total, logical, operational sense.
+[32:41] Oh, this might be the single biggest trap in automation.
+[32:44] When you calculate the human.
+[32:45] Cycle-time, you cannot just look at the median or average handle time.
+[32:49] You must isolate and separately, separately, measure what they call the slow tail.
+[32:54] Let's visualize the slow tail.
+[32:55] What is that actually look like on the floor?
+[32:58] Imagine you process 100 returns.
+[33:01] The median time to handle a return might genuinely be five minutes.
+[33:05] The vast majority of the tickets flow smoothly.
+[33:08] The slow tail represents the 90th percentile of cases, the 10 returns that go completely
+[33:12] sideways.
+[33:13] Give me an example.
+[33:15] These are the returns where the customer comes back from an- an international address.
+[33:20] Using an unapproved carrier, the receipt is missing, and the item is at a warranty
+[33:24] but.
+[33:25] The customer is threatening
+[33:28] That one ticket might might take three days,.
+[33:30] Five phone calls and two manager escalations to resolve.
+[33:33] Exactly.
+[33:34] And averages hide those messy, complex exceptions.
+[33:37] If you just blend everything together into an average time of 4.5 minutes, you
+[33:42] you completely obscure the reality.
+[33:44] And why is that fatal for an AI project?
+[33:46] Because those complex unstructured,
+[33:48] emotionally-charged, slow-tale exceptions
+[33:51] are exactly the cases the AI is going to fail at anyway.
+[33:54] Oh.
+[33:55] An AI agent cannot navigate a nuanced
+[33:57] international shipping dispute while managing a PR crisis.
+[34:00] If you build your entire financial return on investment model,
+[34:04] assuming the AI agent will magically solve
+[34:06] the three day nightmares,
+[34:07] your project is doomed.
+[34:08] You must baseline the slowtail separately, so you know exactly which cases the AI should be strictly forbidden from touching.
+[34:16] That is such a grounded, realistic way to look at it.
+[34:19] You identify the 90% of routine work the AI can handle, and you intentionally route the 10% slowtail directly to your most experienced humans.
+[34:27] Precisely.
+[34:28] And once the baseline is established, the sources guide us on how to actually architect the software.
+[34:34] And again, they pull back from the hype of just letting the language model do everything.
+[34:38] They heavily advise keeping what they call deterministic logic in traditional software
+[34:43] code.
+[34:44] I want to make sure we define this clearly because this is where a lot of early AI experiments
+[34:48] fell flat on their face.
+[34:50] What is the difference between the AI and deterministic logic?
+[34:54] We have to remember how large language models
+[34:56] fundamentally work.
+[34:58] They are probabilistic engines.
+[35:00] They do not know facts.
+[35:01] They predict the next most likely word in a sequence
+[35:05] based on vast amounts of training data.
+[35:08] They were incredibly good at parsing messy, unstructured
+[35:11] text and extracting intent, but they are terrible.
+[35:15] strict rigid rules. They could hallucinate math. They can easily be tricked by a
+[35:20] clever user prompt. So if I have a database that contains sensitive
+[35:25] customer financial records, I absolutely do not ask the AI, hey does this junior
+[35:31] employee have permission to view this file?
+[35:33] Never. You cannot rely on a probabilistic guess for security, math, or system validation
+[35:40] validation. You must keep all of that in regular, old-school, deterministic software code.
+[35:45] Deterministic code. If x equals y, then do z. There is no a guessing.
+[35:52] So, how do they work together?
+[35:54] Think of the deterministic code as the steel train tracks and the AI agent as the steam engine.
+[36:00] Okay, I like that the AI provides the incredible momentum it reads the sloppy customer email
+[36:06] Understands they're asking for a refund and extract the order number
+[36:10] I the a.i. Is physically locked inside the steel train. and so it can't go rogue
+[36:16] Right the software harness forces the AI to hand over the order number
+[36:21] The deterministic code checks the database to ensure the order is within the a window
+[36:25] The deter
+[36:26] deterministic code checks if the user has approval authority.
+[36:30] The AI cannot drive off the tracks and issue a refund on a two-year-old order, just because
+[36:35] the customer asked nicely.
+[36:37] That's a perfect analogy.
+[36:38] The engine provides the power, the tracks provide the safety.
+[36:41] And only after you have built the secure harness, and let the the AI process hundreds of real
+[36:46] tickets do you pull the data again.
+[36:49] That is the moment of truth.
+[36:50] You compare the new A.I. assisted cycle time, the new error rate, and the new cost per run against your original 4-week manual-manual baseline.
+[36:58] It strips away all the hype.
+[36:59] You can walk into the CFO's office and say,
+[37:01] We have empirical proof.
+[37:03] Processing a return used to cost us $12.50 in human labor and take four days.
+[37:08] With the A.I harness, it now costs us $1.15 in compute credits and takes four minutes.
+[37:13] Here is the data.
+[37:14] It is undeniable proof of value.
+[37:17] I see the absolute necessity of that approach.
+[37:19] I really do.
+[37:20] But I have to play devil's advocate here for a second, because this feels counterintuitive
+[37:24] to the entire narrative of the tech industry right now.
+[37:27] Okay, what do you mean?
+[37:29] Well, the promise of the AI revolution is supposed
+[37:32] to be.
+[37:33] disruption, moving at the speed of light, right? Isn't demanding a grueling four-week
+[37:39] manual baseline study with stopwatches and spreadsheets just injecting archaic corporate
+[37:44] bureaucracy into a paradigm that is supposed to be fast and fluid? I mean, why can't a nimble
+[37:49] startup just build the AI agent, deploy it and see if the team feels like they are moving faster?
+[37:55] Because feeling faster is often an incredibly dangerous illusion.
+[37:59] Feeling faster doesn't pay salaries.
+[38:01] And more importantly,
+[38:02] it frequently masks a massive hidden cost
+[38:05] that don't surface until the damage is already done.
+[38:07] Walk me through a scenario where that actually happens.
+[38:10] Let's say a startup manager wants to move fast.
+[38:13] They skip the baseline.
+[38:15] They deploy an autonomous AI agent
+[38:17] to draft responses to all incoming customer complaints.
+[38:20] On day one it feels miraculous.
+[38:21] The AI A.I. spits out three paragraph drafts in seconds.
+[38:26] The junior reps are clearing the queue in record time.
+[38:29] The manager gives a presentation on how they've increased throughput by 400%.
+[38:33] Sounds like a massive massive win for the start up.
+[38:36] But because they didn't baseline the workflow, they didn't measure the rework rate or the escalation rate.
+[38:42] Six months later, the company realizes their customer
+[38:44] turn has spiked.
+[38:45] Why?
+[38:46] Because the AI's tone was consistently slightly
+[38:49] defensive, or it kept subtly misinterpreting
+[38:52] the nuance of the company's return policy.
+[38:55] So the speed was just creating garbage.
+[38:57] Worse, than garbage.
+[38:59] The senior customer service managers
+[39:00] realize what's happening, and they start quietly
+[39:03] intercepting the tickets.
+[39:04] Now, your most your most expensive, highly paid managers are spending three hours a
+[39:08] day manually rewriting the AI's drafts before they go out.
+[39:13] The company has not actually saved any time or money.
+[39:15] They have just shifted the labor burden from the cheap junior reps to the expensive senior
+[39:20] managers, all while degrading the customer experience.
+[39:23] Okay.
+[39:24] That is a brilliant point.
+[39:25] The baseline is the only mechanism that exposes that reality.
+[39:29] It isn't bureaucracy, it's just the scientific method.
+[39:31] You need a control group to know if the experimental
+[39:33] medicine actually cured the disease or just suppressed the symptoms.
+[39:36] Precisely.
+[39:38] Which brings us to the ultimate question of deployment.
+[39:40] How much autonomy do we actually give the agents
+[39:44] This takes us right into the final phase of our
+[39:47] deep dive, tiered oversight and the margarita fallacy.
+[39:50] Once you understand the baseline of a chore, you have to decide where to R
+[39:54] place the safety net.
+[39:55] And the AWS well-architected framework for agentic AI provides
+[39:58] a phenomenal mental model for this.
+[40:01] They argue that you must classify every potential AI action by its blast radius.
+[40:06] Blast radius is such a visceral term, like, if this AI hallucinates, loses its mind, and
+[40:11] executes the worst possible action, how much damage does it do to the company, the client,
+[40:16] or the brand?
+[40:17] Exactly.
+[40:18] this down into three distinct
+[40:20] tiers of operational a oversight.
+[40:22] Tier 1 is autonomous
+[40:24] These are actions with a blast radius of
+[40:26] basically absolute zero.
+[40:29] They are low-risk, fully reversible actions that happen entirely inside your
+[40:32] and internal
+[40:34] the AI cannot touch the outside world.
+[40:37] Give me a practical example of a tier R1.
+[40:40] Having an AI agent run a read-only search query across
+[40:43] your internal knowledge base to find all documents
+[40:45] mentioning a specific client.
+[40:47] Or, having an AI summarize a 50-page
+[40:50] PDF into bullet points for an internal meeting.
+[40:53] Because if it fails.
+[40:54] If the AI hallucinates, misses a document, or writes a terrible summary,
+[40:58] the blast radius is zero. It didn't break a database. It didn't and insult a e client.
+[41:04] It just generated a bad internal document that a human can instantly delete and rerun.
+[41:09] These actions can and should run fully autonomously.
+[41:12] Okay, moving up the risk ladder, tier two is notify after.
+[41:17] These are actions that are still inherently reversible, but they
+[41:20] modify internal data, meaning a human needs situational
+[41:24] awareness that the change actually I can see this in sales.
+[41:29] Let's say the AI is reading incoming sales leads and
+[41:32] automatically tagging them in your CRM system as high
+[41:35] priority or low priority.
+[41:37] based on the email content.
+[41:38] Exactly.
+[41:39] If the AI mistags a lead, it is annoying, but it's not fatal.
+[41:43] You can manually change the tag back.
+[41:44] It's reversible.
+[41:46] However, you do not want an AI quietly rearranging
+[41:49] your entire CRM database without your knowledge.
+[41:53] So the architecture requires a notify after loop.
+[41:56] So it does the job, then tells you.
+[41:58] Yes, the AI executes the tagging and immediately sends you a daily digest.
+[42:03] I processed 100 leads today.
+[42:05] I tagged 12 as high priority.
+[42:08] the AWS manual notes a crucial feature for this tier, that notification must include
+[42:14] an immediate undo option.
+[42:16] Yes.
+[42:17] The human reviews the digest, spots a mistake, clicks one button, and the system reverts
+[42:21] the state.
+[42:22] But then we
+[42:24] approved before. This is the heavy stuff.
+[42:26] These are high-risk, irreversible actions. These are
+[42:30] actions that touch financial capital or actions that leave the secure
+[42:34] walls of your internal system and go out into the real world.
+[42:37] Like issuing a refund to a customer's credit card?
+[42:40] Exactly. Sending a finalized contract to a vendor.
+[42:43] publishing a press release to your company's live social media accounts.
+[42:47] Sending a mass email to your client list
+[42:50] Because you cannot unsend an email once- once it hits the client's inbox- the blast radius is potentially catastrophic.
+[42:56] For any action in tier 3, the AI agent must be forced the force to pause- it cannot execute.
+[43:02] package up the exact proposed tool call, the exact text of the email it wants to send, or the exact,
+[43:09] exact dollar amount of the refund it wants to issue and, and present it to a human.
+[43:13] The system enters a suspended state waiting for explicit, tokenized human approval.
+[43:19] It's like having an incredibly eager,
+[43:21] brilliant intern. You let them research the market autonomously, that's tier one.
+[43:25] You let them reorganize the filing.
+[43:27] And just leave a note on your desk telling you they did it.
+[43:30] That's tier two.
+[43:31] But you absolutely build a physical structural wall
+[43:34] around the corporate checkbook so they can never ever sign
+[43:37] a check without your explicit physical signature.
+[43:39] That's tier three. R. And it must be ructual The run
+[43:43] type developer documentation.
+[43:46] It cannot just be a polite suggestion
+[43:48] written into the AI's prompt.
+[43:50] You don't just say,
+[43:51] please ask me before you send.
+[43:53] Right, because it might ignore you.
+[43:55] You literally architect the software,
+[43:57] so the AI lacks the API keys to execute the final step.
+[44:01] It physically can not pull the trigger
+[44:02] without a human clicking and approve button
+[44:05] that generates a cryptographic token.
+[44:07] Which brings us to one of my favorite pieces of analysis from this entire stack
+[44:11] of sources, the margarita fallacy.
+[44:13] Oh, this is so good.
+[44:15] It comes to All, the prominent AI advisor.
+[44:18] It is a brilliant, provocative thought exercise that punctures a lot of
+[44:22] the utopian tech bubbles out there.
+[44:25] She poses a very simple question to the industry.
+[44:27] If it is true that AI can now autonomously run outbound sales outreach, write highly
+[44:33] converting ad copy, handle tier one customer support, design website landing pages and push
+[44:39] feature updates if the agents can do all of that. Why aren't there thousands of solopreneurs running
+[44:44] multi-million dollar businesses while sipping margaritas on a beach in Tulum? It is the logical
+[44:54] human labor should be obsolete for digital businesses.
+[44:57] But the beaches are not full of automated millionaires, and she details exactly why that reality hasn't manifested.
+[45:03] Her first most potent answer is that great businesses require judgment.
+[45:07] This is the core bottleneck of automation.
+[45:10] She is one of the most sophisticated AI users on the planet, and she admits with complete transparency
+[45:16] that she has never approved a single AI written sales email.
+[45:19] without, editing it first. Not one. Not one.
+[45:22] Because while an AI can write a technically competent,
+[45:25] grammatically flawless sales pitch, it fundamentally lacks human judgment.
+[45:30] It doesn't know how to subtly modulate the tone of a pitch for a specific human
+[45:34] client based on the current economic mood of
+[45:36] that specific Tuesday. It lacks intuition.
+[45:39] And that ties directly into her second point.
+[45:42] Great businesses still serve human, and humans fundamentally like humans.
+[45:47] We crave connection, and we crave accountability.
+[45:51] We want to know there are actual people behind the work.
+[45:54] If a major project goes sideways, a client wants to jump on a Zoom call
+[45:58] and see the anxiety and empathy in the eyes of the project manager.
+[46:02] An AI cannot empathize with a client's specific,
+[46:05] irrational fears about a product launch.
+[46:08] Trust is built between humans.
+[46:10] She also points out a very unglamorous reality
+[46:12] that the. tech demos always ignore the burden of upkeep.
+[46:17] Yes, because we tend to think of AI as a set it and forget it appliance
+[46:21] like a a toaster. You plug it in and it just works forever.
+[46:24] The reality is that deploying AI agents is more like adopting a dozen
+[46:28] high-maintenance pets.
+[46:30] They require constant supervision and repair.
+[46:33] The digital environment is incredibly fragile.
+[46:35] API's change their data structures without warning.
+[46:39] Target websites update their formatting and break your scraping logic.
+[46:42] Underlying data schemas shift.
+[46:44] So you aren't sipping margaritas.
+[46:46] No, you are frantically running around the backend, constantly fixing and updating the
+[46:50] pipelines just to keep the agents functional.
+[46:53] She makes another great point about the economics of the internet.
+[46:56] Just because you have an AI that can generate infinite content doesn't
+[46:59] mean mean you automatically get infinite attention or distribution.
+[47:03] This is the content trap.
+[47:04] People assume they can's use an AI agent to generate 500 SEO-optimed blog posts or
+[47:10] tiktok videos a day, and magically the market will reward them with millions
+[47:14] in sales.
+[47:14] But it doesn't work like that.
+[47:15] No, the market is already adapting.
+[47:17] Algorithms and human consumers are developing aggressive filters for a generic AI-generated slop.
+[47:24] Authenticity, unique perspective, and high-quality human curation are becoming the premium differentiators.
+[47:31] Volume alone doesn't equal leverage.
+[47:33] And finally, she highlights the terrifying efficiency of an AI when it inevitably slips up.
+[47:39] Yeah, she shared a fantastic anecdote.
+[47:42] She had.
+[47:42] She had set up an agentic workflow to manage some internal communications.
+[47:46] And due to a minor logic loop error, the AI enthusiastically sent 240 separate
+[47:52] emails in a single day to her own executive assistant.
+[47:55] That is hilarious, but it's also a raking nightmare.
+[47:58] If that had been a client list instead of an internal
+[48:01] assistant, that's a brand destroying event.
+[48:04] It just proves that building these systems requires far more
+[48:07] meticulous setup and demands far more ongoing paranoid
+[48:11] supervision than the general public realizes.
+[48:13] Well, though, to be fair, she does note that the
+[48:15] landscape is accelerating.
+[48:17] She suggests that around 2027, as
+[48:20] these agentic architectures become native
+[48:22] to operating systems and the scaffolding becomes
+[48:26] actually see a massive shift in how much autonomy we a can safely grant.
+[48:30] But even when that shift happens, the necessity of human judgment at the
+[48:34] final mile isn't going to vanish. It's just going to become more
+[48:38] concentrated. We will spend less time typing and more time approving
+[48:42] directing and strategizing. Exactly. The
+[48:45] human moves from being the processor to being the conductor.
+[48:49] So let's pull all of this together. We've covered a tremendous amount of ground today.
+[48:53] What is the core takeaway from this entire stack of technical manuals and consultancy advice?
+[49:00] The takeaway is that if you want to master AI, whether you're trying to buy concert tickets or automate a multi- and multi-million dollar enterprise workflow,
+[49:13] You must tell it exactly what to watch for using hyper-specific rules and negative states.
+[49:20] You must demand that it show its mathematical proof,
+[49:24] filtering out the cosmetic noise and providing direct links
+[49:27] links to its original sources.
+[49:29] You absolutely must measure the chore manually with a stopwatch
+[49:33] before you ever attempt to automate it.
+[49:35] it.
+[49:36] Above all, you must architect your digital systems
+[49:38] to ensure that your human judgment remains the final,
+[49:41] non-negotiable step for any decision that actually matters.
+[49:45] It is the stark difference between a leveraging AI
+[49:47] to beautifully augment your capabilities
+[49:50] versus recklessly letting AI introduce unchecked chaos
+[49:53] into your life.
+[49:55] Which leads me to a question I want to pose directly
+[49:57] to you and to the listener, because this
+[50:00] is the central tension of the entire episode.
+[50:03] We've. Established that the technology is here. We can build lookouts.
+[50:08] If an AI can. Can perfectly watch every web region.
+[50:11] You care about perfectly, summarize. Your data perfectly filter out the noise and perfectly queue up actions.
+[50:17] Which decisions should it never make for you..
+[50:20] That is the defining philosophical question of the next decade of automation.
+[50:25] For me, the boundary is anything that involves a personal relationship or emotional nuance.
+[50:30] Explain that.
+[50:32] Well, an AI can certainly can draft a technically accurate response to a client complaint, but
+[50:37] it should never be authorized to send a message of condolence, or a nuanced apology, or engage
+[50:42] in a deeply personal contract negotiation.
+[50:44] The entire value of those interactions is derived fundamentally from
+[50:48] from the fact that a human being took the finite time and emotional energy to engage.
+[50:52] If you automate empathy, it ceases to be empathy.
+[50:56] I completely agree with that boundary. And I'd add
+[50:59] major financial risks to that list. The AI can
+[51:02] analyze the stock market 24 hours a day, can track
+[51:05] real estate prices down to the...
+[51:07] penny.
+[51:08] It can model macroeconomic trends, but the final button press on a 20% portfolio shift
+[51:14] or the physical signature on a 30-year mortgage.
+[51:17] That has to be human.
+[51:18] Because of the risk.
+[51:19] Right.
+[51:20] The AI. is not feel the existential dread of a market crash.
+[51:22] It has no skin in the game.
+[51:24] It can provide the intelligence, but the human.
+[51:26] I would also add creative direction to the list of untouchables.
+[51:31] An AI can generate 50 variations of a corporate logo, or brainstorm 100 marketing taglines
+[51:37] in 10 seconds, but deciding which of those 50 variations actually captures the soul of
+[51:42] your company, choosing the one tagline that resonates with the current cultural zeitgeist.
+[51:48] And I can't feel the culture.
+[51:50] No, that requires a cultural understanding and an intuitive aesthetic taste that algorithms,
+[51:56] simply do not possess.
+[51:59] We must delegate the execution, but we must fiercely retain the direction.
+[52:04] Delegate the execution, retain the direction.
+[52:06] I really love that framework.
+[52:08] And that brings me to a final thought I want to leave the listener with, something to mull
+[52:11] over that builds on everything we, we've discussed today about
+[52:14] filtering out noise.
+[52:15] Where are you taking this?
+[52:17] Well, we've spent an hour talking about how to build
+[52:19] the perfect digital filters.
+[52:21] We want decision models that perfectly eliminate the noise
+[52:23] ensuring we only see exactly what we want to see exactly
+[52:27] when it hits our hyper-specific criteria.
+[52:29] We wanna banish the friction.
+[52:31] But if we successively build these AI sentries
+[52:34] that perfectly curate our digital world.
+[52:37] Do we risk eliminating serendipity?
+[52:39] No, that is a profound concern.
+[52:41] Right. Think about it. Some of the most important discoveries in our livesives happen by accident.
+[52:46] If the AI perfectly filters out all the noise and presents us only with optimized pre-approved
+[52:50] choices, we might never stumble into the unexpected mistakes. We might never read
+[52:55] the random article outside of our industry that sparked a new idea.
+[52:58] We might lose the happy accidents.
+[52:59] Exactly.
+[53:00] We might never have, have the chaotic unstructured, human interactions that actually lead to our
+[53:04] most original thoughts.
+[53:06] We might optimize ourselves into a perfectly efficient, completely sterile digital bubble.
+[53:11] The ultimate trap of efficiency.
+[53:13] Exactly.
+[53:14] So, as you go out and build your custom lookouts, and you set up your perfectly tuned and you set
+[53:19] up your perfectly tuned filters, maybe make sure you leave at least one window open to
+[53:22] the noise.
+[53:24] Thanks for joining us on the Deep Dive.
+[53:26] Until next time.

@@ -120,7 +120,7 @@ def main() -> int:
         DIST / "favicon.ico",
         DIST / "assets/css/site.css",
         DIST / "assets/js/player.js",
-        DIST / "assets/fonts/Oswald-Variable.woff",
+        DIST / "assets/fonts/Oswald-Variable.woff2",
         DIST / "assets/fonts/source-serif-4-latin.woff2",
         DIST / "assets/fonts/source-serif-4-latin-italic.woff2",
     ]
@@ -162,7 +162,7 @@ def main() -> int:
             if not parser.has_preview:
                 errors.append(f"{rel}: preview page is missing the Preview only banner")
         else:
-            if parser.has_noindex:
+            if parser.has_noindex and str(rel) != "404.html":
                 errors.append(f"{rel}: still has noindex; this is a published build")
             if parser.has_preview:
                 errors.append(f"{rel}: still has a Preview only banner")

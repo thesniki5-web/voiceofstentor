@@ -1,11 +1,145 @@
 {
-  "_note": "Topic tags by episode number (\"3\") or starter (\"start-here-1\"), taken from each episode's own description and chapters. Keep them few and plain.",
-  "1": ["How AI works", "AI agents", "AI images"],
-  "2": ["AI agents", "Email", "Privacy", "Choosing tools"],
-  "3": ["AI agents", "Scams", "Security", "Small AI models"],
-  "4": ["AI agents", "Grok Bot", "Video", "Privacy"],
-  "start-here-1": ["Choosing tools", "AI helpers", "AI images", "Privacy"],
-  "start-here-2": ["Safety", "Privacy", "Scams", "AI agents"],
-  "start-here-3": ["AI helpers", "Prompting", "Custom instructions", "Email"],
-  "start-here-4": ["Grok Bot", "AI agents", "Getting started", "Routines"]
+  "1": [
+    "How AI works",
+    "AI agents",
+    "AI images"
+  ],
+  "2": [
+    "AI agents",
+    "Email",
+    "Privacy",
+    "Choosing tools"
+  ],
+  "3": [
+    "AI agents",
+    "Scams",
+    "Security",
+    "Small AI models"
+  ],
+  "4": [
+    "AI agents",
+    "Grok Bot",
+    "Video",
+    "Privacy"
+  ],
+  "5": [
+    "Robotics",
+    "Small AI models",
+    "Prompting"
+  ],
+  "6": [
+    "Voice AI",
+    "AI helpers",
+    "How AI works"
+  ],
+  "7": [
+    "Grok Bot",
+    "AI agents",
+    "Safety"
+  ],
+  "8": [
+    "Voice AI",
+    "Privacy",
+    "AI at work"
+  ],
+  "9": [
+    "AI agents",
+    "Getting started",
+    "Coding with AI",
+    "Prompting"
+  ],
+  "10": [
+    "Voice AI",
+    "Small AI models",
+    "AI helpers"
+  ],
+  "11": [
+    "AI helpers",
+    "Choosing tools",
+    "AI at work"
+  ],
+  "12": [
+    "How AI works",
+    "AI agents",
+    "Coding with AI"
+  ],
+  "13": [
+    "AI agents",
+    "AI helpers",
+    "AI for business",
+    "Routines"
+  ],
+  "14": [
+    "Smart glasses",
+    "Voice AI",
+    "AI helpers"
+  ],
+  "15": [
+    "Video",
+    "AI images"
+  ],
+  "16": [
+    "AI agents",
+    "Grok Bot",
+    "Routines",
+    "Automation"
+  ],
+  "17": [
+    "Voice AI",
+    "Video"
+  ],
+  "18": [
+    "AI agents",
+    "AI for business",
+    "Automation"
+  ],
+  "19": [
+    "Security",
+    "Coding with AI",
+    "Prompting"
+  ],
+  "20": [
+    "AI helpers",
+    "Smart glasses",
+    "Voice AI"
+  ],
+  "21": [
+    "Robotics",
+    "How AI works"
+  ],
+  "22": [
+    "AI agents",
+    "Routines",
+    "Automation"
+  ],
+  "23": [
+    "Voice AI",
+    "AI helpers",
+    "Video",
+    "AI for business"
+  ],
+  "_note": "Topic tags by episode number (\"3\") or starter (\"start-here-1\"), taken from each episode's own description and chapters. Keep them few and plain. Every episode needs 2-4 tags, and every tag should cover at least 2 episodes.",
+  "start-here-1": [
+    "Choosing tools",
+    "AI helpers",
+    "AI images",
+    "Privacy"
+  ],
+  "start-here-2": [
+    "Safety",
+    "Privacy",
+    "Scams",
+    "AI agents"
+  ],
+  "start-here-3": [
+    "AI helpers",
+    "Prompting",
+    "Email"
+  ],
+  "start-here-4": [
+    "Grok Bot",
+    "AI agents",
+    "Getting started",
+    "Routines"
+  ]
 }

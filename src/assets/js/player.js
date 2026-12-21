@@ -182,3 +182,46 @@
     window.addEventListener("hashchange", function () { select(fromHash(), false, false); });
   });
 })();
+
+(function () {
+  document.querySelectorAll("[data-copy-rss]").forEach(function (btn) {
+    var label = btn.textContent;
+    var status = btn.parentNode.querySelector(".rss-copy-status");
+    function done(ok) {
+      if (ok) {
+        btn.textContent = "Copied";
+        btn.setAttribute("data-copied", "true");
+        if (status) status.textContent = "RSS link copied";
+      } else if (status) {
+        status.textContent = "Copy failed. Select the link above to copy it.";
+      }
+      clearTimeout(btn.t);
+      btn.t = setTimeout(function () {
+        btn.textContent = label;
+        btn.removeAttribute("data-copied");
+        if (status) status.textContent = "";
+      }, 2500);
+    }
+    btn.addEventListener("click", function () {
+      var url = btn.getAttribute("data-copy-rss");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallback(url)); });
+      } else {
+        done(fallback(url));
+      }
+    });
+  });
+  function fallback(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "absolute";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+})();

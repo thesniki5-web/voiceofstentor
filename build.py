@@ -28,6 +28,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 CACHE = ROOT / ".cache"
 TRANSCRIPTS_DIR = SRC / "transcripts"
+CHAPTERS_DIR = SRC / "chapters"
 TAGS_FILE = SRC / "tags.json"
 ABOUT_FILE = SRC / "about.md"
 
@@ -60,6 +61,22 @@ SPOTIFY_SHOW_URL = os.environ.get(
     "SPOTIFY_SHOW_URL", "https://open.spotify.com/show/4BNPB7VsDbO0pOQ9sVyvZS"
 )
 USER_AGENT = "VoiceOfStentorSiteBuilder/1.0 (https://voiceofstentor.com)"
+RSS_URL = "https://anchor.fm/s/11ac0fc40/podcast/rss"
+HOME_TITLE = "Voice of Stentor — Daily AI Podcast for Real-World Use"
+ABOUT_DESC = (
+    "About Voice of Stentor: a daily two-host deep dive into how AI works and how to use it, "
+    "with AI-voiced hosts and every topic picked and checked by Teddy."
+)
+ABOUT_CADENCE = (
+    "New episodes come out daily. Each one takes a few recent AI stories, demos or public posts "
+    "and turns them into practical ideas you can try. New listeners can start with the four "
+    "Start Here episodes, then browse every episode on the Episodes page or by topic."
+)
+CARD_THUMB = 320  # small card cover for srcset on / and /episodes/
+# Card slot widths: 2 columns on phones, 3 from 800px (/episodes/), 4 from 800px on home.
+CARD_SIZES = "(min-width: 800px) 250px, calc((100vw - 50px) / 2)"
+META_MIN = 110
+META_MAX = 155
 
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -290,6 +307,75 @@ def format_pubdate(raw: str) -> str:
         return local.strftime("%b %d, %Y").replace(" 0", " ")
     except (TypeError, ValueError, OverflowError):
         return raw
+
+
+def iso_pubdate(raw: str) -> str:
+    """RSS pubDate (RFC 2822) -> ISO 8601 UTC, e.g. 2026-12-21T17:28:01Z."""
+    if not raw:
+        return ""
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError, OverflowError):
+        return raw
+
+
+def iso_duration(seconds: int | None) -> str:
+    """Seconds -> ISO 8601 duration, e.g. 2165 -> PT36M5S."""
+    if not seconds:
+        return ""
+    hours, rem = divmod(int(seconds), 3600)
+    minutes, secs = divmod(rem, 60)
+    out = "PT"
+    if hours:
+        out += f"{hours}H"
+    if minutes:
+        out += f"{minutes}M"
+    if secs or out == "PT":
+        out += f"{secs}S"
+    return out
+
+
+def meta_description(text: str, more: str = "", lo: int = META_MIN, hi: int = META_MAX) -> str:
+    """Fit a meta description into lo..hi chars, cutting only at sentence or word ends.
+
+    Short text is extended with the next sentences from `more` (the episode notes).
+    """
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if len(text) < lo and more:
+        extra = re.sub(r"\s+", " ", more).strip()
+        if extra.startswith(text):
+            extra = extra[len(text):].strip()
+        for sent in SENTENCE_RE.findall(extra + " "):
+            sent = sent.strip()
+            if not sent:
+                continue
+            cand = f"{text} {sent}".strip()
+            if len(cand) > hi:
+                # Next sentence is too long to add whole: add as many words as fit.
+                room = hi - len(text) - 1
+                piece = sent[: room + 1]
+                if " " in piece:
+                    piece = piece[: piece.rfind(" ")].rstrip(" ,;:—–-")
+                if piece and len(text) + 1 + len(piece) >= lo:
+                    text = f"{text} {piece}…" if not piece.endswith((".", "!", "?")) else f"{text} {piece}"
+                break
+            text = cand
+            if len(text) >= lo:
+                break
+    if len(text) <= hi:
+        return text
+    window = text[: hi + 1]
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", window) if m.end() <= hi]
+    ends = [e for e in ends if e >= lo]
+    if ends:
+        return text[: ends[-1]].strip()
+    cut = text[: hi - 1].rstrip()
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut.rstrip(" ,;:—–-") + "…"
 
 
 def strip_ep_prefix(title: str) -> tuple[int | None, str]:
@@ -574,8 +660,18 @@ def head(
     og_image_alt: str = "",
     extra: str = "",
     preload_image: str | None = None,
+    canonical_link: bool = True,
+    noindex_follow: bool = False,
 ) -> str:
     desc = html.escape(description, quote=True)
+    canonical_html = (
+        f'  <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">\n'
+        if canonical_link
+        else ""
+    )
+    robots_html = robots_meta()
+    if noindex_follow and not PREVIEW:
+        robots_html = '<meta name="robots" content="noindex, follow">\n' 
     social = social_meta(
         title=title,
         description=description,
@@ -591,13 +687,13 @@ def head(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {robots_meta()}  <title>{html.escape(title)}</title>
+  {robots_html}  <title>{html.escape(title)}</title>
   <meta name="description" content="{desc}">
-  <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
-{social}  <link rel="icon" href="{asset('favicon.ico')}" sizes="any">
+{canonical_html}{social}  <link rel="icon" href="{asset('favicon.ico')}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{asset('favicon-32.png')}">
   <link rel="apple-touch-icon" href="{asset('apple-touch-icon.png')}">
-  <link rel="preload" href="{asset('assets/fonts/Oswald-Variable.woff')}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{asset('assets/fonts/Oswald-Variable.woff2')}" as="font" type="font/woff2" crossorigin>
+  <link rel="alternate" type="application/rss+xml" title="Voice of Stentor" href="{RSS_URL}">
   <link rel="preload" href="{asset('assets/fonts/source-serif-4-latin.woff2')}" as="font" type="font/woff2" crossorigin>
   {f'<link rel="preload" href="{preload_image}" as="image">' if preload_image else ''}
   <link rel="stylesheet" href="{asset('assets/css/site.css')}">
@@ -963,6 +1059,8 @@ def process_covers(show: dict) -> None:
         w, h = make_webp(raw, covers_dir / f"{ep['slug']}-600.webp", 600, quality=78)
         w2, h2 = make_webp(raw, covers_dir / f"{ep['slug']}.webp", 1000, quality=74)
         share_w, share_h = make_share_wide_jpg(raw, covers_dir / f"{ep['slug']}-share-wide.jpg")
+        make_webp(raw, covers_dir / f"{ep['slug']}-{CARD_THUMB}.webp", CARD_THUMB, quality=78)
+        ep["cover_card"] = f"covers/{ep['slug']}-{CARD_THUMB}.webp"
         ep["cover_grid"] = f"covers/{ep['slug']}-600.webp"
         ep["cover_hero"] = f"covers/{ep['slug']}.webp"
         ep["cover_grid_w"] = w
@@ -1087,6 +1185,45 @@ def listen_nav(show: dict) -> str:
     )
     return f'<nav class="listen" aria-label="Listen">\n        ' + "\n        ".join(links) + "\n      </nav>"
 
+
+
+def episode_file_keys(ep: dict) -> list[str]:
+    """File-name keys for an episode: 05 / 5 / ep-05 for numbered, start-here-N for starters."""
+    sn = ep.get("starter")
+    if isinstance(sn, int):
+        return [f"start-here-{sn}"]
+    n = ep.get("episode")
+    if isinstance(n, int):
+        return [f"{n:02d}", str(n), f"ep-{n:02d}", f"ep-{n}"]
+    return []
+
+
+def find_local_chapters(ep: dict) -> list[dict]:
+    """Chapters from src/chapters/<key>.txt (Spotify-style "(mm:ss) Title" lines).
+
+    Used only when the RSS description has no chapter list, so chapters written for
+    Spotify can still show on the site.
+    """
+    if not CHAPTERS_DIR.is_dir():
+        return []
+    for key in episode_file_keys(ep):
+        path = CHAPTERS_DIR / f"{key}.txt"
+        if path.is_file():
+            chapters = extract_chapters(path.read_text(encoding="utf-8"))
+            if chapters:
+                return chapters
+    return []
+
+
+def breadcrumb_ld(trail: list[tuple[str, str]]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": canonical(path)}
+            for i, (name, path) in enumerate(trail, start=1)
+        ],
+    }
 
 
 def find_transcript(ep: dict) -> Path | None:
@@ -1259,12 +1396,14 @@ def simple_page(
     current: str | None = None,
     show: dict | None = None,
     footer_disclosure: bool = True,
+    extra: str = "",
 ) -> None:
     dest = DIST / path
     dest.mkdir(parents=True, exist_ok=True)
     page = (
         head(
             title=f"{title} — Voice of Stentor",
+            extra=extra,
             description=desc,
             canonical_url=canonical(path),
             **share_defaults(show),
@@ -1285,11 +1424,12 @@ def write_about(show: dict) -> None:
     text = ABOUT_FILE.read_text(encoding="utf-8").strip() if ABOUT_FILE.is_file() else html_to_text(show["description"])
     paras = [p.strip() for p in text.split("\n\n") if p.strip() and not is_ai_voices_line(p)]
     body = "\n".join(f"    <p>{html.escape(p)}</p>" for p in paras)
+    body += f"\n    <p>{html.escape(ABOUT_CADENCE)}</p>"
     body += "\n    " + ai_disclosure()
     simple_page(
         "About",
         "about/",
-        first_sentence(text) or "About Voice of Stentor",
+        ABOUT_DESC,
         body,
         current="about",
         show=show,
@@ -1306,8 +1446,9 @@ def write_subscribe(show: dict) -> None:
     </nav>
     <h2 class="notes-label">RSS feed</h2>
     <p class="rss-url"><a href="{html.escape(show["rss"], quote=True)}">{html.escape(show["rss"])}</a></p>
+    <p class="rss-copy-row"><button type="button" class="btn btn-copy-rss" data-copy-rss="{html.escape(show["rss"], quote=True)}">Copy RSS link</button> <span class="copy-status rss-copy-status" role="status" aria-live="polite"></span></p>
     <p>Other podcast apps: copy the RSS link above, then use “Add by URL” or “Follow a show by URL” in your app and paste it.</p>"""
-    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify or with the RSS feed in any podcast app.", body, current="subscribe", show=show)
+    simple_page("Subscribe", "subscribe/", "Follow Voice of Stentor on Spotify, or copy the RSS feed link to add the daily show in any other podcast app.", body, current="subscribe", show=show)
 
 
 def write_tags(show: dict) -> list[str]:
@@ -1325,14 +1466,28 @@ def write_tags(show: dict) -> list[str]:
             for e in eps
         )
         body = f'    <ul class="tag-list">\n{items}\n    </ul>\n    <p><a class="back" href="{asset("tags/")}">All topics</a></p>'
-        simple_page(names[s], f"tags/{s}/", f"Voice of Stentor episodes about {names[s]}.", body, show=show)
+        n = len(eps)
+        tag_desc = (
+            f"Listen to {n} Voice of Stentor podcast episode{'s' if n != 1 else ''} about {names[s]}: "
+            "practical AI habits, real demos, and tips for keeping a person in charge."
+        )
+        crumbs = breadcrumb_ld([("Home", "/"), ("Topics", "tags/"), (names[s], f"tags/{s}/")])
+        simple_page(names[s], f"tags/{s}/", tag_desc, body, show=show, extra=json_ld_script(crumbs))
         paths.append(f"tags/{s}/")
     if by_tag:
         items = "\n".join(
             f'      <li><a href="{asset("tags/" + s + "/")}">{html.escape(names[s])}</a> ({len(eps)})</li>'
             for s, eps in sorted(by_tag.items())
         )
-        simple_page("Topics", "tags/", "Voice of Stentor episodes by topic.", f'    <ul class="tag-list">\n{items}\n    </ul>', show=show)
+        crumbs = breadcrumb_ld([("Home", "/"), ("Topics", "tags/")])
+        simple_page(
+            "Topics",
+            "tags/",
+            f"Browse all {len(by_tag)} Voice of Stentor topics, from AI agents and voice AI to privacy and security, and find every episode on each subject.",
+            f'    <ul class="tag-list">\n{items}\n    </ul>',
+            show=show,
+            extra=json_ld_script(crumbs),
+        )
         paths.insert(0, "tags/")
     return paths
 
@@ -1382,7 +1537,7 @@ def episode_card(ep: dict, *, with_title: bool = False) -> str:
     title = f'<span class="card-title">{html.escape(ep["short_title"])}</span>' if with_title else ""
     return f"""        <a class="card" href="{href}">
           <div class="frame">
-            <img src="{asset(ep['cover_grid'])}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
+            <img src="{asset(ep['cover_grid'])}" srcset="{asset(ep['cover_card'])} {CARD_THUMB}w, {asset(ep['cover_grid'])} {ep['cover_grid_w']}w" sizes="{CARD_SIZES}" width="{ep['cover_grid_w']}" height="{ep['cover_grid_h']}" alt="{html.escape(ep['cover_alt'], quote=True)}" loading="lazy" decoding="async">
           </div>
           <p class="meta">{badge}<span class="when">{html.escape(when)}</span> {title}{'' if with_title else hook}</p>
         </a>"""
@@ -1478,7 +1633,7 @@ def write_home(show: dict) -> None:
                 "@type": "PodcastEpisode",
                 "name": ep["title"],
                 "url": canonical(ep["path"]),
-                "datePublished": ep["pubDate"],
+                "datePublished": iso_pubdate(ep["pubDate"]),
                 **({"episodeNumber": ep["episode"]} if ep["episode"] is not None else {}),
                 "description": ep["hook"] or html_to_text(ep["description_html"])[:240],
             }
@@ -1488,7 +1643,7 @@ def write_home(show: dict) -> None:
     extra = json_ld_script(series_ld)
     parts = [
         head(
-            title=show["title"],
+            title=HOME_TITLE,
             description=desc,
             canonical_url=canonical("/"),
             **share_defaults(show),
@@ -1498,7 +1653,7 @@ def write_home(show: dict) -> None:
         "<body>\n",
         masthead(current="home"),
         "  <main>\n",
-        f'    <p class="slogan">{html.escape(SLOGAN)}</p>\n',
+        f'    <h1 class="slogan">{html.escape(SLOGAN)}</h1>\n',
     ]
 
     if newest:
@@ -1573,10 +1728,13 @@ def write_home(show: dict) -> None:
 def write_episode(show: dict, ep: dict) -> None:
     dest = DIST / "episodes" / ep["slug"]
     dest.mkdir(parents=True, exist_ok=True)
-    desc = ep["hook"] or first_sentence(ep["description_html"])
-    if len(desc) > 220:
-        desc = desc[:217].rstrip() + "…"
+    desc = meta_description(
+        ep["hook"] or first_sentence(ep["description_html"]),
+        build_notes_text(ep),
+    )
     page_title = f"{ep['short_title']} — {show['title']}"
+    if len(page_title) > 65:
+        page_title = ep["short_title"]
     og = abs_asset(ep.get("share_image") or ep["cover_hero"])
     when = " · ".join(x for x in (ep["date_label"], ep["duration_label"]) if x)
 
@@ -1587,7 +1745,7 @@ def write_episode(show: dict, ep: dict) -> None:
         "description": html_to_text(ep["description_html"]),
         "url": canonical(ep["path"]),
         "image": og,
-        "datePublished": ep["pubDate"],
+        "datePublished": iso_pubdate(ep["pubDate"]),
         "partOfSeries": {
             "@type": "PodcastSeries",
             "name": show["title"],
@@ -1598,6 +1756,7 @@ def write_episode(show: dict, ep: dict) -> None:
         ld["episodeNumber"] = ep["episode"]
     if ep["duration_seconds"]:
         ld["duration"] = f"PT{ep['duration_seconds']}S"
+        ld["timeRequired"] = iso_duration(ep["duration_seconds"])
     if ep["enclosure_url"]:
         ld["associatedMedia"] = {
             "@type": "MediaObject",
@@ -1632,7 +1791,10 @@ def write_episode(show: dict, ep: dict) -> None:
 
     notes = ep["notes_html"] or f"<p>{html.escape(ep['hook'])}</p>"
 
-    extra = json_ld_script(ld)
+    crumbs = breadcrumb_ld(
+        [("Home", "/"), ("All episodes", "episodes/"), (ep["short_title"], ep["path"])]
+    )
+    extra = json_ld_script(ld) + json_ld_script(crumbs)
     html_page = (
         head(
             title=page_title,
@@ -1687,6 +1849,8 @@ def write_404(show: dict) -> None:
             title=f"Page not found — {show['title']}",
             description=desc,
             canonical_url=canonical("404.html"),
+            canonical_link=False,
+            noindex_follow=True,
             **share_defaults(show),
         )
         + "<body>\n"
@@ -1747,6 +1911,29 @@ def write_robots_and_sitemap(show: dict) -> None:
     (DIST / "sitemap.xml").write_text(xml, encoding="utf-8")
 
 
+def build_notes_text(ep: dict) -> str:
+    return html_to_text(ep.get("notes_html") or ep.get("description_html") or "")
+
+
+def pipeline_report(show: dict) -> None:
+    """Log what each new episode still needs: 2+ topic tags, chapters, a transcript.
+
+    Daily pipeline checklist: add 2-4 tags to src/tags.json, put the transcript in
+    src/transcripts/<NN>.txt, and (if the Spotify description has no chapters) put the
+    chapter list in src/chapters/<NN>.txt.
+    """
+    for ep in show["episodes"]:
+        missing = []
+        if len(ep.get("tags") or []) < 2:
+            missing.append("tags (<2)")
+        if not ep["chapters"]:
+            missing.append("chapters")
+        if find_transcript(ep) is None:
+            missing.append("transcript")
+        if missing:
+            log(f"  pipeline: {ep['slug']} missing {', '.join(missing)}")
+
+
 def no_sample_guard(show: dict) -> None:
     # Safety: never write placeholder tiles
     for ep in show["episodes"]:
@@ -1788,6 +1975,10 @@ def main() -> int:
             f"chapters={len(ep['chapters'])}"
         )
 
+    for ep in show["episodes"]:
+        if not ep["chapters"]:
+            ep["chapters"] = find_local_chapters(ep)
+
     tags = load_tags()
     for ep in show["episodes"]:
         if ep.get("starter") is not None:
@@ -1805,6 +1996,7 @@ def main() -> int:
     write_episodes_index(show)
     show["extra_paths"] = ["episodes/", "about/", "subscribe/"] + write_tags(show)
     write_robots_and_sitemap(show)
+    pipeline_report(show)
     log(f"wrote site to {DIST}")
     return 0
 

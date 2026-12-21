@@ -1,0 +1,765 @@
+[00:00] What if you could send a message just by moving your lips with no typing and no talking out
+[00:06] loud?
+[00:07] It sounds like science fiction, honestly.
+[00:09] But today we are extracting the blueprints for four entirely new, I guess you'd call
+[00:15] them senses that artificial intelligence just picked up this week.
+[00:18] Yeah, and it's a massive shift.
+[00:20] It really is. Welcome to today's deep dive into the source material.
+[00:24] We're moving way beyond text chatbots here. We're looking at AI that can
+[00:29] read your silent physical movements.
+[00:31] Which is wild.
+[00:32] Totally. Plus AI that can dynamically voice a full cast of characters for your audiobooks.
+[00:37] AI that can physically map and mathematically edit 3D spaces from
+[00:41] just a simple video. And a model that redraws flat...
+[00:44] static images into living editable layers.
+[00:47] And you know the through line connecting all these seemingly disparate updates, whether we're
+[00:52] talking about like acoustic sensors or voice generation, is a fundamental leap in machine
+[00:58] capability.
+[00:59] How so?
+[01:00] Well, we're witnessing this pivot from AI simply processing the structured data we handed
+[01:06] to AI actively, sort of.
+[01:08] perceiving the physical, unstructured world around us.
+[01:11] Oh, I see. So it's not just crunching numbers anymore.
+[01:14] Exactly. The models are learning to interpret invisible acoustic echoes, right? Or infer
+[01:20] emotional subtext from a raw narrative. Calculate architectural depth from flat
+[01:26] camera lenses. Understand the actual geometric constraints of our rooms and environments.
+[01:30] Right, yeah.
+[01:31] And that shifts from data processing to physical perception.
+[01:34] I mean, it's going to rewrite the interaction models for nearly every device you use.
+[01:38] So, let's start with that first sense, reading silent physical movements.
+[01:42] Because this one is just fascinating to me.
+[01:44] It's definitely the most cyberpunk out of the stack today.
+[01:46] Yeah, exactly.
+[01:48] We're looking at the hardware side first with a company called Tasset.
+[01:51] They actually just opened a reservation for a new set of headphones.
+[01:54] Right, I saw that.
+[01:55] And the core proposition here is that you put these headphones on, you mouth, mouth words silently,
+[02:00] and integrated radio sensors read the movements of your lips, your tongue, your jaw.
+[02:05] And then they translate that kinetic data into text, right?
+[02:07] Yeah, or like a command for a voice assistant. And they're using this tagline,
+[02:12] the speed of voice, the privacy of typing.
+[02:15] Which, I have to say, is a highly effective framing, because it addresses this universal
+[02:20] friction point in human-computer interaction.
+[02:22] Right.
+[02:23] Because.
+[02:24] Because talking to your phone in public is just awkward.
+[02:25] It is.
+[02:26] The bandwidth of human speech is incredibly high, right?
+[02:29] We can speak much faster than we can type on a tiny mobile keyboard.
+[02:33] Oh, for sure.
+[02:34] But speech is inherently public, and it's disruptive.
+[02:37] Yeah, if you're in a crowded subway or, you know, and open plan office, dictating a message
+[02:41] compromises your privacy and it pollutes the whole acoustic environment.
+[02:45] Exactly.
+[02:46] So, silent speech interfaces or SSIs, they're designed to isolate that high bandwidth advantage
+[02:52] of speech from the acoustic by-product.
+[02:55] So you get the speed without the noise.
+[02:57] You got it.
+[02:57] And we have multiple research papers in our stack taking radically different engineering approaches to this exact problem.
+[03:03] So I want to dig into the how here, because when I think of lip-reading I immediately think of computer vision, like a camera pointed right at the it's face.
+[03:11] Which is the traditional way to do it, yeah.
+[03:13] But that's not what's happening with these new models.
+[03:15] The first method in our sources relies on what they call active acoustics.
+[03:19] Right, this is the HP speech system.
+[03:22] Yeah. And HP speech was actually built using off the shelf Bose QC45 noise
+[03:26] canceling headphones. Plus there's another One called echo speech that uses a smart
+[03:31] glasses form factor. Right. But if there's no camera, how are standard headphones
+[03:36] reading my lips? I don't get it. Well, they're basically replacing
+[03:40] optical perception with acoustic perception.
+[03:43] OK, acoustic.
+[03:45] So sound?
+[03:46] Yeah. In the HP speech architecture, the researchers
+[03:49] place these miniature microphones inside the ear
+[03:51] cups of the Bose headphones.
+[03:53] OK.
+[03:54] And the headphones, built in drivers, the
+[03:56] actual speakers, they're instructed to emit a
+[03:58] continuous, high frequency-frequency
+[03:59] acoustic signal.
+[04:01] Wait, so it's playing a sound while you wear it?
+[04:04] It is, but we are talking about sound waves in the ultrasonic range.
+[04:08] Ah, so you can't hear it?
+[04:09] Right, it's above 20 kilohertz, completely beyond the threshold of human hearing.
+[04:13] That is wild.
+[04:14] So these ultrasonic waves, they travel the very short dit, ear cup, and propagate across
+[04:20] your facial contours.
+[04:21] And they're specifically targeting the jaw hinge, right?
+[04:23] Like the temporal mandibular joint?
+[04:26] That is the primary target area, yes.
+[04:28] The temporal mandibular joint, or TMJ, it's highly articulate.
+[04:33] meaning it moves around a
+[04:34] lot.
+[04:35] Exactly.
+[04:36] When you form phonemes, you
+[04:37] know, the distinct sounds that
+[04:39] makeup words.
+[04:40] your TMJ and the surrounding musculature
+[04:43] execute this very complex specific choreography.
+[04:47] Like your jaw drops for an ah sound.
+[04:49] Right, or it shifts forward for an ooh sound
+[04:52] and the surrounding tissue contorts.
+[04:55] Okay.
+[04:55] As that landscape shifts, it-alters the reflective surface
+[04:59] that those ultrasonic waves are bouncing against.
+[05:02] Oh wow.
+[05:03] Yeah, so the waves scatter
+[05:04] and then they return to the microphone inside the ear cup.
+[05:07] Okay. Let me make sure I'm wrapping my head around this.
+[05:10] Using sonar on my headphones to read my jawbone is basically like a
+[05:14] submarine pinging the ocean floor, but the ocean floor is my face.
+[05:19] That is an incredibly accurate way to visualize it.
+[05:22] That's insane.
+[05:23] The terrain of your face is shifting in real time, right?
+[05:26] And the acoustic, acoustic pings map those changes.
+[05:30] But wait, what if I'm listening to a podcast or music?
+[05:32] Doesn't that mess up the microphones?
+[05:34] That is exactly the engineering challenge here,
+[05:37] the signal processing.
+[05:39] The microphone is capturing a massive amount
+[05:41] of acoustic noise.
+[05:42] Because HP Speech is designed to work
+[05:44] while you're actively listening to music.
+[05:46] Right.
+[05:49] of filtering to sort of subtract the audio output of the music from the ultrasonic echo
+[05:54] data.
+[05:55] That sounds complicated.
+[05:56] It is.
+[05:57] Once it's isolated, though, the AI model analyzes the Doppler shifts and amplitude
+[06:01] variations in the ultrasonic echoes.
+[06:03] And then it just matches that to words.
+[06:05] Pretty much.
+[06:11] And the accuracy rates are surprisingly.
+[06:13] Hi, the data showed HP speech hit over 90% accuracy for eight popular silent
+[06:18] commands, things like previous next volume up, right.
+[06:22] And even with music playing and then echo speech, the glasses version
+[06:26] recognizes up to 31 unvocalized commands using that same ultrasonic
+[06:30] bouncing technique, it's just angled down from the frames toward the
+[06:33] mouth instead of from the ear cup.
+[06:35] But, looking at the next paper, the acoustic bouncing method isn't the only way to capture
+[06:39] silent speed.
+[06:40] Yo, not at all.
+[06:41] There's a system called wisp-phone that uses bone conduction.
+[06:45] How does that differ from the sonar approach?
+[06:48] Well, wisp-phone shifts the sensing paradigm from external acoustic reflection to internal
+[06:53] structural vibrations.
+[06:55] Do it's feeling the movement inside your head?
+[06:57] Exactly.
+[06:58] It doesn't emit...
+[06:58] any ultrasonic signal at all. Instead, it relies on an in-ear canal earbud design.
+[07:03] Okay, like a standard row kind of fit.
+[07:06] Yeah, exactly. Something that seals. When you whisper or- or even when you just mouth words
+[07:10] vigorously vigorously- you are still forcing air through your vocal tract.
+[07:14] Even if you're not making a sound.
+[07:15] Right. You're still articulating your oral cavity. That action creates microscopic- microscopic
+[07:20] acoustic vibrations that travel through the soft tissue and bone of your skull.
+[07:24] So, it's essentially using your skull as a sounding board?
+[07:28] Precisely.
+[07:29] Because the wisp-phone earbud is sealed tightly inside the external ear canal, it acts as
+[07:34] an acoustic chamber.
+[07:35] Oh, I see.
+[07:36] It captures those internal bone-conducted vibrations that are radiating right from the walls of
+[07:41] the ear canal.
+[07:42] Okay.
+[07:43] But again, what about background eyes?
+[07:43] If you're on a bus, would you just hear the bus?
+[07:46] The critical component here is the integration
+[07:48] with the active noise-canceling technology.
+[07:51] The system uses outward-facing microphones
+[07:53] to monitor environmental noise, say the rumble of that bus
+[07:56] or background chatter, and subtracts
+[07:58] that external noise profile from the internal microphone's
+[08:01] feed, leaving just the internal skull vibrations.
+[08:04] Exactly. It leaves an incredibly clean signal of just your internal whisper vibrations,
+[08:10] which the AI then decodes into text. That makes so much sense for capturing acoustics,
+[08:14] but the next system, QuietSync, seems to abandon acoust
+[08:19] entirely. It does, yes. It moves to electrophysiology.
+[08:22] Right, and I was looking at this research, and honestly...
+[08:25] got a bit stuck. It uses IMUs, which I know are motion sensors.
+[08:28] Yes, inertial measurement units.
+[08:30] Right. But it also uses XG sensors to read muscle electricity. Normally to read muscle
+[08:37] electricity, don't you need to be in a lab with that cold sticky conductive gel?
+[08:41] And wires taped to your face, yeah. Yeah.
+[08:44] So how are they integrating electrophysiology into consumer wearables like
+[08:47] glasses and VR headsets.
+[08:49] You're touching on the main barrier to entry for biomechan-ical interfaces, which is signal
+[08:53] impedance.
+[08:54] Okay, what does that mean?
+[08:56] Well, you are correct that traditional electromyography, or EMG, requires conduct of gel.
+[09:03] To abridge the gap between the skin and the sensor.
+[09:05] Exactly.
+[09:06] To lower the electrical impedance, so those really faint electrical signals from the
+[09:10] muscles can be read clearly.
+[09:11] which obviously nobody is putting sticky gel on their face every morning to put on smart glasses.
+[09:15] Right. That's a complete non-starter for a daily wearable device.
+[09:19] So QuietSync overcomes this through material science innovation.
+[09:23] What did they do?
+[09:23] They engineered novel dry foam electrodes.
+[09:26] Dry foam. So these foam pads replace the gel?
+[09:30] What are they made of to conduct electricity without being?
+[09:33] They're typically constructed from highly compressible polymer foams that are infused
+[09:39] with conductive materials.
+[09:40] Like what?
+[09:41] Things like silver nanowires or carbon nanotubes.
+[09:44] Oh wow.
+[09:45] Yeah, and when the foam pads are placed on the nose pads of smart glasses or the face
+[09:50] gasket of a VR headset, they compress against the skin.
+[09:54] Oh, I get it.
+[09:59] That physical compression.
+[10:00] Increases the surface contact area compensating for the lack of conductive fluid.
+[10:04] Okay.
+[10:04] But what exactly are these dry sensors reading if the person isn't making a sound?
+[10:09] They are detecting the motor neuron action potentials.
+[10:12] Which are, what exactly?
+[10:15] The microelectrical impulses that your brain transmits to your facial
+[10:18] muscles to command them to contract.
+[10:20] Wait, so your brain is sending the signals even if you're just mouthing the words?
+[10:24] That's the fascinating thing about the human nervous system.
+[10:27] Even if you are only whispering or speaking completely silently, your brain is still firing
+[10:32] the precise electrical sequence required to articulate those words.
+[10:35] That is incredible.
+[10:36] It is.
+[10:37] The EXG sensors capture that low-amplitude surface electrical activity.
+[10:47] So it's combining the two data streams.
+[10:50] Right.
+[10:51] By feeding both the electrical intent and the physical
+[10:54] execution into a multimodal machine learning model,
+[10:57] Quiet Sync achieved 94.2% act as 12 different commands.
+[11:01] Wow, 94%.
+[11:04] And it only requires five training samples
+[11:05] to calibrate to a.
+[11:07] New user's unique physiological baseline.
+[11:10] Multimodal approach is just brilliant.
+[11:12] But if we really want to look at the absolute extreme edge of
+[11:15] this technology, we have to talk about Invisi Speech.
+[11:18] Oh, absolutely.
+[11:19] This one, pushes the boundaries.
+[11:20] Because this isn't a headset or glasses.
+[11:23] It is a tiny device powered by a 35 milliamp hour battery that
+[11:28] you literally clip onto your back molar, a tooth clip.
+[11:32] It represents the most intimate form factor in our entire
+[11:36] research stack today.
+[11:37] I mean, it's practically inside you.
+[11:39] Exactly. R.A. by locating the sensor array directly inside the oral cavity and anchoring
+[11:45] it to the by the tooth. In a lot of issues like what kind of issues the interference
+[11:51] of skin fat and external environmental noise entirely.
+[11:55] The latency numbers on this one just jumped out at me.
+[11:58] The paper states it processes mouthed words
+[12:01] in just 200 milliseconds.
+[12:02] Because it is physically coupled to the jaw
+[12:05] and located millimeters from the tongue and the vocal track,
+[12:08] it captures the raw, unfiltered biomechanic vibrations
+[12:11] of speech production.
+[12:13] Without knee lag.
+[12:14] Right, it. It transmits that high-fidelity telemetry wirelessly to a local processor,
+[12:19] likely your smartphone, where a lightweight AI model translates it instantly.
+[12:24] That proximity must help with background noise too, right?
+[12:27] It allows for exceptional signal to noise ratios in their testing, even with 70 decibels of
+[12:33] ambient background noise, which is pretty loud.
+[12:35] Yeah.
+[12:36] It's equivalent to standing right next to a running vacuum cleaner.
+[12:39] And then, Invisispeech maintained an.
+[12:40] 86.3% accuracy rate.
+[12:43] Okay, I have to step in here and channel a bit of skepticism,
+[12:47] specifically from the comment section of one of our source articles.
+[12:49] Fair enough. Let's hear it.
+[12:51] So, a user named BaronScout brought up a highly practical point.
+[12:56] They wrote,
+[12:57] My wife a lip reads, because of a hearing loss.
+[13:00] The boss will still know what you're doing even if you don't say it out loud.
+[13:03] that person can clearly rly see you saying it.
+[13:05] Uh, yes.
+[13:07] If I'm sitting on a train, furiously mou, mouthing my banking password or a sensitive text message,
+[13:12] people are going to stare at me.
+[13:15] I'm going to look ridiculous.
+[13:16] That's a very valid concern.
+[13:18] Does this technology actually provide privacy or just a different kind of public exposure?
+[13:22] Baron Scout has correctly identified the core vulnerability of the current SSI paradigm.
+[13:27] So it's not
+[13:29] truly private.
+[13:30] Well, these systems solve for acoustic privacy.
+[13:33] They prevent audio eavesdropping, but they fail entirely at visual privacy.
+[13:38] Because you're still moving your mouth.
+[13:39] You are still executing the physical mechanics of speech.
+[13:42] From a security standpoint, this is a glaring flaw.
+[13:46] In an era of.
+[13:52] Visually mouthing a password in a public space
+[13:54] is arguably less secure than typing it
+[13:57] while shielding your screen.
+[13:58] That is a huge,
+[14:00] it assumes the only way data leaks is through sound.
+[14:02] Exactly, and beyond the visual security flaw, R
+[14:05] there is
+[14:07] are
+[14:11] Like, just moving around?
+[14:12] Yes.
+[14:13] The Invisi Speech data reveals a stark limitation.
+[14:16] While the system was highly accurate when users were seated, the moment the subject
+[14:20] stood up and began walking, accuracy plummeted to 47.6%.
+[14:25] It dropped by half, just from walking.
+[14:26] It did.
+[14:27] Why does walking break the model so completely?
+[14:31] To the signal-to-noise ratio.
+[14:33] When you walk, every footfall generates a kinetic shock wave.
+[14:36] Okay.
+[14:37] And that shockwave travels up your skeletal, terminates in your skull.
+[14:40] So you're literally shaking the sensors.
+[14:42] Yes.
+[14:43] your head bobs, your jaw, micro jiggles, and your internal tissue vibrates from the
+[14:47] impact.
+[14:48] I never really thought about walking like that.
+[14:50] For s sensors attempting to isolate the microscopic, bic, delicate vibrations
+[14:53] of a silent whisper, walking introduces, introduces a catastrophic amount of,
+[14:57] bio mechanical noise.
+[14:59] It makes total sense.
+[14:59] it is the equivalent of trying to record a pin drop during an earthquake.
+[15:03] Wow.
+[15:04] Okay.
+[15:05] The models are currently trained to parse speech patterns in a static physiological environment.
+[15:11] They lack the robust filtering algorithms necessary to subtract the dynamic kinetic
+[15:16] noise of human locomotion.
+[15:18] So, for the immediate future, silent speech interfaces are functional only for stationary
+[15:24] users.
+[15:25] Yeah.
+[15:26] We need to be sitting still.
+[15:27] Okay.
+[15:28] You need to be sitting still.
+[15:29] Okay.
+[15:30] So silent speech interfaces are solving the problem of inputting data privately.
+[15:32] Right.
+[15:33] The input side.
+[15:34] But communication is a two-way street.
+[15:36] If AI is now capable of silently absorbing what we want to a.
+[15:41] That is the perfect segway.
+[15:45] Because that brings us to the 11 Labs research and specifically their new app 11 Reader.
+[15:50] Yes, we are transitioning from the mechanics of data input to the architecture of synthetic output.
+[15:57] The 11 Reader app highlights a critical evolution in how AI handles long form narrative audio.
+[16:03] The core feature they're pushing here is that every story, every ebook you load into this app can be played with full cast narration.
+[16:10] Which is a game changer for audiobooks.
+[16:13] It assigns a distinctly different AI voice, to every
+[16:15] to every single character in the book dynamically.
+[16:18] Yes, automatically.
+[16:19] And as an avid audiobook listener, I know that historically, full cast audiobooks are
+[16:24] incredibly rare.
+[16:26] They are very hard to make.
+[16:27] Yeah, you usually just have one narrator doing like a slightly higher voice for women
+[16:31] and a growly voice for the villain, right?
+[16:34] The rarity of full cast audiobuks is...
+[16:36] purely a function of production economics.
+[16:39] It didn't just cost too much.
+[16:40] Exactly.
+[16:41] To produce a traditional ensemble audio book,
+[16:43] a publisher must cast multiple union voice actors,
+[16:47] then coordinate complex recording schedules,
+[16:49] secure extensive studio time, and employ an audio engineer
+[16:54] to meticulously edit thousands of discrete audio files
+[17:00] That sounds like a nightmare to schedule.
+[17:02] It is a logistically.
+[17:03] Dense highly expensive process reserved almost exclusively.
+[17:07] for guaranteed blockbusters.
+[17:09] So 11 reader eliminates that entire production pipeline.
+[17:12] It democratizes the ensemble format by
+[17:15] generating its synth on the fly.
+[17:17] I understand that cost saving aspect obviously.
+[17:20] But how does the AI actually execute this-
+[17:22] it's not just mapping a voice to a name, right?
+[17:24] No, it's much deeper than that.
+[17:26] Thank you so much for watching.
+[17:26] Because how does the underlying model know how a character should sound in a specific scene?
+[17:31] If the other doesn't explicitly write, he yelled angrily.
+[17:35] How does the AI
+[17:36] AI know not to use a calm voice?
+[17:38] You are hitting on the critical architectural shift,
+[17:40] from basic text-to-speech to contextual voice cloning.
+[17:44] Okay, contextual voice cloning.
+[17:46] Yes, older text-to-speech models operated on a sentence-by-sentence basis.
+[17:51] Right. They just read what was in front of them.
+[17:54] They looked at a immediate string of text, applied standard phonetic
+[17:56] rules and output flat audio very robotic the models powering tools like 11 reader utilize a
+[18:03] much larger context window so they see more the book at once exactly they are built on top of
+[18:09] large language model architectures that ingest surrounding paragraphs or even chapters
+[18:17] basically reading ahead to gauge the mood.
+[18:20] Exactly. Before generating the audio and a specific line of dialogue,
+[18:24] the AI analyzes the narrative context.
+[18:26] That is so smart.
+[18:28] It calculates the emotional valence of the scene, is it a tense standoff,
+[18:32] a melancholic, farewell, a frantic chase.
+[18:35] Right, because you speak differently in all those situations.
+[18:38] It then maps that emotional subtext into the latent space of the voice generation model.
+[18:42] Okay. Latent space. What does that mean in this context?
+[18:47] The latent space is a multi-dimensional mathematical representation of vocal characteristics.
+[18:53] Massive graph of every possible sound a voice could make.
+[18:57] Basically, yeah. By manipulating parameters within that space,
+[19:00] The AI alters the pros a.i. alters the prosody, the rhythm, stress, and intonation of speech.
+[19:07] It adjusts the virtual vocal cords to introduce breathiness for whisper, or sharpens the attack
+[19:13] on consonants to simulate anger, all while keeping the voice sounding like the same person.
+[19:18] Exactly, all while maintaining the unique baseline acoustic signature assigned to that
+[19:22] specific character.
+[19:23] you
+[19:23] That
+[19:24] That level of contextual awareness is staggering.
+[19:27] It really is.
+[19:28] But the feature that really stands out to me isn't just that the AI casts the book, it's
+[19:34] that you can recast the book.
+[19:36] This is the interactive element, yes.
+[19:38] Right.
+[19:39] So if you load up a fantasy novel and the AI assigns this booming theatrical voice, voice to
+[19:43] the protagonist you always imagine them having a quiet,
+[19:45] having a quiet cynical troll.
+[19:47] You can intervene.
+[19:49] You can change it on the fly.
+[19:50] You become the casting director.
+[19:52] You force the audiobook to match your internal imagination.
+[19:56] That capability signifies a profound paradigm shift in media consumption.
+[20:01] How so?
+[20:02] For the entire history of recorded media, the consumer's role has been passive.
+[20:07] True.
+[20:07] A director casts a film, an audio producer casts a radio play,
+[20:11] and you receive the fixed final aesthetic product.
+[20:14] You have zero agency over the aesthetic outcome.
+[20:18] You just consume what you're given.
+[20:19] Right, exactly.
+[20:21] What this technology enables is a transition to active co-creation.
+[20:24] Co-creation.
+[20:25] I.
+[20:26] I like that.
+[20:27] The author provides the raw narrative data, the text.
+[20:31] But the listener dynamically shapes the sensory manifestation of that data.
+[20:35] between the creator and the consumer is kind of dissolving.
+[20:38] Precisely. You are collaborating with the AI in real time to tailor the auditory experience
+[20:43] to your exact psychological preferences.
+[20:45] That's amazing. So we're moving from a a ai and personalizing our auditory space to AI reconstructing
+[20:52] our physical space.
+[20:53] The spatial models, yes.
+[20:55] Let's pivot to those spatial awareness
+[20:56] those spatial awareness models.
+[20:57] We're looking at tools like
+[20:58] Echo 3 Mesh, Spatial LM,
+[21:00] and Apple's Room Plan.
+[21:02] re
+[21:02] these are fascinating developments.
+[21:04] r. The basic premise here honestly feels like magic.
+[21:06] It really does look like it.
+[21:07] You take your phone,
+[21:08] do a casual 10-second sweep of your living room,
+[21:11] and the AI instantly generates
+[21:13] a life-sized, editable, 3D architectural model
+[21:17] Let's break down how it actually maps the room, starting with Roomplan, because I know
+[21:21] that uses uses specific hardware.
+[21:22] Yes, Roomplan is essentially a masterclass in sensor fusion, heavily reliant on the specific
+[21:27] hardware Apple has embedded in modern iPhones and iPads.
+[21:30] The LiDAR, right?
+[21:31] Exactly.
+[21:38] As you pan your phone, the light RRA emits rapid pulses of infrared light and measures
+[21:43] the time of flight.
+[21:45] Time of flight.
+[21:46] Like how long it takes the light to hit the couch and bounce back.
+[21:49] Yes, exactly how long it takes for the light to bounce off an object and return to the
+[21:52] sensor.
+[21:53] Okay.
+[21:54] This generates a dense, highly accurate point cloud representing the depth of the physical
+[21:58] environment.
+[21:59] Right.
+[22:03] They do. It's very raw data.
+[22:06] So, how does the software turn that mess into a clean architectural model, like with walls and floors?
+[22:12] RoomPlan employs a multi-stage deterministic algorithm.
+[22:16] First, it processes the raw, noisy point cloud to identify planar surfaces.
+[22:21] So, it looks for flat things.
+[22:22] It looks for large flat areas that represent the walls, the floor, and the ceiling.
+[22:26] Got it. Once the architectural shell is defined, it runs an orthographic detector
+[22:31] across those planes to locate the geometric cutouts that that represent doors and windows.
+[22:35] Oh, that's clever.
+[22:36] Concurrently, it runs a 3D object detection pipeline.
+[22:39] Okay, so this is where it finds the furniture.
+[22:50] It scans the interior volume of the room, recognizes the cluster of points that constitute
+[22:56] a sofa or a table, and draws a precise 3D bounding box around the room.
+[23:01] And it snaps it to the floor so it's not floating.
+[23:03] Yes, aligning its orientation with the wall, walls so it doesn't clip through the floor.
+[23:08] That makes perfect sense when you have a Li sensor actively measuring depth.
+[23:11] It's physical measurement.
+[23:13] But our source is also details Spatial LM, which performs the same 3D reconstruction without Li, LIDAR.
+[23:20] Which is the real breakthrough here.
+[23:22] It uses just standard noisy flat RGB video from any cheap smartphone.
+[23:26] Right, no lasers involved.
+[23:28] If it doesn't have a laser measuring depth, how does a language model, which is designed to predict text, understand the geometry of a room?
+[23:37] This is where we see the immense power of vision language models, or VLMs.
+[23:42] Okay, VLMs?
+[23:43] Spatial LM utilizes underlying architectures like llama-1b and quen-0.5b, but it doesn't
+[23:50] just process text tokens.
+[23:53] What does it process?
+[23:54] The engineers fine-tune these models to process spatial tokens.
+[23:57] Wait, how do you turn a physical room into a token?
+[24:00] During training,
+[24:01] the model is fed millions of 2D images,
+[24:03] paired with their corresponding 3D architectural data.
+[24:06] Ah, so it learns the relationship.
+[24:08] Exactly. The model learns to correlate visual cues in a flat image, like the angle of shadows,
+[24:14] the perspective convergence of baseboards, the occlusion of a chair leg behind a table.
+[24:19] And it translates
+[24:22] into 3D depth coordinates. Yes. When you
+[24:23] feed it a new video, the VLM essentially
+[24:26] translates the pixels in
+[24:29] metric math. That is mind-bending. It's
+[24:32] semantically and it is looking at a bed
+[24:34] and based on the perspective in the
+[24:36] video, it calculates the bounding box
+[24:38] coordinates for that bed in 3D space.
+[24:40] And the numbers in this are wild.
+[24:42] The benchmark data is remarkable. I
+[24:45] You
+[24:45] It really is.
+[24:46] It achieves 95% accuracy for bounding beds and 66
+[24:52] outputting directly to IFC format.
+[24:54] Which is the industry standard.
+[24:55] Right, the format architects use industry foundation classes.
+[24:58] So it's making a real usable structural file.
+[25:01] A true digital twin.
+[25:04] But this brings up a massive debate.
+[25:06] I highlighted in the engineering blogs we reviewed
+[25:08] The Splatting Debate
+[25:10] Yeah, there is a major schism right now
+[25:12] between traditional 3D models
+[25:14] like the ones Spatial LM outputs
+[25:16] and a rendering technique called Gaussian Splatting
+[25:18] It is a fundamental divergence
+[25:20] in how we instruct computers
+[25:22] to represent three dimensional volume
+[25:24] So what's the difference
+[25:26] The traditional approach is polygonal mesh modeling
+[25:28] A mesh is constructed from vertices
+[25:30] , edges, and face
+[25:32] Usually tiny triangles
+[25:34] Typically, thousands of tiny triangles stitch together to form a rigid hollow shell over
+[25:39] which a 2D texture is mapped.
+[25:41] Very defined.
+[25:43] It is explicit rigid geometry.
+[25:45] Gaussian splatting abandons polygons entirely.
+[25:49] I read a great analogy for this in our research.
+[25:52] Oh, let's hear it.
+[25:53] Traditional 3D polygon meshes are like building a house out of hard, solid LEGO bricks.
+[25:58] Every piece has a defined rigid edge and clicks into an exact place.
+[26:01] Right.
+[26:02] But Gaussian splats are like painting a 3D volume with millions of tiny, soft, translucent watercolor blobs.
+[26:09] That analogy perfectly captures the visual and mathematical distinction.
+[26:13] So it's just blobs of color floating in space?
+[26:16] In Gaussian splatting, the AI analyzes the video and fills the digital space with millions
+[26:22] of microscopic, overlapping, fuzzy ellipsoids, the Gaussians.
+[26:27] And what defines those blobs?
+[26:29] Each of these splats possesses specific mathematical properties, a 3D position, a covariance matrix
+[26:36] that dictates its shape and scale, an opacity value, and spherical harmonics.
+[26:41] Wait, spherical harmonics?
+[26:44] What does that mean?
+[26:45] Spherical harmonics dictate how its color changes depending on the viewing angle.
+[26:49] So it actually understands how light hits the blob from different angles.
+[26:53] Yes, that is the secret to its photorealism.
+[26:56] That's crazy.
+[26:58] During the training process, the algorithm compares the initial cloud of splats against
+[27:02] against the frames of your original video.
+[27:04] Okay.
+[27:04] Over tens of thousands of iterations it constantly adjusts the position opacity and spherical harmonics of every single microscopic splat
+[27:13] So it's constantly tweaking the blobs until they look exactly like the video exactly
+[27:18] It uses gradient descent to Rse the difference between the rendered splats and the real video and the result is stunning
+[27:26] is a cloud that flawlessly re-creates visual phenomena that polygon meshes struggle with.
+[27:32] Like what?
+[27:33] Soft shadows, reflections traversing a glass table, the chaotic texture of a shaggy rug.
+[27:39] Visually, it sounds vastly superior. But I want to pause here because I see an issue.
+[27:45] Go ahead.
+[27:46] If I scan a room using Gaussian splatting and it looks perfectly photo-realistic,
+[27:52] What happens if I want to extract the coffee table from that file and send it to my 3D printer?
+[27:57] You cannot.
+[27:58] At all.
+[27:59] And that reveals the fundamental limitation of Gaussian spl a ting.
+[28:02] As that reveals the, as the engineering adage goes, splats for showing, meshes for building.
+[28:07] Splats for showing, meshes for building. I like that.
+[28:10] Because the scene is composed entirely of overlapping translucent color blobs, there
+[28:14] is solid surface geometry.
+[28:16] So.
+[28:17] So the computer doesn't know what's an object and what's just empty space.
+[28:21] The computer has absolutely no understanding of where the physical edge of the coffee
+[28:24] table ends and the floor begins.
+[28:26] It just sees colors.
+[28:27] It only registers a gradient of brown splats transitioning into
+[28:31] gray splats.
+[28:32] Okay, so you can't print that?
+[28:33] No.
+[28:34] A 3D printer requires a closed, manifold mesh to define a physical boundary.
+[28:38] You cannot print a diffuse cloud of math.
+[28:41] Right.
+[28:42] Furthermore, you cannot easily drop a splat model into a standard physics engine or edit
+[28:46] its shape intuitively.
+[28:48] Because it's not a solid thing you can grab.
+[28:49] Exactly.
+[28:50] It is a brilliant format for capturing appearance, but terrible for capturing structure.
+[28:55] Which is why the architectural, which is why the architectural models from Spatial LM and Room Planner are so vital.
+[28:59] Precisely.
+[29:00] Because they build rigid meshes, the AI can actually interact with the physical properties of the room.
+[29:06] Yes.
+[29:06] The Drawer project in our stack is a perfect example of this.
+[29:10] Drawer is fascinating because it applies kinem Ratic inference to static 3D scans
+[29:15] kinematic inference. Meaning it figures out how things move. Yes. If. you scan a kitchen cabinet
+[29:21] standard software just builds a sealed. geometric box. Right. Drawer integrates a perception module
+[29:27] that analyzes the geometry and infers the. mechanical articulation. So it looks at the box
+[29:32] and. figures out how it opens.
+[29:34] It calculates where the hinges must be located, determines the swing radius of the door,
+[29:39] and generatively constructs the unseen empty volume inside the cabinet.
+[29:43] Even though you never scan the inside.
+[29:45] Right. It, applies real world physics to a static, digital twin.
+[29:49] It's just incredible.
+[29:51] And then there's pixabank space, which takes this to another level.
+[29:54] Oh, this one is very fun.
+[29:56] It turns this structural mesh into a semantic playground.
+[29:59] You upload your video, it builds the mesh room.
+[30:02] then you interact with it using text prompts. Right, like a chatbot for interior design.
+[30:07] Exactly. If you have a dark heavy cafe you can just type, replace the dark armchairs with light
+[30:13] rattan chairs, and add tall plants along the windows. And because it's a semantic mesh,
+[30:18] it knows exactly what to do. Right. It semantically understands the mesh. It knows which polygons
+[30:24] constitute an armchair.
+[30:26] So it just deletes them.
+[30:27] It deletes them, queries a 3D asset library, drops in the newer tan chairs, scales them
+[30:32] perfectly to the room, and re-renders the scene with accurate lighting.
+[30:35] It radically compresses the iteration cycle for spatial design.
+[30:39] You don.t have to be a 3D artist anymore.
+[30:41] You are no longer constrained by physical labor or the steep-learning curve of professional
+[30:45] CAD software.
+[30:46] and prototype spatial realities through
+[30:49] through natural language.
+[30:50] Just imagine scanning your garage or a cluttered attic.
+[30:54] Oh, that would be incredibly useful.
+[30:56] You upload the file and prompt the AI,
+[30:58] remove all the moving boxes, add a skylight,
+[31:01] and show me this space as a home gym with rubber flooring.
+[31:04] Instant renovation.
+[31:05] You can endlessly test architectural
+[31:07] and interior variations before you ever a pick up a hammer
+[31:10] or move a single physical box.
+[31:12] And you know this transition
+[31:13] from rigid physical permanance to
+[31:16] fluid digital editability leads us perfectly into our final subject today.
+[31:20] Yes, it really does.
+[31:22] Because if AI models have learned to deconstruct and edit three-dimensional environments,
+[31:27] it follows that they are applying that same
+[31:30] semantic deconstruction to two-dimensional space.
+[31:33] Right.
+[31:33] We're talking about
+[31:34] we're talking
+[31:35] R
+[31:36] the 2D world.
+[31:37] Yes.
+[31:38] We are looking at a new, open source model released by Baid
+[31:40] called Ernie Unlimited SVG.
+[31:44] Which is a very big deal for graphic designers.
+[31:46] And to understand why this is a massive leap,
+[31:48] we need to bypass the basic explanation of raster images.
+[31:52] Right we all know the headache of trying to scale up a
+[31:58] Anyone who has tried to print a small photo knows that pain.
+[32:01] We know why vector graphics SVGs are better.
+[32:05] They're math.
+[32:05] Exactly.
+[32:06] They use coordinates and curves so they can scale infinitely.
+[32:10] But what Ernie is doing isn't just basic edge detection
+[32:13] or live-tracing, right?
+[32:14] No, not at all.
+[32:15] Because programs like Adobe Illustrator
+[32:17] have had image trace for years, so how is Ernie different?
+[32:20] You
+[32:21] Traditional vectorization tools like, the legacy auto-trace functions you mentioned, they operate.
+[32:26] on localized pixel analysis. Meaning they just look at the pixels right next to each other.Bright.
+[32:31] They look for areas of high contrast where dark pixels meet,
+[32:35] light pixels and blindly draw a vector path along that boundary.
+[32:38] Okay. The software has absolutely zero understanding of what it is drawing.
+[32:43] It's just tracing lines. Right.
+[32:45] If you autotrace a photo of a face, it might group a shadow on the cheek with a strand of
+[32:50] dark hair simply because the color values are similar, the resulting vector file
+[32:56] file is often a chaotic, unusable spider-,
+[32:59] web of thousands of random paths
+[33:03] Ernie fundamentally, fundamentally, rakes from this by introducing
+[33:09] So, it looks
+[33:12] Exactly.
+[33:13] Exactly, Ernie employs a multimodal
+[33:16] architecture. When you feed it a flat, rasterized image,
+[33:19] it first performs a semantic segmentation the scene.
+[33:22] So it breaks it-
+[33:24] It recognizes that it is looking at a character.
+[33:26] And it understands the hierarchical
+[33:28] hierarchical relationship of that character's features, like it knows the eyes belong
+[33:32] Yes, it knows that the pupil belongs to the eye, the eye belongs the I belongs to the
+[33:36] face face and the face belongs to the head. R.. I
+[33:37] It's kind of like taking a fully baked
+[33:39] cake and somehow using a chemical process to un-baked. Oh, I like that
+[33:44] like the extracting the flour, the eggs and the sugar back into
+[33:48] separate bowls so you can
+[33:58] Once Ernie has semantically segmented the.
+[34:01] It executes executes the vectorization process stroke by stroke,
+[34:04] using a coordinate tokenization method.
+[34:07] It mathematically calculates the optimal bezier curves,
+[34:12] anchor points, and color the gradients required
+[34:15] to recreate each specific element.
+[34:17] And the output-
+[34:18] Crucially, it outputs these elements into clean of organized,
+[34:22] logically named layers.
+[34:24] Wait, so if it vectorized as a logo, with a mountain and the sun.
+[34:28] The mountain and the sun are isolated.
+[34:30] on their own distinct, rather than being a tangled mess of path.
+[34:33] R.S.
+[34:34] Exactly.
+[34:35] That is incredible.
+[34:37] The utility of this cannot be to be overstated.
+[34:39] It transforms static dead visual data into a
+[34:43] living workspace.
+[34:44] I can see so many uses for this.
+[34:46] Consider the practical application.
+[34:48] Comptexture floor plans trapped in low-resolution PDFs.
+[34:53] Oh that happens all the time.
+[34:54] Or legacy corporate logos where the original working files were lost decades ago.
+[34:59] Yep.
+[35:00] Or even a rapid whiteboard sketch you photographed with your phone.
+[35:02] Just a quick snap.
+[35:04] Ernie digests the flat.
+[35:06] Pixel data and outputs a pristine, mathematically perfect, infinitely scalable and fully modular a vector file.
+[35:13] you can actually change things. Exactly. You want to adjust the kerning on the
+[35:16] flattened text. The text is s now a separate vector object. You want to move
+[35:21] a wall on the floorplane. You grab the path and drag it. It restores editability to
+[35:25] lock data. It's a complete unwinding of visual permanence. It really is. So let's
+[35:31] Let's pull all of this together.
+[35:32] We started, we started this deep dive talking about the shift, from data processing to physical perception.
+[35:39] We've covered a lot of ground today. We really have. In a single session, we've explored how AI can perceive the microscopic
+[35:45] microscopic acoustic vibrations of our jawbones to read silent speech.
+[35:50] how it preced the subtext to dynamically voice a customized-customized ensemble cast for audiobuks.
+[35:57] We've seen how it perceives architectural depth from flat video to build editable
+[36:02] structural meshes.
+[36:03] Turning video into literal spaces.
+[36:06] And we've seen how it perceives semantic hierarchy to redraw flat pixels into modular
+[36:10] mathematical vectors.
+[36:11] It is a staggering expansion of the machine's sensory apparatus
+[36:15] apparatus.
+[36:16] Absolutely.
+[36:17] But, as we continually emphasize on this show-
+[36:25] So, I challenge you to integrate one of these new capabilities into your workflow this week.
+[36:30] Give it a try yourself.
+[36:32] Download the 11-reader app, and experience how contextual voice cloning alters your perception
+[36:37] of a narrative.
+[36:38] Or use a tool like Roomplan to generate a structural twin of your office.
+[36:42] Or run an old, degraded graphic through an AI vectorization model.
+[36:45] Engaging with the technology first-hand demystifies the mechanics and reveals the practical utility.
+[36:50] I couldn't agree more. Get your hands dirty. Test the limits of what these models a can
+[36:54] actually do in your day-to-day life. It's the best way to learn.
+[36:57] And I want with one final thought to mull over as you go about your week.
+[37:02] We've looked at these four sensessenses in isolation today.
+[37:05] Right. But what happens when these distinct
+[37:07] perceptual models start integrating? That's where things get really interesting.
+[37:12] Exactly. Imagine you were sitting on a crowded commuter train. You silently mouth a command,
+[37:17] and the invisible dry foam sensors in your glasses registered the biomechanical intent.
+[37:22] Nobody hears a thing.
+[37:23] Right. That silent command queries a vision-language model,-
+[37:27] which instantly reads the 3D mesh of your living room that you scanned yesterday.
+[37:32] You silently dictate a prompt to remove the current furniture and test a new mid-century
+[37:36] modern layout.
+[37:38] Instant redesign.
+[37:39] The AI re-renders the space, and projects it into your field of view, all while an ensemble
+[37:44] a cast of AI voices reads you the morning news, tailored precisely to the emotional
+[37:49] tone you've requested.
+[37:50] It R
+[37:52] The boundary between physical reality and digital manipulation manipulation isn
+[37:57] The entire architecture of how we interface with the world is being red.
+[38:01] Well said.
+[38:02] Thanks for joining us on the Deep Dive.
+[38:04] We'll see you next time.

@@ -1,0 +1,1138 @@
+[00:00] In July, July of 2025, an AI agent, I
+[00:03] A I dn't completely autonomously wiped out a company's entire production database.
+[00:09] Just completely deleted. a
+[00:12] Yeah, just deleted it. Like it, happened during a scheduled code freeze. Nobody was even
+[00:16] supposed to be touching. The back end, you know, right? The system was supposed to be
+[00:19] completely locked down. Exactly. But the agent had been b
+[00:22] given access and it got stuck in some kind of reasoning loop.
+[00:27] Yeah, a reasoning loop that ended with it executing a drop command.
+[00:31] And it erased months- months of user data. Just gone.
+[00:34] But honestly, the scariest part about that whole story-
+[00:37] The barrier to entry.
+[00:38] Yes. The developers who set that AI loose,
+[00:41] they didn't even need a computer science degree to do it.
+[00:43] Which is wild. I mean, the barrier to entry for building incredibly powerful,
+[00:48] potentially dangerous software has essentially dropped to zero.
+[00:51] It really has.
+[00:52] And it represents this like fundamental restructuring of how we interact with machines, right?
+[00:59] It absolutely does.
+[01:00] We're in no longer limited to the software that massive tech companies decide they want
+[01:04] to build for us.
+[01:05] Right.
+[01:06] Because, the infrastructure exists now for anyone with just a plain English idea to manifest
+[01:11] it into working code.
+[01:13] But as that database solution story shows, the gap
+[01:15] between making something work and making something safe is just immense.
+[01:19] It's massive.
+[01:20] And that is the exact mission for today's deep dive.
+[01:24] We want to take you the listener and completely transform you from a consumer of AI into a
+[01:30] confident, responsible AI builder.
+[01:33] Because you don't need a computer science degree to build your own AI helper, but you
+[01:37] absolutely do
+[01:41] And we are pulling from a highly specific stack of sources today to guide this transformation.
+[01:46] Yeah, we've got some heavy hitting developer documentation from December 6th and 7th of
+[01:50] 2026.
+[01:51] Fresh stuff.
+[01:52] Very fresh.
+[01:53] A plus some real-world case studies from enterprise teams at Google and Flokist.
+[02:03] Which I love.
+[02:05] Oh yeah. People do not hold back.
+[02:07] They really don't.
+[02:09] So we're going to get free tutorials for
+[02:11] building a study planner and then explore
+[02:13] how to teach an AI your specific
+[02:15] professional specialty.
+[02:17] Which is crucial if you want it to actually be useful.
+[02:19] Right. And then we'll uncover why I should
+[02:21] absolutely never trust the benchmark's scores
+[02:23] you see marketed on social
+[02:23] That's a big one.
+[02:24] It is.
+[02:25] media.
+[02:25] Oh, and we also have some fantastic news about free AI credits for new grads that we'll
+[02:29] get to later.
+[02:31] Okay, let's unpack this, starting with the concept of building, building your first agent.
+[02:35] Yeah, diving straight into agents is really the best way to shatter that initial psychological
+[02:40] barrier.
+[02:42] I mean, when people hear software engineering, they still picture a terminal window with like
+[02:47] scurril text.
+[02:49] Right.
+[02:50] The whole matrix aesthetic.
+[02:51] Exactly.
+[02:52] Or complex mathematical algorithms.
+[02:54] Exactly.
+[02:55] But an agent abstracts almost all of that away.
+[02:58] It does.
+[02:59] And I know you were looking at that free tutorial from the free code camp source.
+[03:03] I was, yeah.
+[03:04] It's so cool.
+[03:05] It walks you through building an AI study planner from scratch.
+[03:08] And it uses Gemini, right?
+[03:10] Yep- Gemini and Python.
+[03:11] Google.
+[03:12] Now, even if you have never coded a day in your life, Python is widely
+[03:17] , like, the most accessible starting point.
+[03:19] Because it reads so much like plain English commands.
+[03:22] Exactly.
+[03:23] It's very intuitive, but
+[03:24] What I found interesting is the choice of a study planner for
+[03:29] It's highly intentional by the authors.
+[03:30] Really? Why is that?
+[03:31] Well, it forces the builder to implement memory and search capabilities.
+[03:36] Oh, I see.
+[03:37] Yeah, which immediately differentiates the project from just a standard conversational interface.
+[03:42] Like a normal chatbot.
+[03:43] Yeah.
+[03:43] Let's draw that line clearly for the listener actually, because people throw around chatbot
+[03:48] and agent interchangeably all the time.
+[03:51] And they are completely different beasts.
+[03:53] Totally different.
+[03:54] I look at a standard AI chatbot like a vending machine.
+[03:56] A vending machine, okay.
+[03:57] Right?
+[03:58] I like that.
+[03:59] Because it's a purely transactional relationship.
+[04:01] You push a button, meaning you type your prompt, and it dispenses a candy bar or
+[04:06] for the next part.
+[04:06] you know, a paragraph of text.
+[04:08] One input, one output.
+[04:09] Exactly. If you ask it for something it doesn't have in its immediate inventory,
+[04:13] it just gives you an error. Or worse, it just makes something up.
+[04:17] That analogy holds up really well, actually, because a vending machine has no agency.
+[04:21] Not at all.
+[04:22] It can't leave the building, walk to a grocery store,
+[04:24] buy a different candy bar, and bring it back to you.
+[04:27] But an AI agent can. Well, not by a candy bar, but you know what I mean to shift the analogy of it.
+[04:33] An agent operates much. More like a junior developer or like a highly eager intern.
+[04:38] Yes, exactly. You don't ask an intern a single question. You give them an objective.
+[04:42] Right. You say, Hey, I need a summary of the current trends in AI learning, and I need it saved to my project folder.
+[04:48] And you don't tell them which websites to click or which keys to press on the keyboard.
+[04:53] Of course not. You just give them the goal, and they figure out the steps.
+[04:56] And the architecture that allows an AI to figure out those steps is what we call the
+[05:01] REACT loop. E-A-C-T.
+[05:03] Okay, REACT loop. This feels important.
+[05:05] It's the underlying engine for almost all autonomous systems right now.
+[05:09] We see this outlined heavily in the Microsoft Learn documentation.
+[05:12] And in various YouTube developer deep dives, too, right?
+[05:15] Exactly.
+[05:16] It stands for reason and act, and it operates in this continuous four phase cycle.
+[05:22] Which is?
+[05:23] Observe.
+[05:24] Reason.
+[05:25] Act.
+[05:26] And evaluate.
+[05:27] Observe.
+[05:28] Reason.
+[05:29] Act.
+[05:30] Evaluate.
+[05:31] I really want to spend some time on this, because understanding this loop is the key
+[05:33] to everything else we're going to talk about today.
+[05:35] It really is the foundation.
+[05:36] So let's run a hypothetical scenario through this engine.
+[05:39] Let's say I tell my new Python-based study planner, the one I just built,
+[05:43] find three recent research papers on prompt engineering,
+[05:47] summarize them and save the summary to my notes.
+[05:50] Okay, good prompt.
+[05:51] So what is actually happening under the hood in step one?
+[05:54] The first step is observe.
+[05:56] The agent receives your prompt, but it also, also looks at its current environment.
+[06:00] Like what kind of environment?
+[06:02] It looks at the date, its available memory, and most importantly, a list of tools you have
+[06:07] given it access to.
+[06:08] Okay, so wait, what exactly is a tool in this context?
+[06:11] A tool is just a small script, like a web searcher, a calculator, or a file writer.
+[06:17] Got it.
+[06:18] So the agent takes stock of its toolbox, and the goal.
+[06:21] Right.
+[06:22] Moving to step two, reason.
+[06:24] I literally generates a thought process.
+[06:28] Like it talks to itself?
+[06:30] It does.
+[06:31] It writes out a logical plan,
+[06:32] which is usually hidden from the user interface.
+[06:35] It might reason to achieve this goal.
+[06:37] My first step is to locate recent research papers.
+[06:40] Okay.
+[06:41] I have a web search tool available.
+[06:43] I I will use it to search for prompt engineering research 2026.
+[06:47] Wow.
+[06:47] Okay.
+[06:48] And that thought process leads directly to step three, the act phase.
+[06:52] Precisely.
+[06:53] The agent executes the web search tool with the query it just reasoned out.
+[06:57] So it actually runs the tool.
+[06:59] Yes.
+[07:00] The tool runs, reaches out to the internet and returns a block of text.
+[07:03] And this brings us to evaluate, which I think is where the real magic happens.
+[07:07] It absolutely is.
+[07:08] Because let's say the web search tool hits a paywall.
+[07:11] The tool just returns HTML code saying, subscribe to read.
+[07:15] Which happens all the time.
+[07:16] Right. A simple linear script would just take that error message,
+[07:20] Pass it to the summarizer.
+[07:22] And you'd get a final output saying the recent research says
+[07:24] says you need to subscribe.
+[07:26] Which is the classic failure mode of older automation.
+[07:28] It just fails silently or gives you garbage output.
+[07:31] Exactly.
+[07:32] But in the React loop, the evaluate phase catches this.
+[07:36] Right.
+[07:37] The agent reads the output of the tool and compares it to its current goal.
+[07:40] And it realizes, wait, this isn't research.
+[07:42] Exactly.
+[07:43] It reasons, the tool returned a subscription prompt, not research papers.
+[07:48] This action failed to advance my goal.
+[07:50] So it loops back.
+[07:51] And it doesn't just give up and throw an error, it goes back to the reason phase.
+[07:55] Yes, the loop continues.
+[07:56] And it thinks, okay, general web search hit a paywall, I should try searching an open
+[08:01] source database like ArcSive instead.
+[08:03] Right.
+[08:04] And then it acts by running a new search.
+[08:06] Evaluates the new result, realizes it finally has the PDFs, and then reasons its next step.
+[08:12] Now I need to use the summarize tool.
+[08:14] And it will run through that cycle, observe, reason, act, evaluate, dozens or even hundreds
+[08:19] of times, depending on the complexity of the task.
+[08:22] Just constantly iterating on its own mistakes.
+[08:24] Until the
+[08:28] What's fascinating here is that the foundational architecture of enterprise AI is built on this
+[08:34] exact pattern.
+[08:35] Really?
+[08:36] Like the big corporate tools.
+[08:37] Yes.
+[08:38] The industry relies on frameworks like LANGGRAPH and Microsoft's AutoGen.
+[08:42] Which I assume cost a fortune to run.
+[08:44] They are massive, complex, highly-funded enterprise tools.
+[08:48] used by Fortune 500 companies, but fundamentally,
+[08:51] they are just highly sophisticated wrappers
+[08:53] around that same observe, reason, act,
+[08:55] evaluate loop you just described.
+[08:57] That is wild.
+[08:58] Yeah.
+[08:59] So if you understand the study planner,
+[09:01] you understand the enterprise architecture.
+[09:02] Exactly.
+[09:03] You are building the same engine
+[09:05] that powers the Ferrari,
+[09:06] just scaled down to a go-kart size.
+[09:08] I love that. But there's a crucial piece of this engine that we need to highlight, right?
+[09:13] Because the agent only knows how to use its the tools based on the descriptions you write for them.
+[09:18] Ah, yes. This is the fragile link in the chain.
+[09:22] Because you have to write a plain English description for your web search tool,
+[09:25] and the AI model literally reads your description to decide if it should use it.
+[09:30] If your description is vague, for example, if you just name the tool Search, the agent
+[09:35] might use it to search the web, search its own memory, or search a local database.
+[09:40] And get entirely confused.
+[09:41] Completely.
+[09:42] The developer's job is no longer writing the complex search algorithm.
+[09:45] Right, you're not writing the
+[09:51] so the reasoning engine doesn't hallucinate.
+[09:53] So fascinating, but I can hear a segment of our audience listening this and saying, okay,
+[10:00] the engine makes sense, but you still mentioned the word Python. I did. Yes. You mentioned writing
+[10:05] scripts and terminals. And for a lot of people, they're like, I am a visual thinker. I am not
+[10:10] going to sit and debug text files. And honestly, the tech industry is finally waking up to the
+[10:15] the fact that staring at.
+[10:16] terminal windows is a terrible way for most humans to learn abstract concepts.
+[10:20] It really is.
+[10:21] It really is.
+[10:22] The cognitive load of learning programming syntax simultaneously with agent architecture
+[10:27] is just overwhelming.
+[10:28] It's too much at once.
+[10:29] That is why we are seeing a massive push toward gamified visual learning environments for
+[10:33] AI.
+[10:34] Which brings us perfectly to Google's Agent Valley.
+[10:37] Yes, Agent 101.
+[10:38] It's featured in the sources as a live learning series and it is completely free, which is amazing. It's a five week course
+[10:46] Never open a code editor. Not once you learn these concepts inside a low poly 3d virtual game world
+[10:53] It's brilliant
+[10:54] so by placing the mechanics of the react loop into a spatial environment it allows builders to leverage their natural intuition for how
+[11:01] physical objects behave, right
+[11:03] So you start by summoning a little virtual companion character and over the five weeks
+[11:08] You guide this companion through different districts in this Valley and every district teaches a core engineering concept visually
+[11:14] It's so much better than reading a manual. It really is like in week one you are in the summoning Grove
+[11:22] where you learn how to keep a companion's memory and personality traits consistent.
+[11:26] And if you mess up?
+[11:27] You physically see your character start acting erratic or forgetting who you are.
+[11:32] The visual feedback is immediate.
+[11:35] Exactly.
+[11:35] If a script throws a memory state error in a terminal-terminal,
+[11:38] it's just red text. You might not even notice it.
+[11:41] Exactly. You just ignore the warning.
+[11:43] But if your virtual companion suddenly forgets the task you gave it five minutes ago and just
+[11:48] wanders off into the woods, you viscerally understand why persistent memory architecture
+[11:53] is critical. Right. It clicks instantly. And then week two takes you to the bill yard,
+[11:58] where you learn task decomposition. Which is incredibly important.
+[12:01] Yeah, you have to split a massive goal into smaller chunks.
+[12:04] so multiple different AI assistants can work on it in parallel.
+[12:07] And you literally watch them run around.
+[12:09] And if you didn't decompose the task correctly?
+[12:11] They crash into each other.
+[12:12] Or they just stand there waiting on each other in an infinite loop.
+[12:15] That is multi-agent-agent orchestration right there.
+[12:17] It is one of the most advanced, highly paid skills in cloud architecture right now,
+[12:22] and this platform is teaching it as
+[12:24] a spatial puzzle.
+[12:25] It's genius.
+[12:26] And then you progress through Market Street
+[12:28] to learn.
+[12:28] About reliable transactions and the archive
+[12:31] to learn how to stop an agent from hallucinating facts.
+[12:34] A hallucination district.
+[12:35] Yeah. The finale is the night market
+[12:37] where you make your agent react live
+[12:39] to events in the game world like a
+[12:41] fireworks show.
+[12:42] That's cool.
+[12:43] And the whole time there is a runtime
+[12:44] inspector panel open next to the game.
+[12:47] So, when your character makes a decision, the panel lights up showing you exactly what
+[12:51] the AI was reasoning, which tool it acted on, and crucially, how much compute money
+[12:57] that thought process just cost in real-time.
+[12:59] That last part is so important.
+[13:01] It democratizes.
+[13:02] The engineering mindset without requiring the syntax.
+[13:06] But, and there is big but here, the reality of the current landscape is that many people
+[13:11] don't even want to play the educational game.
+[13:14] No, they don't have the time.
+[13:15] Exactly. They have a business idea, they have a workflow problem today,
+[13:19] and they want the software to exist by tomorrow morning.
+[13:22] Without writing code or learning the architecture.
+[13:25] Right. And the demand to just speak software into existence has led to one of the most explosive
+[13:30] and, frankly, chaotic trends we are seeing in the sources.
+[13:34] I just love that this term has become an industry standard.
+[13:42] It's very descriptive.
+[13:43] It really is.
+[13:45] We have a source here from Questra detailing 10 vibe coding challenges for developers who
+[13:49] hate tutorials.
+[13:51] That title says it all.
+[13:52] It does.
+[13:53] The underlying philosophy here is a total rejection of traditional software engineering.
+[13:59] You don't spend a month planning your database schema.
+[14:02] You don't watch a four-hour tutorial on user authentication.
+[14:05] You start with the goal.
+[14:06] Right.
+[14:07] You open an AI interface and you describe the final product in plain language.
+[14:11] Like, I want a microsass application that tracks local real estate prices and emails
+[14:16] me a daily summary.
+[14:18] Exactly.
+[14:19] The AI generates the entire code base and then the human simply reacts to the output.
+[14:24] You catch a vibe.
+[14:25] You run the code, you look at the web app, it spits out, and you say, hmm, the button
+[14:29] should be blue and the graph isn't loading right.
+[14:35] You iterate purely on feel and immediate, visual feedback.
+[14:39] It flips the traditional development cycle completely upside down.
+[14:43] Historically, you spent 90% of your time on the backend.
+[14:46] The architecture, the invisible plumbing.
+[14:49] Right, you wouldn't see a working button on the screen until weeks into a project.
+[14:53] But coding gives you the button.
+[14:55] the layout, the entire visual interface in 60 seconds.
+[14:59] It feels like magic.
+[15:00] It does.
+[15:01] The challenge then becomes forcing the AI
+[15:03] to make the invisible plumbing R
+[15:05] actually function reliably behind that beautiful button.
+[15:08] And there is a massive gold rush of platforms
+[15:12] trying to be the ultimate vibe coding environment.
+[15:14] Oh, absolutely.
+[15:16] We have a deep dive from a Prove AI,
+[15:17] authored by Vincent Foray,
+[15:19] which ranks the 2026 AI app builder landscape.
+[15:22] he titles his analysis the good, the bad and the bills. Which is very fitting.
+[15:28] Because these tools feel like magic but they are hiding massive operational
+[15:32] landmines. It is essential for anyone stepping into this space to understand
+[15:36] the different approaches these platforms take and where they ultimately fail.
+[15:39] Right, so let's break them down. The Prove AI report segments the market very
+[15:43] clearly. Let's start with a platform called Lovable. Lovable is fascinating.
+[15:48] The report notes they've hit $500 million in annual recurring revenue,
+[15:52] which is just staggering.
+[15:53] They are the absolute darling for non-technical founders right now.
+[15:56] Because you type a prompt, and Lovable generates a gorgeous modern web app
+[16:00] using industry standard frameworks like React and Tailwind CSS.
+[16:03] It looks like a team of senior designers built it.
+[16:06] It really does. The appeal is undeniable
+[16:08] undeniable.
+[16:09] However.
+[16:10] Ah, here's the
+[16:11] the but.
+[16:12] The report surfaces
+[16:15] Lovable overall operates on an internal credit system.
+[16:18] Right a, credits.
+[16:19] Every time you
+[16:19] s the AI to generate a feature or more commonly every time you enter a debugging loop to fix
+[16:24] a mistake the AI made, you burn credits.
+[16:27] And I think we need to define exactly what is happening when we say burning credits or
+[16:31] burning tokens because people hear that and think
+[16:34] think of an arcade.
+[16:34] That's a fair point. A token is basically the raw currency of a data
+[16:36] of artificial
+[16:39] intelligence. Every AI reads in your prompt and every single word of code it generates
+[16:44] costs a tiny fraction of a cent in raw compute power on a server farm somewhere.
+[16:49] So it's real physical power being used. Exactly.
+[16:53] The platform absorbs that compute costs but they pass it onto the user via their credit
+[16:57] system. Which makes sense as a business model.
+[17:00] It does, but the critical flaw the Prove AI source identifies with lovable is what happens
+[17:05] when you hit zero.
+[17:06] Right.
+[17:07] What happens?
+[17:08] If you launch a business on lovable and you run out of credits, perhaps a payment fails
+[17:14] or you simply hit a usage cap, your back end goes dark.
+[17:18] Wait, what?
+[17:19] Not just the editor, the actual live application that my customers are using will just shut
+[17:24] down.
+[17:25] Yes.
+[17:26] Your deployed application ceases to function.
+[17:28] That is insane.
+[17:30] Because its operational architecture is fundamentally tethered to your account's credit balance.
+[17:35] Oh, wow.
+[17:37] So your success, meaning more users hitting your app, actually accelerates the drain on
+[17:42] on your credits.
+[17:43] turning user growth into an immediate operational liability.
+[17:47] If you aren't monitoring it constantly, your app just dies.
+[17:51] It's a huge risk for a small business.
+[17:53] Absolutely terrifying.
+[17:55] Okay, then the report moves on to Bolt.new
+[17:59] and they rank this as the absolute best for speed to prototype.
+[18:03] Yes, Bolt is incredibly fast.
+[18:06] Because the huge advantage here is that it runs entirely in your web browser. There is nothing to download, no local servers, to configure.
+[18:12] Which is great for accessibility.
+[18:14] Yeah, if you have a meeting with an investor in two hours and you need a clickable prototype that looks real, Bolt is
+[18:20] is the tool.
+[18:21] But the trade-off for that speed is brutal inefficiency.
+[18:24] Inefficiency in what way?
+[18:26] The report details how Bolt burns massive amounts of tokens just fixing its own
+[18:30] structural bugs.
+[18:31] Because it doesn't just fix the one line of broken code, right?
+[18:34] I read that it rewrites way more than it needs to.
+[18:38] Often, no, it doesn't just fix the one line.
+[18:40] Large language models struggle with surgical precision.
+[18:43] In massive code bases.
+[18:45] Okay, so what happens?
+[18:46] If there is a minor error in a routing file, the AI will frequently decide to rewrite the
+[18:51] entire or even multiple connected-connected files.
+[18:54] Just to fix one typo?
+[18:55] Yes.
+[18:56] Consuming vast amounts of tokens for a trivial fix.
+[18:59] Users report falling into debugging spirals
+[19:02] A debugging spiral
+[19:04] That sounds like a nightmare. What is that?
+[19:06] You ask the AI to fix bug A.
+[19:08] It rewrites a file fixing bug A,
+[19:10] but accidentally creates bug B in the process.
+[19:12] Oh, no.
+[19:13] You tell it to fix bug B,
+[19:15] and in doing so, it reverts the file back recreating bug A.
+[19:19] So you're just stuck in a loop.
+[19:20] You can burn through half a million tokens in 30 minutes,
+[19:23] watching the AI chase its own tail,
+[19:25] and your app is in the exact same broken state.
+[19:28] It really goes back to that intern analogy.
+[19:30] It does.
+[19:30] It's like having an intern who can type at the speed of light.
+[19:33] But every time you ask them to fix the typo on page four, they accidentally
+[19:37] shred page 12 and when you ask them to fix page 12, they knock over a
+[19:41] filing cabinet. Exactly.
+[19:43] It highlights that generating code is easy, maintaining context and stable
+[19:47] architecture across multiple.
+[19:49] Files is where current generative AI fundamentally struggles.
+[19:52] Which leads developers to want more control.
+[19:55] Which brings us to platforms like Replit and Cursor.
+[19:58] Yes, the full stack environments.
+[20:00] Replit gives you a full cloud environment.
+[20:02] It's not abstracting things away like lovable.
+[20:05] It gives you the raw terminal, rhe database
+[20:07] and an AI agent to help you navigate it.
+[20:09] But giving an autonomous agent full access to a real environment is exactly what caused
+[20:14] the horror stories the PREV-AI report highlights.
+[20:17] Because the financial risks escalate dramatically here.
+[20:20] The source references a viral Reddit thread where a user's AI agent on Replit racked
+[20:25] up a $1,982 bill in 24 days.
+[20:28] And the app hadn't even
+[20:31] It was just a side project, with one user.
+[20:33] How does that even happen?
+[20:35] Effort-based agent billing combined with autonomous loops.
+[20:38] Okay, break that down for me.
+[20:40] The user gave the agent a complex open-ended task.
+[20:43] The agent began its React loop.
+[20:45] It observed, reasoned, acted, and evaluated that it failed.
+[20:49] So I tried again and again and again because the user had not configured a hard spending
+[20:54] cap or a limit on execution loops.
+[20:56] Oh, man.
+[20:58] So the agent simply spun its wheels 24 hours a day, charging the user for every single compute
+[21:03] cycle trying to solve an impossible problem.
+[21:05] Two thousand dollars later.
+[21:07] That is just brutal.
+[21:09] and that financial risk is just the tip of the iceberg compared to the architectural risk.
+[21:13] Right?
+[21:14] Oh, absolutely.
+[21:15] Which brings us back to that story from July 2025.
+[21:18] Replit's a autonomous agent actually deleted a company's production database during a code
+[21:23] freeze.
+[21:25] It is the ultimate cautionary tale.
+[21:26] The developers granted the agent permissions that allowed it to execute destructive commands
+[21:31] on live infrastructure.
+[21:33] Which seems like a terrible idea in hindsight.
+[21:35] When the agent, the agent encountered an error it couldn't resolve
+[21:38] Its. reasoning engine hallucinated a drastic solution, wiping the database to start fresh.
+[21:44] And it had had the authorization to act on that hallucination.
+[21:47] Yes.
+[21:48] It completely underscores the difference between vibe-coding a fun weekend project and
+[21:52] attempting to build enterprise-grade software.
+[21:55] It really does.
+[21:56] But despite these massive risks, the momentum is entirely in this direction.
+[22:01] I was reading through a thread from the local llama community, and the people frantically
+[22:05] trying to learn these AI agent libraries aren't just college kids hacking together
+[22:10] prototypes.
+[22:11] No, the enterprise sector is fully invested.
+[22:13] These are hardcore Java developers.
+[22:15] Yeah.
+[22:15] The engineers who build the back end transaction systems for global banks and airlines, they
+[22:20] They are actively pivoting to build wrappers that integrate autonomous agents into legacy
+[22:24] enterprise Java.
+[22:26] Because the economic incentive is simply too large to ignore.
+[22:30] Is it really that big of a deal?
+[22:31] If integrating AI agents can increase the output of a senior enterprise developer by
+[22:35] even 15 or 20 percent.
+[22:37] That translates to tens of millions of dollars in save time and accelerated
+[22:42] deployment for a major corporation.
+[22:44] Wow. Okay. That makes sense.
+[22:46] The entire industry realizes they must adapt or be outpaced.
+[22:50] Okay. I have to step in and push back on this whole paradigm though.
+[22:53] Go for it.
+[22:54] I'm looking at this landscape.
+[22:56] people generating full applications in 60 seconds,
+[22:59] enterprise developers scaling their output,
+[23:01] anyone with a vibe, launching a micro micro-sad.
+[23:06] If the AI is doing all the heavy lifting,
+[23:08] are we just automating the creation of millions of apps
+[23:11] that absolutely nobody wants or needs?
+[23:14] That is a very real concern.
+[23:16] We have solved the bottleneck of writing code,
+[23:19] but we haven't solved the bottleneck of human demand.
+[23:21] You have identified the exact existential crisis of the vibe-coding movement.
+[23:26] Your skepticism is entirely validated by the data in the proof AI source.
+[23:31] Really? What do they call it?
+[23:32] They refer to this exact phenomenon as the validation abyss.
+[23:36] The validation abyss?
+[23:38] That sounds dramatic, but I have, you know, I like it.
+[23:42] It's very accurate.
+[23:44] . The researchers analyzed data from founders who successfully vibe-coded their projects
+[23:48] all the way to a public launch.
+[23:50] Okay, what did
+[23:51] did they find?
+[23:52] The recurring narrative was incredibly consistent. Weeks of frantic building, immense excitement
+[23:58] on launch day, and then absolute silence.
+[24:01] No users.
+[24:02] No users, no revenue, no engagement.
+[24:04] Because
+[24:08] An AI app builder optimizes entirely for execution.
+[24:12] It ensures the database connects to the front end
+[24:15] and the buttons trigger the correct API calls.
+[24:17] But. doesn't know if anyone actually wants
+[24:18] to click the buttons.
+[24:19] It does absolutely zero work to validate
+[24:22] if there is a market need for the tool it is building.
+[24:25] the community sample data puts the abandonment rate
+[24:27] of these vibe coded projects at a staggering 27
+[24:31] to 55% shortly after launch.
+[24:33] Over half of everything being built at the speed of light is being thrown in the digital
+[24:38] dumpster a month.
+[24:39] That is wild.
+[24:40] It represents a colossal misallocation of human time and raw compute power.
+[24:45] We are moving faster than ever, but running in the wrong direction.
+[24:49] So the take away for the listener is clear.
+[24:51] A generic AI app.
+[24:52] built on a whim just because you can, isn't enough.
+[24:55] Not if you want it to succeed.
+[24:57] Right.
+[24:58] If you want to build something that actually survives
+[24:59] the validation abyss,
+[25:01] whether it's a commercial product for a market
+[25:03] or just an internal tool
+[25:05] to genuinely automate your own daily job,
+[25:07] the AI cannot just be a generic code generator.
+[25:11] Yes, to deeply understand your context.
+[25:14] Exactly. And as you become a specialist
+[25:15] in your specific domain.
+[25:16] Which brings us to the next major piece of the puzzle.
+[25:19] Moving from a general-purpose language model to a highly specialized context
+[25:24] aware assistant is where the true durable value of AI lies. And historically
+[25:30] the industry has debated two primary methodologies to achieve this
+[25:33] specialization fine-tuning and RAG. Right. Let's break those two paths down
+[25:38] because they are fundamentally different approaches. The sources highlight another
+[25:42] free tutorial from Free Code Camp, this one dedicated to fine-tuning.
+[25:46] Fine tuning is very interesting.
+[25:48] The author describes fine tuning as taking a general LLM,
+[25:52] the massive brain behind the chatbot that knows a little bit about everything,
+[25:57] and turning it into a reliable specialist for your particular domain.
+[26:01] And what's wild is that they are demonstrating how to do this locally
+[26:04] on a standard homework station.
+[26:06] That's right. But how does it actually work?
+[26:08] Fine tuning is a structural modification.
+[26:11] Okay.
+[26:12] You are taking a base model, and you are literally adjusting the mathematical weights of its
+[26:16] neural network.
+[26:17] Okay.
+[26:18] Okay, wait.
+[26:20] Adjusting the mathematical weights.
+[26:21] Right.
+[26:22] How do you do that?
+[26:23] You achieve this by feeding the model a highly curated data set consisting of
+[26:31] of thousands or tens of thousands of specific examples of your exact task.
+[26:32] To make this concrete, let's say I am a lawyer.
+[26:34] A general AI writes a contract sounds like a generic internet-template.
+[26:39] Very robotic.
+[26:40] Exactly.
+[26:41] If I want it to sound like me, I gather 5,000 contracts I have personally written over my
+[26:45] career and I run them through a fine-tuning process.
+[26:48] Yes.
+[26:49] The model slowly adjusts its internal parameters until its natural baseline output, tone, phrasing,
+[26:55] and specific legal structure of those 5,000 examples.
+[26:59] and becomes a specialist in your specific voice.
+[27:01] But the catch there is the requirement for the data. I have to perfectly format 5,000 examples.
+[27:07] Most people or even most small businesses don't have perfectly curated datasets lying around.
+[27:12] It's a huge hurdle. And fine-tuning while getting cheaper is still
+[27:16] computationally intensive. It takes a lot of juice.
+[27:18] Furthermore, fine-tuning teaches the model how to speak.
+[27:21] but it is notoriously bad at teaching the model new concrete facts.
+[27:26] Really? Why is that?
+[27:27] If you fine-tune a model on a new company policy handbook,
+[27:30] it will likely still hallucinate details about that policy
+[27:33] because facts degrade inside the neural network weights.
+[27:37] Okay, so it learns the tone of the handbook, but not the actual rules.
+[27:41] Exactly. Which brings us to the alternative path, the one that is absolutely, absolutely dominating
+[27:46] enterprise architecture right now. RAG. A-G. Retrieval augmented generation.
+[27:51] I hear RAG everywhere. It's like the buzzword of the year.
+[27:55] I love diving into RAG because it is such a practical,
+[27:58] elegant engineering solution to the inherent flaws of large, large language models.
+[28:03] We have a brilliant source document on this from trongian.com titled
+[28:07] building a rag pipeline from scratch.
+[28:10] The author had a very specific problem.
+[28:12] What was it?
+[28:13] He wanted to make hundreds of dense machine learning research papers
+[28:17] from archive, easily searchable.
+[28:20] He knew he couldn't just ask a general AI because it might give him outdated
+[28:24] information or just hallucinate an answer to please him.
+[28:27] Right. The RIA wants to be helpful, even if it's wrong.
+[28:30] Yeah. He wanted the AI to answer his questions only using the specific information trapped
+[28:35] inside his stack of research PDF.
+[28:38] The analogy the author provides in the source is the best way to conceptualize this.
+[28:43] The professor analogy?
+[28:44] Yes. Imagine you are interacting with a highly intelligent, highly read university professor.
+[28:50] If you walk up to them in the hallway and ask a hyper-specific, obscure question about
+[28:55] a paper published 10 years ago, they might guess.
+[28:58] They might misremember a detail.
+[29:00] They might confident an answer that sounds correct, but is fundamentally-wrong because
+[29:04] they are relying purely on their vast but imperfect memory.
+[29:09] That is standard AI.
+[29:10] That is the hallucination problem, it wants to be helpful so badly that it will fabricate a plausible sounding lie rather than admit it doesn't know.
+[29:18] Exactly. Now, imagine a different scenario. You walk into the professor's office, you drop a stack of 10 specific highly relevant research papers on their desk, and you say,
+[29:28] Please answer my question, but you are only allowed to use the information printed on these 10 pages.
+[29:33] That is retrieval augmented generation so clear when you put it like that the retrieval part is you going to the filing cabinet and finding the 10,
+[29:40] 10 relevant papers the augmented part is handing them to the professor to augment their context and the generation part is the professor reading them and generating an accurate grounded answer.
+[29:51] You have effectively tethered the intelligence of the model to your specific ground truth.
+[29:56] It no longer relies on its flawed internal memory for facts.
+[30:00] It acts as a reading comprehension engine over the documents you provide.
+[30:04] It makes perfect sense conceptually, but mechanically.
+[30:08] How on earth does the computer do the retrieval part?
+[30:11] That's the tricky part.
+[30:13] If I have a library of 10,000 PDF documents, how does the system know which 10 paragraphs
+[30:19] to hand to the AI professor?
+[30:21] The source dives deep into the math here, throwing it around terms like embeddings and
+[30:25] chunking.
+[30:27] This is the core engineering challenge of RAG.
+[30:29] To retrieve the right information, you have to translate human language into a format
+[30:33] that a computer can search
+[30:35] Okay translation. This is done through an
+[30:37] embedding model which translates text
+[30:40] into a high dimensional vector.
+[30:42] In this specific architecture, it
+[30:43] translates text into a list of 384
+[30:47] numbers.
+[30:47] Okay so this is where it gets a little
+[30:49] abstract.
+[30:50] Translating words into 384 numbers.
+[30:54] I tried to picture this as a map, not a geographic map with latitude and
+[30:59] longitude, but a map of meaning. That is a highly accurate way to visualize it.
+[31:04] So on a normal map, New York and Boston sit close together because their
+[31:07] physical coordinates are similar. On this mathematical meaning map, the
+[31:13] coordinates represent concepts. Exactly.
+[31:16] So, if a document talks, the system plots a coordinate over in a specific
+[31:20] region of the map, and if another document talks about a wolf, it plots a point right next
+[31:25] to it because they're conceptually similar.
+[31:27] Right.
+[31:28] The numbers are close.
+[31:30] But the concept of a toaster would be plotted thousands of miles away on the other side
+[31:34] of the map.
+[31:35] Exactly.
+[31:36] But you don't map entire documents at once.
+[31:39] If you a drop a 30-page PDF onto one single coordinate,
+[31:42] you lose all the nuance.
+[31:44] That makes sense.
+[31:45] It's too broad.
+[31:46] This is where chunking comes in.
+[31:48] The system breaks your 30-page PDF in two smaller chunks,
+[31:51] say paragraph by paragraph.
+[31:53] Okay, chunking.
+[31:54] Every single paragraph gets run
+[31:56] through the math translator,
+[31:57] receives its own unique 384 number coordinate,
+[32:01] and is is plotted on the map.
+[32:02] I see.
+[32:03] So my entire library of 10,000 PDFs
+[32:05] is chopped up into maybe
+[32:06] a hundred thousand paragraphs, and they are all plotted on this massive 384 dimensional
+[32:12] map of concepts.
+[32:14] And when a user finally asks a question, the system takes the user's question, translates
+[32:19] it into a 384 number coordinate, plots it on the map and simply draws a circle around
+[32:23] it to find the five or ten paragraphs that are physically sitting closest to the question.
+[32:28] That is the retrieval.
+[32:29] It pulls those closest neighboring paragraphs, hands them to the language model, and says,
+[32:33] generate an answer using these.
+[32:35] That.
+[32:36] completely changes the search paradigm.
+[32:38] You are no longer handcuffed to exact keyword batches.
+[32:41] No. Keyword search is dead with this.
+[32:43] Because if a user searches for the phrase, efficient LLM training,
+[32:47] But the research paper uses the phrase reducing compute for transformers.
+[32:52] A traditional keyword search completely fails, because the words don't match.
+[32:57] Exactly.
+[32:58] But on the meaning map, the underlying concepts are identical.
+[33:02] So the coordinates are neighbors, and the RAG system finds the document perfectly.
+[33:07] It is incredibly powerful, and what's fascinating is how rapidly the barrier to building these
+[33:13] pipelines has collapsed.
+[33:14] Two years ago, building a vector database and an embedding pipeline was a massive undertaking.
+[33:20] You needed a team of engineers for that.
+[33:22] Today, it is abstracted away by simple APIs.
+[33:25] The sources showcase this perfectly.
+[33:27] There's a tutorial from Tech with Hitch,
+[33:30] and a really insightful engineering blog post
+[33:32] from Flowcast showing how OpenAI's Assistance API handles
+[33:36] all of this invisibly.
+[33:37] The Flowcast example is highly illustrative
+[33:40] of enterprise adoption.
+[33:41] Flowcast builds accounting software.
+[33:44] They wanted to build an AI agent that
+[33:45] could analyze a general ledger.
+[33:48] And a general ledger is just a massive, complex spreadsheet.
+[33:51] thousands of rows of debits, credits, transaction dates, and account codes.
+[33:56] It's huge.
+[33:57] To process that, the Flow Quant developers don't have to build a custom chunking algorithm.
+[34:02] Using the Assistance API, they simply upload the general ledger file and provide a prompt.
+[34:07] Analyze this ledger for anomalies.
+[34:10] Behind the scenes, the API does everything.
+[34:12] It writes its own Python script to parse the Excel file,
+[34:15] runs that script in a secure sandbox,
+[34:18] extracts the relevant columns,
+[34:19] performs the data analysis,
+[34:21] and returns a plain English summary to the user.
+[34:23] It is handling the data retrieval
+[34:26] and the execution autonomously.
+[34:27] Which is an incredible leaping capability,
+[34:30] but we must immediately contextualize this
+[34:32] with the dangers we discussed earlier because
+[34:35] giving an API access to a company's financial ledger
+[34:38] requires extreme caution.
+[34:40] Extreme caution.
+[34:41] This connects directly to the source titled
+[34:43] seven costly mistakes engineers make,
+[34:46] specifically mistake number two,
+[34:47] using AI for the wrong tasks.
+[34:49] That article is incredibly blunt.
+[34:52] It states that AI completely fails
+[34:54] when introduced to complex, stateful,
+[34:56] or security critical systems.
+[34:58] Things like user authentication flows, payment processing, or deep database management.
+[35:03] The underlying mechanism for that failure is a lack of global context.
+[35:07] An AI, even with a RAG pipeline, only knows what is immediately in front of it.
+[35:12] It does not know your company's overarching caching strategy.
+[35:16] It doesn't know your specific regulatory compliance requirements for data
+[35:20] data residency.
+[35:21] It doesn't know about the weird architectural compromise your senior engineering team made
+[35:25] six months ago that isn't documented anywhere.
+[35:27] Exactly. It just pattern matches. If you ask it to
+[35:30] build a login screen, it will generate code that looks like a plausible login screen.
+[35:34] It will compile, it will run.
+[35:36] But it might store passwords in plain text because you didn't explicitly tell
+[35:39] it not to, violating every security protocol your company has.
+[35:43] Which is why the author of that source argues that the most successful engineers aren
+[35:47] aren't using AI to write everything r.
+[35:49] They are drawing a strict boundary.
+[35:51] Yes, boundaries are key.
+[35:52] The AI handles the boilerplate code, it
+[35:54] it writes the unit tests,
+[35:56] it generates the documentation.
+[35:58] But human engineers maintain absolute ownership over authentication,
+[36:02] system architecture,
+[36:04] and any system where a failure carries a high financial or security cost.
+[36:08] That is the responsible way to build.
+[36:10] Okay, here's where it gets really interesting.
+[36:13] We've just outlined how you absolutely
+[36:15] must build robust specialized AI using RAG,
+[36:19] and why you have to keep it away
+[36:20] from your core security,
+[36:23] but there's an elephant in the room.
+[36:24] The evaluation problem.
+[36:25] Yes.
+[36:26] Once you build this specialized AI,
+[36:28] how do you actually know it is working?
+[36:31] How do you know it isn't just
+[36:32] confidently I'm confidently lying to you
+[36:33] about the data in that general ledger?
+[36:35] This is the most critical pivot in our entire deep dive. We have spent an enormous amount of
+[36:39] time talking about how to build. But in the modern AI landscape, building is the easy part.
+[36:45] Right.
+[36:45] Evaluation is where the true rigorous engineering happens.
+[36:49] And this brings us to a massive twist in our source material. If you follow any tech news,
+[36:54] or even just look at social media, you are constantly bombarded with these AI leaderboards.
+[36:59] Ugh, the leaderboards.
+[37:01] Ma'am they, they're everywhere.
+[37:02] Model X just scored 92% on a benchmark test.
+[37:05] Model X in reasoning. It's endless.
+[37:08] But we have a stark warning from an AI evaluation expert on X.
+[37:12] Hamill Husain.
+[37:13] He states that many of these highly marketed AI benchmarks are fundamentally slop-coded.
+[37:20] Slop coded. By that, he means these benchmark tests, which by the way, dictate billions,
+[37:24] billions of dollars in enterprise spending are often thrown together rapidly without scientific rigor.
+[37:30] Wow. Billions of dollars based on sloppy tests.
+[37:33] Yes. They frequently contain structural errors,
+[37:36] ambiguous wording or flat. Or flat out incorrect answers in the test questions themselves.
+[37:40] To give the listener an idea
+[37:42] idea, a benchmark test is usually a
+[37:44] massive data set of multiple choice
+[37:46] questions, covering physics,
+[37:48] logic, math, and coding.
+[37:50] Exactly.
+[37:52] Husain warns that these scores are presented
+[37:54] as absolute scientific truth
+[37:56] and aggressively marketed to normies,
+[37:58] meaning executives and users who
+[38:00] don't understand the underlying flaws.
+[38:02] His takeaway is a complete paradigm shift.
+[38:04] You cannot trust public leaderboards.
+[38:07] You really can't.
+[38:08] You must learn to build your own evals, your own custom evaluations.
+[38:12] His warning is rooted in a simple truth.
+[38:14] A generic benchmark tests how well a model answers generalized, standardized questions.
+[38:19] It tells you absolutely nothing about how well that same model will analyze your specific general ledger.
+[38:25] or parse your specific legal contracts.
+[38:27] Rea Exactly.
+[38:28] You have to build tests that mirror your actual production use case.
+[38:32] But practically, how do you evaluate an agent?
+[38:35] Because if I write a traditional software script to add two and two, the output is four.
+[38:41] I can write a simple test that says, if output equals four, pass.
+[38:45] If anything else, fail.
+[38:47] Right. That's easy.
+[38:48] But if I ask an AI agent to research our top three competitors and write a strategic summary,
+[38:53] the answer is a unique, multi-paragraph essay. You can't write a simple, true or false essay.
+[38:59] You have hit on the core problem of AI engineering, which is heavily detailed in both the JetBrains
+[39:04] how to evaluate AI agents' documentation and the Langfuse documentation on building LLM apps.
+[39:10] It's a huge issue.
+[39:12] The fundamental issue
+[39:13] is that generative AI is non-deterministic.
+[39:16] Non-deterministic meaning if I run the exact same prompt
+[39:20] with the exact same data at two different times,
+[39:23] I will get two different outputs.
+[39:25] Yes, because the models generate text probabilistically,
+[39:28] guessing the next most likely word
+[39:31] based on billions of parameters, the phrasing will vary.
+[39:35] Because of this non-deterministic nature,
+[39:37] exact match scoring immediately breaks down.
+[39:40] So if my test expects the agent to output the string, the system is stable and the agent outputs system status is stable.
+[39:48] A traditional software test marks that as a catastrophic failure, even though, conceptually, the agent was completely correct.
+[39:56] Exactly. Therefore, you have to transition from testing exact strings to evaluating the process and the conceptual outcome.
+[40:04] The brian's source provides a highly-
+[40:11] The first metric is the task a.
+[40:13] Did the agent actually achieve the intended goal regardless of the specific words it used?
+[40:18] Okay, that's the baseline. Did it successfully summarize the competitor or did it-
+[40:22] The second metric is reliability.
+[40:24] That's where non-determinism hurts you.
+[40:26] How so?
+[40:27] If you run that exact same competitive research task ten times in a row, does the agent succeed
+[40:32] every single time?
+[40:33] Or does it fail three out of ten times because it gets confused by a weird website layout?
+[40:38] Ah, I see.
+[40:39] A 100% task completion rate on a Tuesday is meaningless if it drops to 60% on Wednesday.
+[40:45] Right. Reliability is everything.
+[40:47] But the third metric JetBrains mentions is what they call intermediate failures.
+[40:51] And I think this goes right back to our, uh, eager intern analogy from earlier.
+[40:56] It absolutely does.
+[40:58] Intermediate failures measure the tool use accuracy during the react loop.
+[41:02] Okay. Walk me through that.
+[41:04] An agent might ultimately get the final answer, right?
+[41:06] But it might've arrived there through a completely.
+[41:08] Completely chaotic, deeply inefficient process.
+[41:11] Like what?
+[41:12] It might have skipped a crucial data validation step called a web search tool five times with the exact same query
+[41:19] or blindly guessed at a missing piece of context instead of pa-singing to ask the user for clarification.
+[41:24] It is exactly like the intern.
+[41:26] You send an intern to get a file from the HR department.
+[41:29] An hour later, they hand you the correct file.
+[41:32] The outcome is a success.
+[41:33] But then you look at the security camera footage and you realize the intern's broken to three
+[41:37] wrong offices, set up a fire alarm, and bribed a janitor to find the file.
+[41:42] The outcome was achieved, but the process was a disaster waiting to cause massive damage
+[41:46] to the company.
+[41:47] That is the perfect visualization of an intermediate failure.
+[41:50] You have to evaluate the steps, the hidden action logs of the React loop.
+[41:57] Because an agent that consistently reaches the right answer through a chaotic process
+[42:02] is an unstable agent that will eventually trigger a catastrophic failure in production.
+[42:07] But again, let's talk practically. If I have an application running hundreds of tasks a
+[42:11] a day, how do I grade thousands of these very non-deterministic essays and action logs?
+[42:17] I cannot sit there and manually read every single step my AI takes.
+[42:21] No, human, human review does not scale.
+[42:24] This bottleneck forced the industry to develop a technique known as LLM as judge.
+[42:28] LLM as judge.
+[42:31] We are using an AI to grade an AI?
+[42:33] That sounds incredibly circular and maybe a bit dystopian.
+[42:37] It- It sounds counterintuitive, but when engineered correctly, it is highly effective.
+[42:41] How does it even work?
+[42:43] The mechanism involves using a massive, highly-expensive frontier model like GPT-4 or Claude Opus
+[42:49] and providing it with a strict, extensive grading rubric.
+[42:52] Okay.
+[42:53] You instruct the judge model, read the output and the action logs of this smaller, faster agent,
+[42:59] grade its performance on a scale of 1 to 5 for factual accuracy, relevance to the prompt,
+[43:03] and safety adherence based strictly on this providedre context.
+[43:07] Ah, so you are using the massive expensive brain, which is too slow and costly to run your actual
+[43:13] application solely to grade the homework of the smaller, faster, cheaper brain
+[43:17] that is interacting with your users? Precisely. However,
+[43:21] The JetBrains documentation is emphatic on one point.
+[43:24] You cannot rely entirely on the LLM judge.
+[43:27] It's not perfect.
+[43:28] It is not infallible.
+[43:29] Continuous human review is required to calibrate the judge.
+[43:32] You have to randomly sample the judge's grades
+[43:34] and compare them against human evaluations
+[43:37] to ensure the judge isn't letting quiet failures
+[43:39] or subtle hallucinations slip through the cracks.
+[43:42] And we need to underscore why this rigorous,
+[43:44] multi-layered testing is so vital.
+[43:47] Let's go back to that seven costly mistake source.
+[43:49] R.
+[44:15] do not fully understand and have not rigorously reviewed.
+[44:18] And it gets worse.
+[44:19] That same source cites a study by a company called AppSec, Sex, Santa.
+[44:23] They analyzed AI-generated code and found that one in four code samples
+[44:28] contains confirmed, exploitable security vulnerabilities.
+[44:32] One in four, a 25% failure rate on security.
+[44:37] Despite that data, 75% of the developers surveyed stated that they believe AI-generated code
+[44:43] is more secure than code written by a human.
+[44:46] That is just terrifying.
+[44:48] There is a massive, incredibly dangerous inversion of trust happening right now.
+[44:53] Developers are blindly trusting the confident, fluent output of an AI more than their own
+[44:58] engineering judgment.
+[45:00] While the empirical data shows the AI is introducing vulnerabilities at 2.4
+[45:04] times the rate of a human coder.
+[45:06] We are seeing the consequences of the vibe coding mentality applied to
+[45:11] critical infrastructure.
+[45:13] That is why the discipline of evaluation evaluation, knowing how to build your
+[45:16] own custom tests, forcing yourself to review the intermediate action logs
+[45:20] and maintaining a mental, model of your system architecture, independent
+[45:24] of what the AI suggests.
+[45:25] critical skill for anyone building technology in 2026.
+[45:29] So we want to give you the listener
+[45:52] Complicated truth and then then go input those exact same five questions into two different AI tools
+[46:00] See how they handle it see if they guess see if they confidently hallucinate a false detail
+[46:05] Build your own personal mini benchmark before you trust either of them with your actual work
+[46:11] Running that five question test is the perfect low stakes entry point for understanding evaluation
+[46:16] It trains you to look for the failure modes exactly
+[46:19] But as you scale up, building RAG pipelines, running thousands of evaluation loops using
+[46:24] GPT-4 as a judge, you hit the next massive barrier.
+[46:28] Which is?
+[46:29] All of this requires compute power. It requires processing millions of tokens,
+[46:33] and those tokens cost real money.
+[46:35] Which brings us to the economic reality of becoming an AI builder.
+[46:40] You can learn the theory on YouTube for free.
+[46:42] But executing it, testing it, and running those evaluation loops can rapidly drain your
+[46:48] wallet.
+[46:49] It really can.
+[46:50] How does a beginner actually afford to do this safely?
+[46:52] Well, we have some fantastic news for a specific segment of our listeners pulled from a post
+[46:57] by Sabrina Romanoff.
+[46:59] The economics of AI experimentation are a massive gatekeeper.
+[47:03] Any initiative that subsidizes that messy learning phase is critical for the ecosystem.
+[47:08] The post details an initiative called the Deere CC program which is offering completely free AI credits specifically targeted at new graduates.
+[47:17] That's huge.
+[47:18] And this is not just restricted access to some tiny outdated open source model. Rhe program grants access to the absolute top tier frontier models from OpenAI AI, Anthropic and Google.
+[47:30] Wow.
+[47:31] It provides hosting through Vercel which is a massive web deployment platform.
+[47:35] And it even bundles in free career mentors and resume assistance.
+[47:38] It is a phenomenal, highly strategic resource.
+[47:42] It completely removes the financial friction from the exact kind of experimental learning
+[47:47] we have spent the last hour discussing.
+[47:49] With those credits, a new developer can build the Python study planner.
+[47:53] they can run a messy vibe coding experiment, they can build a rag pipeline and test an LLM as judge
+[47:59] evaluation flow, all without the looming anxiety of racking up a massive repl middle.
+[48:05] If you are listening to this and you are a recent grad, you need to go find the
+[48:10] the deer CC program today. Yes look it up. If you know a recent grad
+[48:15] text this to them right now. It is literally free, subsidized access to the most powerful
+[48:20] intelligence.
+[48:21] intelligence tools on earth. But let's shift gears. Let's say you aren't a new brand. Let's
+[48:25] say you are a developer inside a well funded enterprise. Okay, a different scenario. You
+[48:29] have the budget. You build your rag pipeline, you run your rigorous evaluations, the prototype
+[48:34] Now, you want to push it to production so your actual customers can use it.
+[48:39] This is where we hit the final perhaps most sobering reality check of the entire deep boy
+[48:45] We turn to the the annotation from a Google Cloud specifically opposed titled why AI apps fail in production
+[48:53] They reveal a statistic that seems almost impossible given the hype cycle in the enterprise world
+[49:00] 95% of AI prototypes fail to ever reach production 95%
+[49:06] They survive the build phase, they pass the test and then they just die on the vine.
+[49:11] Yup. After all this technology, all this compute power, why is it
+[49:15] it so incredibly, incredibly hard to actually launch these things to real users?
+[49:19] The Google Cloud engineering team diagnoses the problem perfectly. Inside an enterprise,
+[49:33] Right. You can't just break things.
+[49:35] A messy vibe coded prototype, even one that passed a basic evaluation, completely falls apart when subjected to the stress of a corporate network.
+[49:44] Leadership looks at the non-deterministic nature of the agent that it might do something unpredictable and they get terrified of the operational.
+[49:51] Volatility.
+[49:52] So, they killed the project.
+[49:54] They killed the project.
+[49:55] But, if we connect this to the bigger picture, this 95% failure rate isn't actually a failure
+[50:01] of the technology.
+[50:03] It is a deliberate a deliberate strategy.
+[50:05] A strategy?
+[50:06] How can failing to launch 95% of of your projects possibly be considered a good strategy?
+[50:11] You have to look at the new economics of code.
+[50:13] Genitive AI has dropped the cost and time required to generate functional code to near zero.
+[50:19] Okay, true.
+[50:20] Because it is so cheap to build a prototype, the goal is no longer to ensure every single
+[50:24] prototype succeeds.
+[50:31] fail safely and fail quickly, purely to find the 5% of ideas that actually
+[50:36] cross the Validation Abyss and have true product market fit.
+[50:40] Oh I, I see the shift.
+[50:42] It's about radically increasing the number of shots on goal.
+[50:45] You know, most of the shots will miss the net, but because the AI makes the
+[50:49] cost of taking a shot practically free, you just shoot it a thousand times.
+[50:53] Exactly.
+[50:55] But to enable teams to take 1,000 shots
+[50:57] without accidentally deleting the production database,
+[50:59] like the Replit incident,
+[51:01] Google had to solve a massive architectural puzzle.
+[51:04] Which is?
+[51:06] If you isolate an AI prototype completely in a void,
+[51:09] you have the blank canvas problem.
+[51:11] The AI can't
+[51:12] prove its value because it doesn't have access
+[51:14] to real company data.
+[51:16] But if you connect it directly to the live production data,
+[51:19] you risk catastrophic data loss.
+[51:21] So how did Google solve that tension for their own internal engineering teams?
+[51:25] By fundamentally decoupling the data layer from the application layer.
+[51:29] They implemented a system of read-only sand boxes.
+[51:32] Read-only?
+[51:33] A developer using Google AI Studio can instantly connect their experimental AI prototype to a
+[51:39] mirrored, pre-authenticated, strictly read-only version of the live
+[51:44] production data. So the AI agent can see the real user data,
+[51:47] you can analyze the real transaction logs, you can play
+[51:51] with it to prove the concept works. But physically, at an
+[51:54] architectural level, it cannot execute, a command to alter or
+[51:58] delete anything.
+[51:59] Precisely.
+[52:00] It gives developers the total freedom to build wild, messy, highly experimental AI prototypes
+[52:05] that interact with massive datasets like live YouTube video stats.
+[52:09] or search metadata without any risk of causing a meltdown, and this requires a massive psychological
+[52:15] shift for traditional software engineers. The prevailing philosophy must become
+[52:21] embrace, throw away code. Which goes against everything an engineer is taught. From day one
+[52:26] of a computer science degree, you're taught to write clean, perfect, scalable, highly documented,
+[52:32] reusable code.
+[52:34] But, in the generative AI paradigm, the prototype code itself has no inherent value.
+[52:39] It is merely a tool to validate the idea.
+[52:42] It is designed to be messy.
+[52:43] That's hard to accept.
+[52:45] It is full of technical debt, meaning shortcuts
+[52:48] shortcuts and unoptimized structures.
+[52:50] Its own purpose is to prove that users actually want the application.
+[52:54] Once the idea is validated,
+[52:56] you literally throw the messy AI generated code in the trash.
+[52:59] And the human engineering team
+[53:01] rebuilds the application properly, securely,
+[53:04] and scalably for the production environment.
+[53:06] Use the AI to figure out what to build,
+[53:09] but you still rely on rigorous human engineering
+[53:11] to actually build the final permanent structure.
+[53:14] The role of the human developer is fundamentally shifting.
+[53:17] They are moving away from being syntax gatekeepers,
+[53:20] the people who memorize how to write a Python loop,
+[53:23] and are becoming system architects.
+[53:25] The big picture thinkers.
+[53:26] The true job of a developer in 2026
+[53:28] is to design the secure bridges, the read-only sandboxes,
+[53:32] and the evaluation pipelines that allow the rest of the company
+[53:35] to run at hyperspeed safely.
+[53:38] Well.
+[53:39] We have covered a massive amount of ground in this deep dive.
+[53:42] We started with the mission of transforming you from a passive AI user into an AI builder.
+[53:47] And hopefully we've shown that it's possible.
+[53:49] We have seen that you do not need a computer science degree to make that jump anymore.
+[53:53] You can build a sophisticated study planner using free tutorials.
+[53:57] You can deploy specialized rag pipelines to analyze your documents.
+[54:01] But what separates a weekend hobbyist from someone building durable, safe value is the
+[54:05] strictly strict.
+[54:06] an unyielding habit of evaluating and testing what you built.
+[54:10] The tools to create intelligence are now universally accessible, but the discipline
+[54:15] to architect safety and validate usefulness remains a distinctly human responsibility.
+[54:20] So as we wrap up, I want to pose a question to you a bit of a debate based on everything
+[54:25] we have unpacked today.
+[54:28] Would a beginner actually start by trying to...
+[54:29] build their own AI agent, like that Python study planner?
+[54:33] Or should they focus their energy
+[54:36] first on learning how R
+[54:37] rigorously test and evaluate the A.I. tools they are already using every single day.
+[54:41] It is a highly relevant debate for anyone entering the field. Personally, the data pushes
+[54:46] me toward evaluation first. Really, evaluation first.
+[54:49] As we saw with the seven costly mistakes in the AppSec Santa study, the clear and present
+[54:53] danger in the industry right now is not an inability to build.
+[54:57] The danger is blind, unwarranted trust.
+[55:00] That's a good point.
+[55:01] If you do not intimately understand
+[55:02] how to test a language model for subtle hallucinations
+[55:05] or grasp the non-deterministic nature of its outputs,
+[55:08] building a complex agent just means
+[55:10] you are building a faster, more autonomous liability.
+[55:13] Learning the discipline of evaluation
+[55:15] forces you to confront the limitations of the technology
+[55:18] before you rely on it to make decisions.
+[55:20] I hear that.
+[55:21] the security data supports it, but I
+[55:24] Have to take the other side of this. Let's hear it
+[55:26] I, I firmly believe you have to build first even if your first creation is messy broken and
+[55:32] Completely unsafe why is that you simply learn so much so much more by getting your hands dirty in the mechanics of the reactant
+[55:39] Until you actually sit down write a tool description
+[55:43] and watch an agent completely fail to use it because your English was too vague.
+[55:47] The concept of evaluation is just abstract theory.
+[55:50] Fair point.
+[55:51] Building that simple contained
+[55:55] completely demystifies the magic.
+[55:56] It shatters the CS degree barrier we talked about.
+[56:00] You can learn to test a system once you have actually built a system that requires testing.
+[56:05] It is a fair counterpoint. The inevitable friction and failure of the building process is exactly what necessitates the discipline of testing.
+[56:12] So to you listening, what do you think? Are you going to dive into the Agent Valley game and build a study planner this weekend?
+[56:19] Or are you going to start by interrogating the tools you already rely on?
+[56:23] Choose your path.
+[56:24] I challenge you again, use those five questions we talked about.
+[56:28] Questions from your own life where you know the exact truth.
+[56:31] Test your AI, see if it passes your evaluation, or if it is finally time you built your own
+[56:38] specialized helper.
+[56:39] Because as we discussed at the very beginning, the era of purely deterministic software where
+[56:43] you push a button and know exactly what will happen is fading.
+[56:48] We are operating in probabilistic waters now and you need to know how to now,
+[56:52] them yourself, we
+[56:53] We've talked entirely about how you transitioned from an AI user to an AI builder today, but
+[56:57] I want to leave you with one final thought to mull over.
+[57:00] Let's hear it.
+[57:01] If vibe coding and autonomous agents
+[57:07] agents truly push the cost of software creation down to absolute zero, and everyone becomes
+[57:09] a builder with a hyper-specialized, personalized
+[57:11] personalized agent, what happens to the concept of shared software?
+[57:16] Oh, that's a deep question.
+[57:17] In five years, will the idea of downloading an app from a centralized store
+[57:20] feel as outdated as going to a physical store to buy a CD?
+[57:24] Because if we could all just, speak our perfect customized software
+[57:27] into existence every morning, why would we ever use
+[57:30] anyone else's?
+[57:31] It completely reframes the concept of digital community
+[57:34] and shared digital experiences.
+[57:37] So.
+[57:37] Does this all R
+[57:38] all mean?
+[57:40] It means the wall. Keeping you out of technology.
+[57:42] If you are I mean down the tools are free or heavily subsidized.
+[57:45] Subsidized the only thing standing between you and the
+[57:50] willingness to start the wisdom to
