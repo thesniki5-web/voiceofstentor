@@ -118,6 +118,12 @@
     "Video",
     "AI for business"
   ],
+  "24": [
+    "Small AI models",
+    "Coding with AI",
+    "Security",
+    "AI agents"
+  ],
   "_note": "Topic tags by episode number (\"3\") or starter (\"start-here-1\"), taken from each episode's own description and chapters. Keep them few and plain. Every episode needs 2-4 tags, and every tag should cover at least 2 episodes.",
   "start-here-1": [
     "Choosing tools",
