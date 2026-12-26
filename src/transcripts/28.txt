@@ -1,0 +1,601 @@
+[00:00] Welcome listeners to the Voice of Stentor channel.
+[00:02] Glad to be here for this.
+[00:04] Ever notice how asking an AI for a gift idea often gives you the same safe answer everyone else gets,
+[00:10] even while most real world businesses have rarely touched AI at all?
+[00:13] Today's four stories look at where crowds pile into the same narrow lane and what happens when people step outside it to explore the
+[00:20] ocean floor and deep space.
+[00:22] Yeah, we're really contrasting the digital herd with the physical frontier today.
+[00:25] Exactly.
+[00:26] I mean, imagine it's Christmas morning, right?
+[00:28] You open a gift from your spouse and it's a Fitbit.
+[00:32] Your neighbor opens a gift from their spouse and it's uh also a Fitbit.
+[00:36] Right.
+[00:37] Across the country, a million people unwrap the exact same fitness tracker,
+[00:41] not because it's some suddenly massive trend, but because an AI algorithm in a server farm somewhere decided it was the,
+[00:48] you know, the mathematically safest bet.
+[00:50] Which is a very real possibility now.
+[00:51] It is.
+[00:52] So by the end of our deep dive today, you'll know exactly why AI models pick the exact same number one holiday gift nearly
+[00:59] a third of the time, plus how incredibly small AI adoption still is across real world US businesses.
+[01:05] Yeah, the data there is pretty surprising.
+[01:07] And we'll also get into why Japan is spending $3.1 billion to mine rare earths nearly 4 miles under the Pacific,
+[01:10] and finally, how you can claim a free pixel of a star nursery from NASA's newest space telescope.
+[01:23] It's all about that tension, right?
+[01:25] We live in this world where the digital realm is actively trying to herd us all into one identical kind of average center.
+[01:37] It's Totally.
+[01:37] But the physical world just entirely resists that premise.
+[01:39] It's this profound structural difference.
+[01:41] I mean, the digital world is governed by massive data sets that reward consensus, you know, averages.
+[01:45] Right, they want the safest answer.
+[01:47] Exactly.
+[01:47] The algorithms are literally optimized to minimize error, which means avoiding anything too weird or too niche or or just outlying.
+[01:54] But the physical universe, well, it operates on laws of thermodynamics and pressure, gravity, scale.
+[02:01] It doesn't care about averages.
+[02:03] No, it demands that if you want to find something valuable, you have to step into vast, uncharted territories.
+[02:15] You cannot algorithm your way out of the crushing pressure of the deep sea or, you know, the sheer distance of the cosmos.
+[02:17] So let's start by unpacking that digital herding effect because there's this new benchmark test called GiftRank.
+[02:22] And a researcher essentially wanted to see what happens if we outsource our human thoughtfulness to the machines.
+[02:28] Right, which people are doing more and more.
+[02:30] Yeah, so they took 50 everyday gift requests, prompts like,
+[02:40] you know, find a gift for mom or what should I get my brother for his birthday,
+[02:43] and they fed them into the top AI models on the market.
+[02:44] The massive frontier models, yeah.
+[02:44] Right, we're talking OpenAI, Anthropic, Google, all the big ones.
+[02:47] And the results were highly, highly concentrated.
+[02:49] To measure just how concentrated, they use something called the Jaccard Similarity Index.
+[02:54] Okay, let's unpack that.
+[02:56] So across any two models tested, they shared an average of 23.5% of their top five gift picks, which is a lot.
+[03:03] But the standout metric is the exact match rate.
+[03:07] Regardless of which multi-billion parameter model you asked, they picked the exact same number one gift 30.3% of the time.
+[03:13] Wait, really?
+[03:14] Nearly a third of the time?
+[03:16] Nearly a third of the time you are getting the exact same top recommendation as millions of other users.
+[03:22] That is wild.
+[03:24] But before we go any further, I want to make sure I actually understand the math here.
+[03:28] You mentioned the Jaccard Similarity Index for that 23.5% overlap.
+[03:32] If I'm hearing this right, we're essentially talking about measuring the overlapping middle of a Venn diagram.
+[03:39] That is exactly the right way to visualize it.
+[03:41] The Jaccard Index measures the intersection over the union.
+[03:45] Okay, intersection over union.
+[03:47] Give me a give me a concrete example.
+[03:49] Sure, let's make it concrete.
+[03:55] Imagine AI model A suggests five gifts, a mug, a candle, a book, a sweater, and a watch.
+[03:59] Okay.
+[03:59] And then model B suggests a mug, a candle, a scarf, a hat, and a wallet.
+[04:06] So the intersection, the gifts they both suggested, is two items, right?
+[04:10] The mug and the candle.
+[04:12] Got it.
+[04:13] The union is the total number of unique items across both lists combined, which in this case is eight distinct gifts.
+[04:19] So you just divide the intersection, two, by the union, eight.
+[04:24] 2 / 8 is 0.25 or 25% Jaccard similarity.
+[04:28] Okay, so it's a very clean, normalized way to prove mathematically just how heavily these models are pulling from the exact same pool of ideas.
+[04:38] Exactly.
+[04:38] So the fatter the middle of that Venn diagram gets, the closer the Jaccard Index gets to 100%.
+[04:44] And the data showed that who you are shopping for drastically changes how fat that middle section gets, right?
+[04:51] It does, significantly.
+[04:52] Because for kids 10 and under, the agreement was staggering.
+[05:01] An average of 2.8 out of the top five gifts matched perfectly across the models.
+[05:02] Yeah, almost three out of five.
+[05:03] But it was lowest for husbands where only 2.0 out of the top five gifts matched,
+[05:08] which reveals this really strong underlying gender and age split in the training data.
+[05:14] Like the AI clearly thinks shopping for a child is a solved mathematical equation while shopping for an adult male is, I guess, slightly more random.
+[05:22] Well, it reflects the gravity of the training data.
+[05:25] Think about it.
+[05:26] The internet is flooded with highly specific universal lists for top toys for a 6-year-old.
+[05:32] You see them everywhere.
+[05:34] Oh yeah, every parenting blog has one.
+[05:36] Right.
+[05:37] And the models just absorb that consensus.
+[05:39] When you ask for a toy, the mathematical weights heavily favor those universally repeated items.
+[05:45] The algorithm isn't, you know, being thoughtful.
+[05:48] It's calculating the highest probability of an acceptable response based on human reinforcement.
+[05:53] But let me push back on this right here.
+[05:56] If I type into a prompt, find a gift for a 6-year-old,
+[05:59] and every single AI model spits out Legos, isn't that just because Legos are objectively a fantastic, universally beloved gift?
+[06:08] I mean, they are.
+[06:09] Right, so if the Jaccard Index is high, doesn't that just mean the AI is working correctly and identifying genuinely good gifts rather than
+[06:15] this being some like sinister flaw we need to worry about?
+[06:19] That's a fair point.
+[06:20] Sometimes the most common answer is indeed common because it's high quality.
+[06:25] But the danger lies in what happens when this operates at a global scale.
+[06:29] Okay.
+[06:29] Researchers at MIT recently published a deep dive into this exact phenomenon and they termed it an algorithmic monoculture.
+[06:37] Algorithmic monoculture.
+[06:38] Yeah.
+[06:39] Think about agriculture for a second.
+[06:41] If you plant only one species of corn across a million acres,
+[06:46] a monoculture, it might be highly efficient for a few years,
+[06:49] but the entire system becomes incredibly fragile and lacks biodiversity.
+[06:53] Right, one disease comes through and wipes out the whole crop.
+[06:55] Exactly.
+[06:56] So the MIT researchers proved mathematically that when millions of people use the same AI algorithms to make choices, it creates severe informational echo chambers.
+[07:07] It artificially boost the popularity of historically safe items while completely suffocating exploration.
+[07:13] Ah, I see.
+[07:14] So the small business making a really unique handcrafted wooden puzzle for a 6-year-old literally ceases to exist in the digital marketplace because it
+[07:22] doesn't have the statistical weight to ever make it into the AI's top five output.
+[07:28] Precisely.
+[07:29] And in a vibrant marketplace, economic health relies on discovery.
+[07:32] You want people finding the weird, perfect little gift from a niche seller.
+[07:36] If an AI agent sits between the consumer and the store and it only recommends the safest mathematical bet,
+[07:41] the long tail of the economy just gets cut off.
+[07:44] Which brings us to the actual mechanics of how these AI agents shop because we aren't just talking about chatbots spitting out text lists
+[07:50] anymore, are we?
+[07:51] No, we're moving past that.
+[07:53] We are talking about vision language models or VLMs acting as autonomous shopping agents.
+[07:59] Right, and there's this fascinating new research paper that built a sandbox environment called ACES.
+[08:04] That stands for Agentic E-commerce Simulator.
+[08:08] It's a brilliant setup.
+[08:09] Yeah, it's a provider agnostic testing ground where they basically give an AI agent a mock e-commerce app,
+[08:15] give it a prompt like buy a fitness watch, and then track exactly what it clicks on.
+[08:19] ACES is a vital piece of research because it isolates variables that are normally impossible to track in the wild.
+[08:27] The researchers can randomize the page layout, change the order of the listings,
+[08:32] tweak the prices, add or remove promotional badges, all to see causally what makes the AI agent execute a purchase.
+[08:38] Wait, I need to stop you there.
+[08:40] How does an AI agent actually click on anything?
+[08:43] It doesn't have a physical mouse or a hand.
+[08:45] How does a vision language model interact with a storefront?
+[08:48] That is a great mechanical question.
+[08:51] So when a vision language model looks at a web page, it isn't experiencing the, you know, the visual joy of shopping.
+[08:58] The system usually approaches it in two ways.
+[09:00] First, it can read the underlying code, the document object model or DOM tree.
+[09:05] The DOM tree.
+[09:06] Right, which is the structural blueprint of the website.
+[09:09] It reads the HTML tags to understand what's a button, what's an image, what's a price.
+[09:15] But modern VLMs go a step further.
+[09:18] They take a literal screenshot of the page and the vision encoder breaks that image down into a grid of tiny patches.
+[09:25] So it's cutting the web page up into a puzzle.
+[09:28] Exactly.
+[09:28] It converts those puzzle pieces into mathematical tokens, mapping them into the same multi-dimensional vector space it uses for language.
+[09:36] Then to actually take action, the agent generates bounding boxes.
+[09:41] It overlays an invisible grid of coordinates on the screen.
+[09:44] Oh wow.
+[09:45] So when the AI decides it wants to buy the watch, it doesn't move a cursor.
+[09:49] It outputs a text command that says in essence, execute a click action at X coordinate 450, Y coordinate 820.
+[09:58] That is wild.
+[09:59] The system It is entirely mathematical.
+[10:02] Completely.
+[10:03] And what they found in the ACES sandbox regarding how these mathematical agents perceive brands is mind-blowing.
+[10:09] They gave different models generic prompts to buy a fitness watch.
+[10:12] One model, Claude Sonnet 4, looked at the grid, did the math, and shows a Fitbit Inspire 45% of the time.
+[10:19] A very strong preference.
+[10:20] Yeah, but GPT 4.1 looking at the exact same data only picked that Fitbit 25% of the time.
+[10:27] That is already a massive variance.
+[10:29] But then a few months later, the developers upgraded the models and the preferences violently swung.
+[10:36] They really did.
+[10:37] The upgraded Claude Opus 4.5 jumped to a massive 77% preference for the Fitbit.
+[10:42] Meanwhile, the upgraded GPT 5.1's preference plummeted to just 6%.
+[10:48] It reveals the absolute volatility of the digital retail ecosystem.
+[10:52] And you really have to understand why these swings happen.
+[10:55] It's due to a process called reinforcement learning from human feedback or RLHF.
+[11:00] Okay, RLHF.
+[11:02] Yeah, when companies like OpenAI or Anthropic upgrade a model, they are tweaking the underlying reward weights.
+[11:08] They might tune the model to be slightly more safety conscious or slightly more concise,
+[11:13] but in a highly complex neural network, tweaking a weight in one area ripples through the entire system.
+[11:18] Like the butterfly effect.
+[11:20] Exactly.
+[11:21] A slight adjustment to make the AI better at writing code might inadvertently change its internal coordinate mapping for what constitutes a good fitness watch.
+[11:30] So if you're a seller, your market share could evaporate overnight simply because a developer in a server farm decided to tweak a safety parameter.
+[11:37] Yes, it's terrifying for brands.
+[11:39] And the ACES study revealed something even more critical about how these models process visual information.
+[11:46] They are heavily influenced by the architecture of platform endorsements.
+[11:49] Like those little badges on Amazon?
+[11:52] Exactly.
+[11:53] If the researchers added an overall pick badge to an item, its selection probability skyrocketed to over 72% for some models.
+[12:02] The VLM processes that badge as an incredibly high value mathematical token.
+[12:07] But if they slapped a sponsored tag on the exact same item, the AI agents hated it.
+[12:13] They absolutely repelled it.
+[12:15] When the sponsor tag was present, selection rates dropped to as low as 1.8%.
+[12:20] That is hilarious.
+[12:21] Yeah, the AI hates ads as much as we do.
+[12:24] Well, the AI agents have been trained on vast swaths of internet data where sponsored often correlates with lower relevance or spam.
+[12:31] They heavily discount advertising, treating it as a negative signal while treating the platform's organic endorsements as highly credible.
+[12:38] That makes sense.
+[12:39] Right.
+[12:40] And retail advisory groups are already warning that this rewrites the shopper journey entirely.
+[12:45] Human impulse, you know, the emotion of a flashy ad,
+[12:48] the joy of visual discovery, all of that is bypassed by machine executing coordinate clicks based on mathematical token weights.
+[12:56] We're moving from an era of shelf visibility to machine visibility.
+[13:01] Which sounds like an absolute nightmare for anyone trying to sell anything.
+[13:05] If the AI is this easily swayed by a badge, repelled by an ad, how do you even market to it?
+[13:12] It's a huge problem.
+[13:13] Because there's a recent study from Wharton that dug into this and they found that these AI agents are actually wildly inconsistent when you
+[13:21] give them more context.
+[13:22] Yes, this is known as the Wharton paradox.
+[13:25] It exposes the fragility of what we call context windows.
+[13:28] Okay, let's break down context windows.
+[13:30] We hear this term constantly in tech news.
+[13:32] Like this model has a 1 million token context window.
+[13:37] What does that actually mean mechanically?
+[13:39] Think of a context window like a chef's cutting board.
+[13:43] You can only cook with the ingredients that physically fit on the board at one specific time.
+[13:47] Okay, I like that.
+[13:49] In an AI model, the context window is its short-term memory for a single conversation.
+[13:54] It's the maximum amount of text or tokens it can hold in its active processing space before it starts forgetting the beginning of the prompt.
+[14:01] But having a huge cutting board doesn't mean the chef is organized.
+[14:04] Right, if you dump 10 lb of tomatoes and 3 lb of onions on the board, things get messy.
+[14:10] Exactly.
+[14:11] The Wharton study showed that if you add memory statements about a user's past preferences into that context window or if you simply rearrange
+[14:17] the order of the sources they're looking at, their recommendations become completely scattershot.
+[14:22] Just from changing the order.
+[14:23] Just from changing the order.
+[14:25] This is because of how the underlying attention mechanism works.
+[14:28] In a transformer model, the AI calculates the mathematical relevance of every single word to every other word on the cutting board.
+[14:36] If you move the memory statement from the top of the prompt to the bottom, it changes the attention scores.
+[14:42] Oh wow.
+[14:43] Yeah, so suddenly the AI might abandon a product that is objectively superior on price and ratings simply because the structural order of the
+[14:51] text changed its internal math.
+[14:53] So traditional search engine optimization SEO is basically dead in this environment.
+[14:58] You can't just stuff keywords onto your web page and hope Google ranks you because the AI agent's attention mechanism might just,
+[15:04] you know, ignore your keywords if the user's prompt was formatted weirdly.
+[15:09] It makes optimization incredibly opaque.
+[15:11] Sellers are at the mercy of constantly shifting algorithms that process context in ways even the developers don't fully map out.
+[15:18] So if you are listening to this right now and you're realizing that your holiday shopping or your vacation planning might be secretly dictated
+[15:25] by this fragile algorithmic monoculture, you can actually break out of it.
+[15:30] Yes, you can.
+[15:31] Here is the trick.
+[15:32] You have to intentionally confuse the attention mechanism.
+[15:37] Next time you ask an AI for a gift or a travel itinerary,
+[15:40] force it into the long tail of its training data by adding two or three highly specific weird personal quirks.
+[15:47] The weirder the better.
+[15:47] Right.
+[15:48] Don't just say find a gift for mom.
+[15:50] Say find a gift for a mom who loves mid-century modern furniture, hates the color orange, and is currently obsessed with urban gardening.
+[15:57] Make the algorithm work for you by forcing it out of the center lane.
+[16:01] And try pasting that exact same prompt into two different tools.
+[16:05] Run your own mental Jaccard Index.
+[16:06] If they both give you the exact same answer, you know you are still stuck in the monoculture.
+[16:11] That is highly practical.
+[16:13] By adding contradictory or niche constraints, you force the AI to assign higher weights to rare tokens, bypassing the generic safe answers.
+[16:22] Now, if you live online or if your job involves tech,
+[16:25] you'd look at this AI shopping agent research and think,
+[16:28] wow, every company in America is already using this stuff.
+[16:31] The robots are already running the economy.
+[16:33] Right, that's the feeling you get on social media.
+[16:36] But if we look at the data for the physical world, it tells a completely different story.
+[16:41] The decoupling between the narrative online and the reality on Main Street is profound.
+[16:45] We have concrete data on this from the US Census Bureau.
+[16:48] They run an ongoing project called the Business Trends and Outlook Survey or BTOS.
+[16:55] And this is in a small poll, right?
+[16:56] No, it's a massive nationally representative sample of about 24,000 businesses across the country.
+[17:02] This fall, they asked a very straightforward question.
+[17:05] Did your business use AI in the prior two weeks?
+[17:09] And the answer is a massive reality check.
+[17:11] Only about one in four American businesses, 24.1% to be exact, said yes.
+[17:17] That means 75% of businesses are operating entirely without AI.
+[17:22] It's true.
+[17:23] They are out there doing the work the exact same way they were doing it 5 years ago.
+[17:27] If you're running a small bakery right now, you are probably in that 75%.
+[17:31] And to understand why that gap exists, we really have to look at the sector breakdown because the 24.1% figure is just an average
+[17:40] and averages obscure the extremes.
+[17:42] The information sector, which includes tech, media, data processing, is sitting at the very top with 48.5% adoption.
+[17:49] Almost half.
+[17:50] Almost half.
+[17:51] Professional, scientific, and technical services are also incredibly high at 43.5%.
+[17:55] These are digital businesses.
+[17:57] Their entire workflow exists on screens, which makes integrating a text-based or code-based AI model relatively frictionless.
+[18:06] But when you leave the knowledge economy and enter the physical real world economy, the numbers fall off a cliff.
+[18:12] You really do.
+[18:13] Construction is sitting at just 16.2%.
+[18:16] Accommodation and food services, your restaurants, your hotels, your local diners, they're at 10.3%.
+[18:23] Agriculture, forestry, and fishing is all the way down at 7.2%.
+[18:27] And firm size is just as critical a factor as the sector.
+[18:31] The BTOS data shows that 37% of large firms, those with 250 or more employees, are using AI.
+[18:39] But for small firms, those with four or fewer employees, usage is under 20%.
+[18:45] Wow.
+[18:46] Even more telling is that for firms with under 20 employees, there's been barely any growth in AI adoption over the last 6 months.
+[18:53] Let's visualize this.
+[18:55] Why is a 300-person tech firm adopting it while a 4-person plumbing company isn't?
+[18:59] It's because you can't API a wrench.
+[19:02] Exactly, you can't API a wrench.
+[19:04] Right.
+[19:04] The tech giants are building application programming interfaces, APIs, that take text in and put text out.
+[19:11] A massive firm has an IT department that can wire that API into their customer service database to save millions on call centers.
+[19:18] But a local plumber, their bottleneck isn't generating text.
+[19:22] It's physically driving to a house and fixing a pipe.
+[19:25] That is the exact mechanism of the divide.
+[19:28] The fixed costs of integrating AI, hiring a consultant, changing software systems,
+[19:33] training staff, they're easily absorbed by a large enterprise that can scale the efficiency gains across thousands of transactions.
+[19:40] But for the little guy, for a small business with variable physical workflows, the return on investment simply isn't there yet.
+[19:48] AI models do not currently possess the spatial reasoning or robotic embodiment to assist in physical labor.
+[19:55] But let me push back on this narrative of slow adoption.
+[19:59] ChatGPT really only exploded into the public consciousness a couple of years ago.
+[20:03] We are talking about 24% of the entire US economy adopting a fundamentally new technology in a few years.
+[20:11] Isn't that actually moving at light speed?
+[20:13] It is an excellent point and historical context proves you right.
+[20:17] When we look at the macroeconomic rollout of transformative technologies like the electrification of factories in the early 20th century or the adoption of
+[20:26] personal computers and broadband internet, those took decades to reach 25% penetration.
+[20:32] Decades.
+[20:33] Yeah.
+[20:33] The Caliper Lab analysis of this BTOS data points out that AI use has actually risen by about 2/5 since late 2025,
+[20:42] climbing from 17.4% to that 24.1% figure.
+[20:46] That's a huge jump.
+[20:47] A 7 percentage point jump in macroeconomic adoption across a multi-trillion dollar economy in less than a year is blistering.
+[20:55] It only feels slow because the digital hype cycle conditions us to expect instant global saturation.
+[21:01] Reorganizing a physical business takes time.
+[21:04] So if you want a great way to ground yourself outside the social media echo chamber,
+[21:08] take 5 minutes today and look up the Census Bureau's BTOS data.
+[21:12] You can search your specific industry and see exactly where the adoption curve is.
+[21:18] It's very revealing data.
+[21:18] And if you know a local contractor or a shop owner or a restaurant manager,
+[21:22] ask them what repetitive annoying paperwork slows them down during the week.
+[21:26] Don't assume they're already using AI.
+[21:28] There is a massive opportunity right now to help physical Main Street businesses with basic automations that the digital world has already taken for granted.
+[21:36] The friction between the digital frontier and physical reality is where the most value is generated, which highlights the broader theme we're exploring today.
+[21:45] AI is fundamentally a digital technology, but it requires an immense physical footprint.
+[21:50] It does.
+[21:51] Data centers require massive amounts of energy, cooling, and advanced hardware, and that hardware requires specific physical materials.
+[21:58] Right.
+[21:59] The digital cloud doesn't exist in the sky.
+[22:01] It exists in massive server farms on the ground.
+[22:04] And building those servers and the energy grids to power them requires physical resources.
+[22:10] Massive resources.
+[22:11] Which brings us to a crucial transition because humanity's push to step outside the crowded lane isn't just about escaping an algorithmic shopping cart.
+[22:20] We are being forced to explore the absolute limits of the physical universe to sustain this technology.
+[22:27] Yeah, it's a huge shift in scale.
+[22:27] While the crowd argues over chatbot prompts, some of the most ambitious projects on Earth are going miles below the ocean floor and millions
+[22:35] of pixels deep into a distant nebula.
+[22:37] Let's start with the ocean floor because the scale of the engineering happening there is truly staggering.
+[22:42] We are looking at a massive strategic move by the nation of Japan.
+[22:47] They are planning one of the largest deep sea mining investments ever undertaken by a nation state.
+[22:52] How big are we talking?
+[22:54] They are deploying $3.1 billion over 5 years to commercialize the extraction of rare earth elements and manganese nodules from the deep sea.
+[23:03] $3.1 billion just to dig up mud.
+[23:05] And they aren't doing this right off the coast of Tokyo.
+[23:08] They're targeting the seabed around Minamitorishima Island.
+[23:11] Right.
+[23:12] I had to look this up on a map.
+[23:15] It is an extremely remote Japanese coral atoll about 1,850 km southeast of Tokyo.
+[23:21] It is basically a microscopic speck in the vastness of the Pacific.
+[23:26] Why are they going through all this trouble and spending billions to dig up mud in the middle of nowhere?
+[23:32] It is entirely about geopolitics and the laws of supply and demand.
+[23:36] Japan is trying to break away from a highly vulnerable single lane supply chain.
+[23:41] Currently, China heavily dominates the global processing and supply of rare earth elements.
+[23:47] Right, they practically have a monopoly.
+[23:48] They do.
+[23:49] And these materials are the physical backbone of the modern economy.
+[23:52] They're essential for electric vehicle motors, wind turbines, smartphones, military guidance systems, and as we were just talking about, the advanced servers powering AI.
+[24:02] You can't build the future without them.
+[24:04] You really can't.
+[24:05] And Japan has experienced the sting of export restrictions in the past.
+[24:09] To secure their economic and national security future, they realized they need a domestic source.
+[24:14] And their most viable domestic source happens to be sitting at the bottom of the ocean within their exclusive economic zone.
+[24:23] Their aggressive goal is to establish a fully commercial rare earth production system by 2031.
+[24:28] The engineering required to do this, it's just mind-bending.
+[24:31] The mining target is nearly 6,000 m beneath the surface of the Pacific Ocean.
+[24:37] That is roughly 3.7 miles straight down into the crushing dark.
+[24:42] To understand the difficulty, we have to explain hydrostatic pressure.
+[24:46] Okay.
+[24:46] For every 10 m you go down in the ocean, the pressure increases by one atmosphere.
+[24:52] At 6,000 m, you are dealing with roughly 600 atmospheres of pressure.
+[24:56] That is about 8,800 lb per square inch.
+[25:00] To visualize that, if you took a standard styrofoam coffee cup down to that depth,
+[25:06] the pressure would crush it down to the size of a thimble.
+[25:07] It's like balancing the entire weight of a hippopotamus on a postage stamp.
+[25:12] Exactly.
+[25:13] It's an incredibly hostile environment.
+[25:15] And in that environment, Japan plans to build a brand new ultra deep sea exploration mothership that can launch multiple underwater vehicles simultaneously.
+[25:25] They have to operate complex robotics where any tiny seal failure results in instant catastrophic implosion.
+[25:31] But they are already proving it's possible.
+[25:34] Recently, the Japan Agency for Marine Earth Science and Technology or JAMSTEC conducted a system connection test.
+[25:41] They used a massive deep sea scientific drilling vessel called Chikyu.
+[25:46] Yes, very famous vessel.
+[25:47] During a trial in early 2026, they successfully recovered about 50 tons of rare earth bearing mud from that 6,000 m depth.
+[25:56] Pulling up 50 tons is an incredible proof of concept.
+[25:58] The mechanics of how they do this are fascinating.
+[26:02] It isn't a giant bucket on a rope.
+[26:04] So how do they do it?
+[26:06] They have to deploy a seabed collector, a massive tract vehicle that crawls along the deep ocean ooze.
+[26:12] It uses fluid dynamics, often something like the Coanda effect,
+[26:16] to create a suction flow that lifts the top layer of mud without completely blinding itself in a cloud of sediment.
+[26:22] Oh wow.
+[26:23] Then it feeds that mud into a riser pipe.
+[26:26] A 3.7 mile long pipe.
+[26:29] How does a pipe that long not just snap under its own massive weight?
+[26:34] That is the core challenge of deep sea engineering, tensile stress.
+[26:38] The pipe is made of specialized high strength steel or titanium alloys, but even then it would snap.
+[26:43] Right, it's just too heavy.
+[26:45] So they have to attach massive synthetic foam buoyancy modules all along the pipe to make it neutrally buoyant in the water column.
+[26:53] Then they use multi-phase lift pumps spaced along the pipe to actively push the heavy slurry of mud and seawater all the way up
+[27:00] to the mothership.
+[27:01] So it is quite literally like trying to vacuum a carpet with a 3-mile long straw while dangling from a helicopter in a hurricane.
+[27:09] That's a pretty good analogy.
+[27:11] It's unbelievable.
+[27:12] And what they found in that 50 tons of mud is what justifies the effort.
+[27:16] The analysis showed that 54% of the rare earth fraction in that mud was made up of highly valuable heavy and middle rare earths.
+[27:23] We are talking about elements like yttrium, gadolinium, and dysprosium.
+[27:28] The distinction between light and heavy rare earths is crucial here.
+[27:32] Why is that?
+[27:33] Well, the periodic table groups these elements in the f-block known as the lanthanides.
+[27:38] What makes them special is their electron configuration.
+[27:41] They have unpaired electrons in their outer shells which generate incredibly strong magnetic fields.
+[27:46] You need these elements to make permanent neodymium magnets.
+[27:49] Which are the magnets used in basically every electric vehicle motor in the world.
+[27:54] Yes, there's a massive physical problem with magnets in a car motor, heat.
+[28:00] Okay.
+[28:00] When a motor runs, it gets incredibly hot and heat causes thermal agitation at the atomic level which makes the electrons spin out of
+[28:09] alignment, causing the magnet to lose its magnetism.
+[28:13] Oh, that's bad.
+[28:14] Very bad.
+[28:15] This is called demagnetization.
+[28:17] To prevent this, you have to dope the magnet with heavy rare earths like dysprosium.
+[28:21] Dysprosium has a highly stable atomic structure that resists thermal agitation, allowing the magnet to operate at high temperatures.
+[28:30] I see.
+[28:30] And dysprosium is incredibly rare, incredibly expensive, and heavily controlled by China.
+[28:37] Finding mud where 54% of the rare earths are heavy and middle elements is an absolute geopolitical gold mine.
+[28:46] But I have to ask the practical question here.
+[28:48] Proving you can pull up 50 tons in a controlled test is one thing.
+[28:52] To do this commercially, they plan to pull up thousands of tons continuously.
+[28:56] Which is a whole different ball game.
+[28:57] Right, is vacuuming mud through a 3.7 mile straw actually going to be financially viable by 2031 or is this purely a government flex
+[29:06] where they don't care about the cost because it secures their defense supply chain?
+[29:09] The financial viability is the great unknown.
+[29:12] They have conquered the initial engineering, but they face what industry calls the missing middle.
+[29:16] It's the grueling reality of continuous operation.
+[29:19] The day-to-day grind.
+[29:20] Exactly.
+[29:21] The abrasive mud will destroy the internal impellers of the lift pumps.
+[29:25] The seabed collectors will suffer breakdowns at 600 atmospheres of pressure.
+[29:30] And then there's the logistics chain.
+[29:31] They have to pump this slurry up, transport it to Minamitorishima Island, and dewater it into what they call a mud cake.
+[29:40] Because you don't want to pay to ship thousands of tons of useless seawater back to Tokyo.
+[29:44] Exactly.
+[29:45] You dewater it and then you have to put that heavy mud cake on bulk carrier ships and sail it 1,850 km to mainland
+[29:53] Japan for chemical separation.
+[29:55] The energy costs, the toxic reagents needed to separate the specific elements,
+[30:00] the transport, all of that cost has to be balanced against the open market price of rare earths.
+[30:05] And if the price drops?
+[30:07] If China floods the market and drops the price, the deep sea operation could become instantly unprofitable.
+[30:13] And we haven't even touched on the environmental reality of this.
+[30:16] Scraping the bottom of the ocean isn't exactly harmless.
+[30:19] It is a profound ecological risk.
+[30:21] If we connect this to the bigger picture, we are looking at an environment that operates on geologic time scales.
+[30:28] Very, very slow.
+[30:29] Extremely slow.
+[30:30] The abyssal plain of the Pacific is incredibly stable and slow moving.
+[30:34] The rare earths and the potato sized manganese nodules sitting on the seabed formed over millions of years through a process of hydrogenous precipitation,
+[30:44] metals slowly crystallizing out of the seawater atom by atom around a core like a shark tooth or a piece of shell.
+[30:53] So when a giant robotic tractor drives over it, it isn't just kicking up some dust.
+[30:57] It is destroying an ecosystem that doesn't know how to recover quickly.
+[31:01] There was a famous scientific study called the DISCOL project where researchers intentionally dragged a plow across a patch of the deep seabed to simulate mining.
+[31:11] They went back 26 years later to check on it.
+[31:13] 26 years later.
+[31:15] Mhm.
+[31:16] And what did it look like?
+[31:17] The plow tracks look like they had been made yesterday.
+[31:20] You're kidding.
+[31:21] No.
+[31:21] The seafloor microbial communities, the tiny nematodes and benthic organisms had still not recovered their original functions.
+[31:30] The extreme cold and high pressure, I mean, biological processes are incredibly slow.
+[31:35] Wow.
+[31:35] Furthermore, the sediment plumes kicked up by the mining vehicles can travel for miles on deep ocean currents,
+[31:41] potentially choking filter feeding organisms far away from the actual mining site.
+[31:46] The noise and light pollution from the machinery disrupt species that have evolved in total darkness and silence.
+[31:52] That's a huge impact.
+[31:53] Japan has to prove they can do this with enforceable environmental safeguards and the global scientific community is highly skeptical that it can be done safely.
+[32:01] Now, if you are fascinated by this, keep an eye out for Japan's next massive milestone in this project.
+[32:07] They have a month-long full-scale test scheduled for February of 2027.
+[32:12] Yep, so they're aiming to pull up 350 tons of mud every single day.
+[32:17] Mhm.
+[32:17] Yep, so that will be the true test and that will be the real world test of whether these pumps can survive the abrasion
+[32:24] where like can commercial deep ocean supply chains actually function.
+[32:29] So this is like I said before, it's a story of pushing physical engineering to its absolute breaking point to escape a kind of
+[32:35] crowded geopolitical lane.
+[32:36] And undoubtedly define the future of critical minerals and ocean governance.
+[32:40] Now let's look in the exact opposite direction.
+[32:43] Let's transition from looking miles down into the crushing pressurized dark of the ocean to looking millions of light years up into the vacuum
+[32:50] of the cosmos.
+[32:51] A slightly different environment.
+[32:53] Slightly.
+[32:53] While Japan is dealing with mud and pressure, NASA is dealing with infrared light and the birth of stars.
+[33:00] We are turning to the Nancy Grace Roman Space Telescope.
+[33:04] This is NASA's next generation observatory.
+[33:06] People are highly familiar with the Hubble Space Telescope which sees primarily invisible light and the James Webb Space Telescope which looks deep into
+[33:14] the infrared spectrum to see the oldest galaxies.
+[33:17] Right.
+[33:18] The Roman Space Telescope is the next major leap, specifically engineered as a wide-field infrared survey telescope.
+[33:24] Why infrared?
+[33:25] If we wanted to take beautiful pictures of the universe, why not just use visible light like our eyes do?
+[33:30] It comes down to the physics of light and cosmic dust.
+[33:33] Space is not completely empty.
+[33:35] It's filled with massive clouds of gas and dust.
+[33:38] Visible light has relatively short wavelengths.
+[33:41] When visible light hits a microscopic particle of cosmic dust, it scatters.
+[33:44] This is Rayleigh scattering, right?
+[33:46] Exactly.
+[33:48] Same reason the sky is blue.
+[33:48] Exactly.
+[33:49] The shorter the wavelength, the more it scatters.
+[33:51] Visible light simply cannot penetrate dense stellar nurseries.
+[33:54] It just bounces off the dust.
+[33:56] Oh.
+[33:56] But infrared light has a much longer wavelength.
+[34:00] It is large enough to literally step over the tiny dust particles without being scattered.
+[34:05] Think of it like using fog lights on a car.
+[34:07] Oh, I like that.
+[34:09] Standard headlights reflect off the fog back into your eyes, blinding you.
+[34:13] Fog lights use longer wavelengths to cut through the mist.
+[34:16] Infrared astronomy allows us to peer directly through the dark dust clouds of the universe and see the heat radiating from the newborn stars hiding inside.
+[34:23] That is brilliant.
+[34:25] And the Roman telescope doesn't just look through the dust.
+[34:28] It looks at an enormous amount of it all at once.
+[34:31] That is its defining feature.
+[34:33] The Roman Space Telescope's primary imager is called the Wide Field Instrument.
+[34:37] It is a massive mosaic of 18 highly advanced infrared detectors.
+[34:42] To put its power in perspective, it captures a field of view that is 100 times greater than the Hubble Space Telescope,
+[34:49] but it maintains the exact same pristine high resolution detail.
+[34:52] So if Hubble was looking at the universe through a tiny little drinking straw,
+[34:56] taking these beautiful highly zoomed in pictures, Roman is pulling back and taking a massive panoramic shot of the entire sky with the same
+[35:05] level of zoom.
+[35:06] Precisely.
+[35:07] It allows astronomers to survey hundreds of millions of galaxies and stars in a fraction of the time it would take Hubble.
+[35:13] It is designed to map the large scale structure of the universe and hunt for dark energy and exoplanets.
+[35:20] And it has already started delivering incredible data.
+[35:23] The telescope recently captured a massive stunning new image of the Carina Nebula.
+[35:28] It's a gorgeous image.
+[35:30] For those who aren't familiar, the Carina Nebula is this giant glowing cloud of gas and dust about 7,500 light years away from Earth.
+[35:38] It's a stellar nursery where brand new massive stars are violently forming and carving out these huge beautiful caverns of gas with their stellar winds.
+[35:46] It is one of the most dynamic structures we can observe.
+[35:49] It really is.
+[35:50] But here is the amazing part of this story.
+[35:53] Instead of just hoarding this massive mosaic of data in academic journals for a few PhDs to look at, NASA is letting the public claim it.
+[36:02] It's a master class in public engagement because the image from the Roman telescope is so massive,
+[36:07] hundreds of millions of pixels, NASA created an initiative called Adopt a Pixel.
+[36:13] They have essentially broken this panoramic data set down and everyday people can claim a tiny piece of the Carina Nebula for free.
+[36:20] That's so cool.
+[36:22] So far, over 1.6 million pixels of this deep space mosaic have already been claimed by the public.
+[36:28] It's like NASA is standing on an infinite cosmic beach and handing out individual glowing grains of sand to anyone who walks by.
+[36:36] Think about the stark contrast here with what we started the show with.
+[36:39] The AI shopping?
+[36:40] Exactly.
+[36:41] We began by talking about the algorithmic monoculture where millions of people are funneled into looking at the exact same tightly cropped,
+[36:48] algorithmically chosen photo on a social media feed or buying the exact same Fitbit.
+[36:53] It's a system designed to make us all average, but here with the Roman telescope,
+[36:58] millions of people get their own totally unique microscopic view of the universe.
+[37:02] It decentralizes the wonder of discovery.
+[37:04] When you look at an algorithmically curated feed, the discovery has already been done for you by a machine.
+[37:11] When you adopt a pixel of a raw astronomical data set, you're engaging with unfiltered reality.
+[37:18] You're participating in a crowdsourced exploration project where no two experiences are identical.
+[37:24] So if you want to break from the algorithm today, go visit NASA's official Roman Space Telescope Adopt a Pixel page.
+[37:30] You can claim your own free pixel in about 30 seconds and you get a certificate proving you have a tiny piece of a
+[37:36] star nursery 7,500 light years away.
+[37:39] Highly recommended.
+[37:40] It is incredibly cool.
+[37:42] Share your unique pixel with a kid, a friend, or a family member.
+[37:45] It's such a great way to explore real cutting edge space telescope imagery together instead of just scrolling through the same old homogenized internet feeds.
+[37:54] It provides a tangible connection to the broader physical universe, which is something we are increasingly insulated from in our daily digital routines.
+[38:02] So what does this all mean?
+[38:04] We've covered AI shopping agents cloning our gift choices, physical businesses ignoring the tech hype, massive engineering projects digging up deep sea mud, and crowdsourced nebula.
+[38:13] Let's debate the core question here.
+[38:15] As AI tools inevitably push more of our daily choices,
+[38:19] from the gifts we buy to the way we write emails,
+[38:23] toward the exact same average answers, how do everyday people and even whole countries stay curious enough to explore the wide open territory that
+[38:29] the crowd ignores?
+[38:30] I believe it fundamentally requires intentional friction.
+[38:34] Intentional friction.
+[38:35] Yes.
+[38:36] We can no longer rely on passive curiosity because the digital algorithms surrounding us are expertly designed to be frictionless.
+[38:44] They remove the effort of choosing, but friction is where discovery happens.
+[38:48] We have to consciously design systems and habits that force us into the unknown.
+[38:53] Give me an example.
+[38:54] On a macro level, that looks like a government intentionally choosing the incredibly difficult,
+[38:58] highly frictional path of funding a $3.1 billion deep sea ship rather than relying on an easy existing geopolitical supply chain.
+[39:08] On a micro level, it means an individual purposefully confusing an AI algorithm with weird prompts just to see what happens or seeking out
+[39:16] raw and interpreted data like a pixel from a space telescope.
+[39:19] We have to actively build the friction back into our lives or we will become completely passive consumers of the average.
+[39:26] See, I agree that we need the friction, but I take a much more optimistic view of human nature.
+[39:31] I think human curiosity is naturally repelled by boredom.
+[39:35] That's an interesting way to look at it.
+[39:37] Right now, the AI convenience is a novelty.
+[39:40] We love that it can plan our vacations instantly, but the more average and predictable that algorithmic lane gets,
+[39:49] the more homogenized our feeds and our shopping carts become,
+[39:53] the more we're going to actively crave the raw, unfiltered reality of things.
+[39:59] You think there will be a backlash?
+[40:00] I think this monoculture will actually trigger a massive slingshot effect.
+[40:05] The more sterile the digital world gets, the more deeply we will want to dive into the messy,
+[40:10] unknown depths of the physical oceans and the infinite reality of deep space.
+[40:16] We are explorers by nature.
+[40:17] Our brains are wired for novelty and we simply won't stay in the middle lane forever.
+[40:21] It is a hopeful perspective.
+[40:23] The tension between the ease of the algorithm and our innate drive to explore the physical unknown will undoubtedly define the next decade of
+[40:31] both commerce and science.
+[40:32] The crowded center gets all the attention, but the most interesting discoveries and biggest opportunities almost always sit just beyond it.
