@@ -1,0 +1,391 @@
+[00:00] Welcome to the Voice of Stentor channel.
+[00:02] A free AI from Meta can pull the singer, the drums, and the bass out of almost any song.
+[00:08] Hubble just looked inside an egg-shaped world at the edge of our solar system without ever landing on it.
+[00:13] A singer who lost her voice to illness is back on stage, and a $20,000 robot is now arriving in American homes.
+[00:20] Today is about taking things apart and what it takes to put them back together.
+[00:24] It's a huge shift.
+[00:26] It really is.
+[00:27] By the end, you'll know how AI splits a song into parts,
+[00:29] how scientists saw inside a faraway dwarf planet by watching its moons,
+[00:39] how AI gave a singer her voice back, and why one robot company builds almost every part itself.
+[00:41] You know, it's interesting because um most things that we love, they just come to us finished, right?
+[00:44] Like a song is just one unified mix.
+[00:47] A planet is, you know, one single dot of light in a telescope.
+[00:50] Yeah, exactly.
+[00:51] A human voice is uniquely you, and a robot is just one shiny assembled machine.
+[00:57] But every single one of them is actually made of layers.
+[01:00] And the first two stories we are looking at today are about well, peeling those layers apart to understand them.
+[01:05] Right, taking them down to the studs.
+[01:06] Exactly.
+[01:07] Well, the last two stories are about the much, much harder job of putting things back together.
+[01:11] So let's start with taking things apart, specifically in audio,
+[01:14] because I mean, trying to unmix a finished song used to be like trying to unbake a cake to get your eggs back.
+[01:20] That is the perfect analogy, yeah.
+[01:22] Once it's baked, it's baked.
+[01:24] But Meta, the company behind Facebook and Instagram, they just released this free AI tool called Stem Fission, and it basically unbakes the cake.
+[01:32] It does.
+[01:33] It isolates the stems.
+[01:34] Right.
+[01:34] And for anyone who doesn't spend their weekends in recording studios,
+[01:39] a stem is just a it's one isolated part of a song,
+[01:42] like just the vocals or just the drum track.
+[01:45] And historically, getting a clean stem from a finished track was basically impossible.
+[01:49] Because all the frequencies are mushed together in one stereo file.
+[01:53] Right.
+[01:53] Engineers used to use this trick called phase cancellation, where you take the instrumental version,
+[01:59] invert the sound wave, and play it over the original to try and like mathematically subtract the music and leave the vocal.
+[02:06] But that never really worked, did it?
+[02:08] No, it sounded terrible.
+[02:09] You'd get this warbling, robotic, totally unusable vocal track because the mastering process changes the audio data.
+[02:16] But Stem Fission, it doesn't use math tricks like that.
+[02:20] You just drop in a finished song and it separates it into four distinct tracks.
+[02:24] Vocals, drums, bass, and then just everything else, right?
+[02:28] Exactly.
+[02:28] And it even includes a de-reverb model, which is wild.
+[02:33] It specifically strips the acoustic echo off a vocal track.
+[02:37] Wait, really?
+[02:38] It removes the room echo.
+[02:40] Yeah.
+[02:41] Reverb is just um it's delayed, smeared sound bouncing off walls.
+[02:46] It's incredibly hard to remove computationally, but this AI just models the room and subtracts it.
+[02:52] Okay, let's unpack this.
+[02:54] How is it actually doing it because it's not using the old subtraction method?
+[03:02] Right.
+[03:02] So it's built on a foundation model that Meta trained on about 1.5 million songs.
+[03:02] A million and a half songs.
+[03:04] Wow.
+[03:04] A million and a half, yeah.
+[03:05] So it literally just learned how to identify these layers by listening to complex, mixed audio over and over.
+[03:12] It wasn't given a clean drum track and told this is a drum.
+[03:17] It learned what a snare drum sounds like while guitars and vocals were playing on top of it.
+[03:21] Just by recognizing the patterns in the noise.
+[03:23] Exactly.
+[03:25] It uses this neural network architecture called a Mel-Band RoFormer.
+[03:28] Okay, that sounds like a lot of jargon.
+[03:30] What is a RoFormer?
+[03:32] So older AI would process audio sequentially, almost like reading a book from left to right.
+[03:38] But this RoFormer, it turns the audio into a spectrogram.
+[03:41] Like a heat map of the sound.
+[03:43] Yeah, exactly.
+[03:44] A heat map where the vertical is the pitch and the horizontal is time.
+[03:49] The AI looks at that entire heat map all at once and basically paints a digital mask over it.
+[03:55] It says, ah, these specific colored blobs are the vocal harmonics, and it just stencils them out.
+[04:01] Leaving everything else behind.
+[04:02] Completely.
+[04:04] And apparently it's incredibly accurate.
+[04:06] Staggering.
+[04:06] In human listening tests, testers actually rated the AI's separated tracks about as highly as the original studio recordings on average.
+[04:15] That is insane.
+[04:18] It's pulling a vocal out of a dense rock mix and it sounds like a raw studio mic feed.
+[04:22] Basically, yeah.
+[04:23] And the craziest part is the hardware you need to do this.
+[04:26] You don't need some massive server farm.
+[04:28] Right, because usually you hear foundation AI model and you think you need a subscription and a supercomputer.
+[04:34] Nope.
+[04:34] No app subscription at all.
+[04:36] The setup just requires typing two short commands into your computer terminal.
+[04:41] The small version is just a 1.8 GB download.
+[04:44] Which is nothing these days.
+[04:46] Right.
+[04:46] Um and it only needs 4 GB of graphics memory to run.
+[04:50] And just to clarify, graphics memory or VRAM, that's the memory on the computer chip that handles images and AI work, right?
+[04:58] Exactly.
+[04:59] Because it's processing that spectrogram, that visual heat map of the sound, it leans heavily on the graphics card.
+[05:05] But 4 gigs is standard on most basic laptops now.
+[05:08] The big version, for the absolute highest quality, only needs 7 GB.
+[05:13] So anyone can just do this at home.
+[05:15] And that brings up the craziest part of all of this to me.
+[05:19] Meta released this under the MIT license.
+[05:21] Which is massive for the tech community.
+[05:23] Right, because MIT license means it's totally open source.
+[05:26] Anyone can use the code for free, even for commercial projects.
+[05:29] You don't have to pay Meta a dime if you build an app using their code.
+[05:32] But I mean, this brings us to a huge debate.
+[05:35] Is it better to understand how something is built layer by layer or just to enjoy the finished thing?
+[05:40] You mean from an artistic standpoint?
+[05:43] Yeah.
+[05:43] Think about an album where the band agonized over the mix.
+[05:46] They spent months burying certain harmonies, creating this one unified piece of art.
+[05:50] Does this AI make it, I don't know, too easy to dismantle something that musicians intentionally made whole?
+[05:57] I get that fear.
+[05:58] I really do.
+[05:59] Demystifying art can definitely break the illusion.
+[06:02] Like if you isolate a backing vocal, sometimes it sounds harsh or thin on its own because it was designed to sit behind the lead singer.
+[06:08] Right, it wasn't meant to be put under a microscope.
+[06:10] But on the flip side, that deconstruction is incredible for education.
+[06:14] Oh, for sure.
+[06:15] Like if you're a bass player trying to learn a complicated part but you can't hear it over the drums.
+[06:20] Exactly.
+[06:20] You just use Stem Fission, remove your instrument from a favorite track, and suddenly you can hear every finger slide, every nuance.
+[06:27] And then you can actually play along with the rest of the band as a backing track.
+[06:31] Or you could make custom karaoke tracks out of literally anything.
+[06:35] Yep.
+[06:36] Or think about this.
+[06:37] You have an old noisy family video from a birthday party in the '90s and you can't hear what your grandfather's saying because of
+[06:44] the room echo and the background noise.
+[06:45] You can use this to pull his voice right out and clean it up.
+[06:49] That's a beautiful use case.
+[06:50] We do need to throw out a plain words disclaimer here though.
+[06:54] Just because you can pull a song apart doesn't mean you own the pieces.
+[06:56] Oh, absolutely not.
+[06:57] The song still belongs to its original artist.
+[07:00] Right.
+[07:01] So if you're making a remix, you have to check the copyright rules before sharing it anywhere.
+[07:04] You own the tool, but you don't own the Taylor Swift vocal you just isolated.
+[07:09] Precisely.
+[07:09] So we just talked about peeling apart a song right in front of you on a computer.
+[07:13] But what happens when the thing you want to take apart is a tiny dot of light billions of miles away in the dark?
+[07:19] We are talking about Haumea.
+[07:21] Yes.
+[07:22] So astronomers use data from the Hubble Space Telescope to essentially look inside this dwarf planet called Haumea.
+[07:28] It's located way out past Neptune in the Kuiper belt.
+[07:31] And just to define it, a dwarf planet is just a small,
+[07:35] roundish world that orbits the sun, but it's too small to count as a full planet, like Pluto.
+[07:40] Right.
+[07:40] But Haumea is not roundish.
+[07:42] At all.
+[07:43] It's shaped like a flattened egg.
+[07:45] Which is so bizarre to see in space.
+[07:48] It's like a cosmic skipping stone.
+[07:49] And it's shaped like that because it spins incredibly fast.
+[07:53] It completes a full rotation every 3.9 hours.
+[07:56] That is violent rotation for a celestial body.
+[07:59] Yeah.
+[07:59] Its equator just bulges out from the centrifugal force.
+[08:03] It's about 1,250 miles wide at the equator, which is roughly 16% the width of Earth.
+[08:08] Okay.
+[08:09] So it's this spinning, flattened egg in the deep freeze of space.
+[08:12] But here's the crazy part.
+[08:14] Nobody has ever visited Haumea.
+[08:17] Right.
+[08:17] No probes, no landers, nothing.
+[08:19] Nobody has ever drilled into it.
+[08:21] So how on earth do scientists know what its internal layers look like?
+[08:26] It's totally indirect observation, isn't it?
+[08:28] Completely.
+[08:29] They used the Hubble telescope to watch Haumea's two moons.
+[08:33] For 20 years, they just tracked the slightly elliptical orbits of the two moons around the planet.
+[08:38] Why the moons?
+[08:39] How does that show you the inside of the planet?
+[08:42] Because of gravity.
+[08:43] If Haumea was a perfect sphere with equal density everywhere, the moons would have perfect, unchanging orbits.
+[08:51] But because it's egg-shaped, the gravitational field is warped.
+[08:54] It's stronger in some places and weaker in others.
+[08:56] So it sort of tugs on the moons weirdly.
+[08:59] Exactly.
+[08:59] By watching exactly how the moons move and shift their orbits over two decades, scientists could measure the exact shape of Haumea's gravitational field.
+[09:09] And that data proved that Haumea's inside is what scientists call differentiated.
+[09:13] Differentiated meaning sorted into distinct layers.
+[09:16] Right.
+[09:17] It means the heavy material sank to the middle over time and the lighter material floated to the outside.
+[09:24] The gravity data tells us it likely has a dense, rocky core surrounded by a really thick mantle of ice.
+[09:30] Like how thick?
+[09:32] About 100 miles thick.
+[09:33] Wow.
+[09:34] An ice shell 100 miles deep.
+[09:37] Yeah.
+[09:37] NASA actually released a statement joking that they've cracked the case on this egg-shaped world.
+[09:44] Groan.
+[09:44] Of course they did.
+[09:45] Classic NASA dad joke.
+[09:46] But if we connect this to the bigger picture, this is a massive deal, right?
+[09:47] It's huge.
+[09:48] Because if Haumea has a rocky core and a separate ice shell,
+[09:50] it means it had to be hot inside at some point to melt and sort those layers.
+[10:01] Right.
+[10:01] The rock sinks and the water floats.
+[10:03] Exactly.
+[10:03] So it might have once been an ocean world with liquid water interacting with hot rock, very similar to Jupiter's moon Europa today.
+[10:12] Wait.
+[10:12] So there could have been a liquid ocean billions of miles away from the sun?
+[10:17] Yes, which means ocean worlds might have been incredibly common in the distant early solar system.
+[10:22] And wherever you have hot rock meeting liquid water, you have the potential for the chemistry of life.
+[10:27] That is mind-blowing.
+[10:28] And you know, to understand how motion reveals the inside of something, there's actually a super simple experiment you can do in your kitchen.
+[10:35] The egg spin.
+[10:36] Yes.
+[10:36] Imagine spinning a raw egg and a hard-boiled egg on a table.
+[10:40] They look identical on the outside, but if you spin them, they act totally differently.
+[10:44] Right, because the hard-boiled egg is solid all the way through, so it spins super fast and smooth.
+[10:49] But the raw egg, the liquid inside has inertia.
+[10:51] It sloshes around and fights the spin, so it wobbles and stops really quickly.
+[10:55] It's the exact same physics.
+[10:59] The motion on the outside reveals how the layers are sorted on the inside.
+[11:03] It's physics scaling perfectly from a kitchen table to the Kuiper belt.
+[11:07] I definitely recommend listeners try that egg spinning experiment at home today just to see it in action.
+[11:13] And also read NASA's short story on Haumea.
+[11:24] It's fascinating.
+[11:25] And keep following Hubble's findings because even with the new telescopes out there, Hubble is still doing incredible work past Neptune.
+[11:28] It really is.
+[11:29] But you know, here's the thematic twist of today's deep dive.
+[11:31] Taking things apart like slicing a song into four tracks or mapping a planet into a core and ice, that's one trick, it's analysis.
+[11:36] But the harder job is going the other way, rebuilding a voice so it sounds exactly like you or building a robot from scratch
+[11:42] that you'd actually trust in your living room.
+[11:45] That requires a whole different level of mastery.
+[11:47] It's the difference between breaking something down and synthesizing something entirely new.
+[11:52] So let's talk about putting things back together, starting with a stolen human voice.
+[11:57] This is a heavy story, but a beautiful one.
+[11:59] We need to talk about ALS.
+[12:01] Right.
+[12:01] Amyotrophic lateral sclerosis.
+[12:02] It's a disease that progressively weakens your muscles over time, and tragically, that includes the muscles used to speak and sing.
+[12:11] It just slowly takes away your ability to articulate.
+[12:15] Yeah.
+[12:15] And this brings us to Barbara Bergin.
+[12:17] She's a country singer, and she lost her singing voice to ALS in 2025.
+[12:21] For a singer, losing your voice is, I mean, it's losing your instrument, your identity.
+[12:28] But she is actually back on stage right now, performing her single Long Shadow.
+[12:32] Yes, because ElevenLabs, which is a major AI voice company, restored her voice.
+[12:37] Restored it using AI.
+[12:39] Let's dig into the in-depth analysis here because the traditional way of handling this was pretty bleak.
+[12:45] It was.
+[12:46] The old method was called voice banking.
+[12:48] A patient would sit down while they still had some voice left and read hundreds, sometimes over a thousand sentences into a microphone.
+[12:56] Which is exhausting for someone whose muscles are already failing.
+[12:59] Incredibly exhausting.
+[12:59] And the result, the software would just chop up those recordings into tiny syllables and stitch them together when the person typed.
+[13:06] It sounded completely monotone and robotic.
+[13:08] Right, like an automated phone menu.
+[13:10] Right.
+[13:11] It didn't sound like them.
+[13:12] Not at all.
+[13:13] But the new AI method changes everything.
+[13:15] ElevenLabs uses what they call a professional voice clone.
+[13:18] How much audio do they need for that?
+[13:21] That's the crazy part.
+[13:22] They only need about 10 minutes of conversational audio.
+[13:24] 10 minutes.
+[13:26] Total.
+[13:26] Total.
+[13:27] And it doesn't even have to be a studio recording.
+[13:28] It can be from old home videos or voicemails you left for a friend years ago.
+[13:32] The AI analyzes that audio and captures your exact intonation, your personality, the emotional weight of your voice.
+[13:41] It learns the layers of how you sound, not just the words you're saying.
+[13:44] Exactly.
+[13:45] And ElevenLabs is taking this beyond just a commercial product.
+[13:49] Uh they launched the ElevenLabs Impact Program.
+[13:52] Partnering with the nonprofit Bridging Voice, right?
+[13:54] Yes.
+[13:55] They are providing free pro voice clone licenses, which is normally a $1,200 a year value.
+[14:01] They give it for free to anyone with ALS in the US.
+[14:04] Wow.
+[14:06] And how do the patients actually use it if they can't speak?
+[14:09] They integrate the voice clone directly into eye-tracking communication devices.
+[14:13] So a patient just looks at letters on a screen to type a sentence.
+[14:29] And instead of a robot voice reading it out, the device speaks in their actual cloned emotional voice.
+[14:30] So what does this all mean for us?
+[14:31] Because we touched on this earlier, the fear that AI cheapens human creation, right?
+[14:32] The fear of deepfakes and AI replacing artists.
+[14:33] It's a valid fear in a lot of contexts.
+[14:33] But in this case, AI isn't replacing the singer.
+[14:34] It's giving her back her own instrument.
+[14:35] It's acting like a prosthetic.
+[14:40] That's exactly it.
+[14:41] It's an acoustic prosthetic.
+[14:42] It is putting the layers of her identity back together.
+[14:46] The disease took her physical ability to make the sound, but she still has the musical intent.
+[14:50] She still writes the lyrics, she feels the emotion, and the AI just bridges the gap so she can express it.
+[14:58] It empowers human creation rather than replacing it.
+[15:01] Absolutely.
+[15:02] For anyone listening, please go find and listen to the performance of Long Shadow by Barbara Bergin.
+[15:08] It is incredibly moving.
+[15:10] And on a practical note, if you have a loved one who is losing their voice to illness,
+[15:14] whether it's ALS or Parkinson's or anything else, talk to their doctor or speech therapist about voice saving and cloning options right now while
+[15:21] their voice is still strong.
+[15:22] Yeah, banking those 10 minutes of high quality audio today could mean everything to them a year from now.
+[15:27] Definitely.
+[15:28] So we just saw how AI can rebuild the intangible layers of a human voice.
+[15:33] Now let's look at a company trying to physically rebuild a human-like presence layer by mechanical layer from the ground up.
+[15:40] We are moving into robotics.
+[15:42] Yeah.
+[15:43] A company called 1X has actually begun delivering its NEO humanoid robot to American homes.
+[15:49] And when we say humanoid, we mean roughly shaped like a person.
+[15:52] Two arms, two legs, walks upright.
+[15:54] Right.
+[15:55] And it costs $20,000 to own outright.
+[15:57] Or you can rent it for $499 a month.
+[15:59] Which is still a lot of money.
+[16:01] But we need to clarify the current rollout status because you can't just go online and order one to fold your laundry tomorrow.
+[16:07] No.
+[16:07] The first robots are only going to friends and family of the company, specifically in the San Francisco Bay Area.
+[16:13] So a very controlled beta test.
+[16:15] Highly controlled.
+[16:16] Developers who want to write software for it will get theirs in 2027.
+[16:20] And for general buyers, there's literally no set date.
+[16:25] Which makes sense because building this thing is ridiculously complicated.
+[16:28] 1X is doing something totally different from other robotics companies.
+[16:32] They are vertically integrated.
+[16:34] Right.
+[16:34] And in plain words, vertical integration means that instead of buying parts from outside suppliers, 1X makes all the key components itself.
+[16:43] At their factory in Hayward, California.
+[16:46] Yeah.
+[16:46] Most companies buy their motors from Germany and their batteries from China and just write the software.
+[16:51] But 1X makes their own motors, their own batteries, and their own transmissions.
+[16:56] Transmissions being the gears that pass power from the motor to the joints.
+[17:00] Exactly.
+[17:01] They even make these custom cable-like tendons that pull the joints, and they build their own robot hands from scratch.
+[17:08] Okay, I have to ask the critical question here.
+[17:11] Why?
+[17:12] Why would a startup put themselves through the total agony of building their own motors and hands instead of just buying them off the shelf?
+[17:18] Because off-the-shelf industrial robot parts are built for factories.
+[17:22] They are heavy, rigid, and super dangerous if they hit you.
+[17:26] Right.
+[17:27] If a factory robot arm hits you, it doesn't stop, it just breaks your arm.
+[17:30] Exactly.
+[17:31] If you want a robot moving around a family living room, it has to be lightweight and compliant.
+[17:38] The joints have to have some give to them.
+[17:39] By controlling every physical layer, by bringing it all in-house, they can ensure the pieces work perfectly together to be safe around humans.
+[17:48] It's like Apple making their own silicon chips so the hardware and software talk to each other perfectly.
+[17:53] Exactly like that.
+[17:54] Okay, but let's talk about the software side because 1X is claiming this robot is end-to-end autonomous,
+[18:00] meaning it just figures out how to do chores on its own.
+[18:03] We definitely need to treat that as a company claim right now, but they did just make a major change.
+[18:11] They scrapped a feature called expert mode.
+[18:13] What was expert mode?
+[18:15] Basically, if the robot got stuck, like it couldn't figure out how to pick up a dropped cup,
+[18:19] a remote human staff member could take over, look through the robot's cameras,
+[18:23] and steer it with a joystick to fix the problem.
+[18:25] Oh, wow.
+[18:27] Yeah, having a stranger looking through cameras in your living room is a massive privacy nightmare.
+[18:32] Huge privacy concern.
+[18:34] So they killed it.
+[18:36] The AI now runs entirely on a computer inside the robot's head.
+[18:40] It maps the home and takes spoken commands without any human stranger looking through the cameras.
+[18:45] Which eases the privacy concerns.
+[18:47] But I'm going to push back slightly on this autonomy claim.
+[18:51] Sure.
+[18:52] If it's truly autonomous, why is it only going to friends and family right now?
+[18:56] Well, because a house is chaos.
+[18:58] Exactly.
+[18:58] Kids leave Legos on the floor, the lighting changes, the dog runs by.
+[19:02] I think they are giving it to friends and family because those are the people who are unlikely to post videos of the robot
+[19:08] falling over the coffee table on the internet.
+[19:11] Yeah, and they don't want the viral fail videos while the software is still learning.
+[19:14] Right.
+[19:15] We need to wait for real-world reviews from unbiased users to see how autonomous it truly is compared to struggling rivals.
+[19:22] The physical layers they built in Hayward might be perfect,
+[19:24] but the software layer connecting the brain to those physical tendons still has to prove itself in a messy kitchen.
+[19:30] Definitely.
+[19:31] So for the listeners, what you can do is just follow those early owner reviews over the next year, see if the hype matches the reality.
+[19:38] And honestly, there's a cool personal angle to think about here regarding your own work or hobbies.
+[19:43] Like what?
+[19:43] Well, if quality mattered above all else in what you do, which specific part of your process would you bring in-house rather than outsourcing?
+[19:52] What's the one layer you'd insist on building yourself?
+[19:55] That's a great question to ask yourself.
+[19:57] It shows you where the real value is in your work.
+[19:59] It really does.
+[20:00] So let's bring all this together.
+[20:02] Today we looked at four stories that sit side by side.
+[20:06] Meta's Stem Fission tool unmixes a song to reveal its hidden acoustic parts.
+[20:11] Hubble conceptually unmixed a planet from billions of miles away, mapping its core and ice just by watching gravity.
+[20:18] ElevenLabs took a human voice pulled apart by illness and miraculously put it back together.
+[20:25] And 1X realized the only way to build a trustworthy robot is to build the layers themselves, from the motors all the way to the fingers.
+[20:32] It all comes down to the layers.
+[20:34] Everything is made of layers.
+[20:36] And the people who learned to peel them apart are the ones who can put things back together,
+[20:39] which leaves us with the final thought to mull over.
+[20:42] If we can use technology to cleanly take apart our art,
+[20:45] our voices, and our physical movements, and then reconstruct them perfectly,
+[20:50] what is the one invisible layer inside us that an AI or a machine still can't replicate?
+[20:57] Thanks for joining us for this deep dive.
+[20:58] See you next time.
